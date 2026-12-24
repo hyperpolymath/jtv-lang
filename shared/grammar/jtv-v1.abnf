@@ -3,8 +3,14 @@
 ; EBNF: shared/grammar/jtv-v1.ebnf. Precedence: docs/GRAMMAR_EVOLUTION.adoc.
 ; Deferred: module-decl, module-path/import-stmt, function-type, reverse, @pure.
 ; Kept: string-char/escape-sequence frozen set, string wired into factor.
-; Checker: reserved words not identifiers; Data calls @total only.
+; Checker: reserved words not identifiers; Data calls @total only;
+; rational denominator nonzero; duplicate function definitions rejected.
+; Checker implementation: shared/grammar/check-jtv-v1.mjs
 ; RFC 5234 + RFC 7405 case-sensitive literals. S = separator.
+; Alternation order below is longest-match guidance for implementers:
+; ABNF "/" is unordered, so a parser MUST prefer function-call over
+; identifier, and hex/binary/float/rational over integer, or tokenise
+; maximal-munch. The checker does maximal-munch.
 
 program        = S *(top-item S)
 top-item       = function-decl / control-stmt
@@ -21,7 +27,7 @@ block          = "{" S *(control-stmt S) "}"
 data-expr      = additive-expr
 additive-expr  = term *(S "+" S term)
 term           = factor
-factor         = number / string / identifier / function-call /
+factor         = function-call / number / string / identifier /
                  "(" S data-expr S ")" / list-literal /
                  tuple-literal / unary-op S factor
 unary-op       = "-" / "!"
@@ -61,12 +67,16 @@ list-literal   = "[" S [data-expr *(S "," S data-expr) S] "]"
 tuple-literal  = "(" S data-expr S "," S data-expr *(S "," S data-expr) S ")"
 range-expr     = data-expr S ".." S data-expr [S ".." S data-expr]
 
+; Single-line Unicode scalar string: no raw controls, DEL, C1 controls
+; or surrogate code points. Newline only via the \n escape.
 string         = DQUOTE *string-char DQUOTE
-string-char    = %x20-21 / %x23-5B / %x5D-10FFFF / escape-sequence
+string-char    = %x20-21 / %x23-5B / %x5D-7E / %xA0-D7FF /
+                 %xE000-10FFFF / escape-sequence
 escape-sequence = "\" (%s"n" / %s"t" / %s"r" / DQUOTE / "\")
 identifier     = letter *(letter / DIGIT / "_")
 letter         = ALPHA
 comment        = line-comment / block-comment
 line-comment   = "//" *(%x00-09 / %x0B-10FFFF) [CRLF / LF / CR]
-block-comment  = "/*" *(%x00-29 / %x2B-10FFFF / ("*" %x00-2E) / ("*" %x30-10FFFF)) "*/"
+block-comment  = "/*" *(%x00-29 / %x2B-10FFFF / ("*" %x00-2E) /
+                 ("*" %x30-10FFFF)) "*/"
 S              = *(WSP / CR / LF / comment)
