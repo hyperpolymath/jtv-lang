@@ -1,0 +1,259 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// Copyright (c) 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+
+= ADR-0020: Typestate Reversal Tokens
+Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+:revdate: 2026-12-24
+:revnumber: 0.1
+:toc: left
+:sectnums:
+
+[.lead]
+A reversal token gets a type that says what its block did to each variable:
+`Tok[x: A => B]`. `reverse tok` needs `x` to have type B, gives it type A and
+uses the token up. The checker then needs no side table of tokens that may be
+live, and a program it accepts cannot fail at run time for want of a token.
+
+== Status
+
+*Direction chosen by the owner, 2026-12-24* (typestate tokens, chosen over
+proving the present analysis and over rejecting conditional reversal outright).
+The rules below are this ADR's *proposal* and await owner review. *Nothing here
+is implemented in the checker.* The experiment in section 4 is a prototype that
+lives in one test file.
+
+One question in this ADR is the owner's to decide: affine or linear tokens
+(D4). The measurements for both are in section 4.
+
+== Context
+
+A `reversible { } -> tok` block records what it does; `reverse tok` undoes it
+and `abandon tok` discards the record. When a block changes a variable's
+carrier (`x += 0.5` over an Int), reversing it changes the carrier back, so
+the checker has to know which tokens are live and what each would restore.
+
+The checker does this with a side table (`token_types`) and a may-analysis:
+each token name maps to the records that may be live, a conditional
+`reverse tok` or `abandon tok` leaves the record in place, and a reversal in a
+branch or a loop is refused when its block changed a type. The analysis was
+written case by case as review found programs it got wrong. It is tested on
+18,144 generated programs (`tests/reverse_gate_soundness.rs`) and it is not
+proved.
+
+Two things are wrong with it beyond the lack of a proof:
+
+* It tracks types only. It says nothing about whether a token exists when it is
+  used. Of the 2,092 generated programs it admits, 336 fail at run time with a
+  consumed or missing token.
+* It is a second environment beside the variable types, with its own scoping
+  and its own rules at branches. Each new statement kind has to be taught to
+  both.
+
+== Decision
+
+=== D1 — A token has a type
+
+A token's type lists the variables its block recorded, each with the type it
+had before the block and the type it had after: `Tok[x: A => B, y: C => D]`. A
+token is an ordinary variable of that type in the checker's environment. The
+side table goes.
+
+=== D2 — `reversible { } -> tok` introduces a token
+
+The block is checked statement by statement. For a recorded step `x += e` or
+`x -= e`, the type of `x` and of `e` must be known, and `x` takes the carrier
+of the sum. The token's type pairs, for each recorded target, the type before
+the block with the type after it.
+
+Statements in an `if` branch inside the block run but are not recorded (hole
+H21), so `reverse tok` does not undo them. Such a statement may not change the
+type of a recorded target. Otherwise the type the reversal leaves would depend
+on which path ran.
+
+=== D3 — `reverse tok` and `abandon tok` use the token up
+
+`reverse tok` requires `tok` to be live with type `Tok[x: A => B, ...]` and
+each `x` to have type B at that point. It gives each `x` type A and removes
+`tok`. If a target was given another type since its block, the reversal is
+refused, as it is today.
+
+`abandon tok` requires `tok` to be live and removes it. Variables keep their
+types.
+
+A token cannot be copied: assigning it to another name moves it.
+
+=== D4 — Where paths meet, a token is live only if both paths agree
+
+After an `if`, a token is live only if both branches leave it live with the
+same type. Variable types are joined as in a function body since H29: a type
+both paths agree on is kept, any other becomes unknown.
+
+There are two ways to treat a token the paths disagree about, or one that is
+never used.
+
+Affine:: The token is dropped. A later `reverse tok` is refused because the
+token is not live. A token nobody uses is allowed and is the same as
+abandoning it.
+
+Linear:: The program is refused. Every token must be used exactly once on every
+path, so a block whose reversal is not wanted needs an explicit `abandon tok`.
+
+Linear is the stricter and, as a type discipline, the cleaner of the two: it is
+the exactly-once rule of typed-wasm's level 10, and it makes every discarded
+record visible in the source. Affine is what AffineScript's resources are, and
+it is what today's programs assume. *This ADR recommends affine now and linear
+later, behind a lint that reports unused tokens first.* The reason for
+departing from the cleaner rule is cost: on the generated programs linear
+refuses 1,552 that run correctly, affine 432 (section 4).
+
+=== D5 — A loop body leaves tokens as it found them
+
+The tokens live at the end of a loop body must be those live at its head, with
+the same types. A body may create a token and use it up within one iteration.
+It may not use up a token created outside the loop, and may not leave one
+behind.
+
+This rule is not measured: the generator has no loops.
+
+=== D6 — Tokens do not cross function boundaries yet
+
+A token may not be a parameter, an argument or a return value until the
+interpreter implements ADR-0017. Inside a function body a reversible block
+runs on the globals (hole H15), so the block's token type would describe the
+wrong variables. Until then the checker keeps what H29 introduced: after a
+block in a function body, no local type is known.
+
+== Experiment
+
+`crates/jtv-core/tests/typestate_tokens_experiment.rs` holds a prototype of
+D1–D4 in both variants. It runs the 18,144 programs of the reverse-gate test,
+and compares each verdict with the shipped checker's and with what the
+interpreter does. Each program takes `x` through a token-bound block, an
+optional conditional `reverse tok`, `abandon tok` or second block under the
+same name, an optional reassignment, an optional unconditional `reverse tok`
+or `abandon tok`, and a final tokenless reverse step. The counts are pinned in
+the test.
+
+[cols="3,1,1,1",options="header"]
+|===
+| | Shipped checker | Affine | Linear
+
+| Admitted
+| 2,092
+| 1,396
+| 204
+
+| Admitted, and the final step breaks the gate's promise
+| 0
+| 0
+| 0
+
+| Admitted, and the run fails
+| 336
+| 0
+| 0
+
+| Refused here, admitted by the shipped checker, and runs correctly
+| —
+| 432
+| 1,552
+
+| Refused here, admitted by the shipped checker, and fails at run time
+| —
+| 336
+| 336
+
+| Admitted here, refused by the shipped checker
+| —
+| 72
+| 0
+|===
+
+What the numbers say:
+
+* Both variants are sound on these programs, as the shipped checker is.
+* Both rule out every run-time token failure in the set. The shipped checker
+  admits 336 programs that fail.
+* Affine refuses 432 programs that run correctly. Every one uses a token after
+  a join the token did not survive. For 336 of them, the same program with the
+  branch taken the other way fails at run time: each runs only because the
+  generator fixes the condition's value, which the checker cannot see, so
+  refusing it is the price of ruling out the failure. The other 96 run
+  correctly either way: one branch binds the token name again, and the two
+  tokens have different types. These 96 are a real loss. A token type that
+  allowed a choice of two records would admit them; this ADR does not propose
+  one.
+* Affine admits 72 programs the shipped checker refuses. In these a
+  conditional reversal leaves the variable's type unknown and a later
+  assignment makes it known again.
+* Linear refuses most of the set, because most of its programs never use
+  their token.
+
+What the experiment does not show:
+
+* Nothing about loops (D5), functions (D6), or more than one variable or
+  token name.
+* Nothing about the corpus. Two of its 99 files bind a token, both probes
+  (`rev_if_overwrite.jtv`, `rev_if_tok.jtv`); the prototype was not run on
+  them.
+* The prototype's tokenless gate is a model of the shipped one for Int,
+  Rational and Float only.
+* It is a test, not a proof.
+
+== Proof obligations
+
+Written before the checker changes, as for H26 and H29:
+
+* *Type restoration.* In an Agda model extending `Jtv.ReturnType` with token
+  types: if a program is typed under D1–D5 and `reverse tok` runs, each
+  recorded target has the type the token names as its before-type afterwards.
+* *No missing token.* In the same model, a typed program never reaches
+  `reverse tok` or `abandon tok` with the token absent or already used.
+* *The generated test stays at zero* failures and zero unsound admissions for
+  the implemented rule, with the counts in section 4 as the expected values
+  for the variant chosen.
+
+== Consequences
+
+* A program that uses a token after one branch may have used it is refused.
+  That is a source break, covered by the semver-0.x break (Q32).
+* `token_types`, the guarded-target list and the conditional-depth counter
+  leave the checker. Token scoping becomes variable scoping.
+* The check for a reversal in a branch or a loop that changed a type goes: D4
+  subsumes it.
+* Holes H20–H22 are not closed by this ADR. They concern how a branch inside a
+  block is graded and what the interpreter records for it, not which tokens
+  are live.
+
+== Beyond this repository
+
+A reversal token is a capability used at most once that carries a before and
+after type. The same shape appears elsewhere in the estate. None of these is
+changed by this ADR; they are listed so the owner can decide whether the rule
+belongs upstream.
+
+* typed-wasm level 10 (exactly-once resources): the linear variant is that
+  rule applied to tokens.
+* AffineScript: the affine variant is its resource discipline.
+* echo-types `EchoResidueCell` (`holding` / `spent`, `once-only`): a token is
+  a residue cell whose content is the block's record, and `reverse tok` is
+  `takeForReverse`.
+
+== Open
+
+* D4: affine or linear. Owner decision.
+* Whether a dropped token should be an error, a warning or silent under the
+  affine variant.
+* D5 and D6 need their own experiments before implementation.
+
+== References
+
+* `crates/jtv-core/tests/typestate_tokens_experiment.rs` — the prototype and
+  the pinned counts.
+* `crates/jtv-core/tests/reverse_gate_soundness.rs`,
+  `crates/jtv-core/tests/support/reverse_programs.rs` — the generated programs.
+* `docs/architecture/LANGUAGE-SYSTEM-ARCHITECTURE.adoc` — hole register, H15,
+  H20–H22, H26, H28, H29.
+* ADR-0010 (number-system stratification), ADR-0017 (lexical scoping).
+* `theory/agda/src/Jtv/ReturnType.agda` — the model the proof obligations
+  extend.
