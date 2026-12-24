@@ -76,8 +76,10 @@ impl Type {
             (Type::Hex, Type::Int) | (Type::Int, Type::Hex) => Some(Type::Int),
             (Type::Binary, Type::Int) | (Type::Int, Type::Binary) => Some(Type::Int),
 
-            // Any type
-            (Type::Any, t) | (t, Type::Any) => Some(t.clone()),
+            // A sum with an operand of unknown type has an unknown type: the
+            // run-time carrier follows the value, not the other operand
+            // (`x + 1` is a Float when an untyped `x` holds one).
+            (Type::Any, _) | (_, Type::Any) => Some(Type::Any),
 
             _ => None,
         }
@@ -215,6 +217,39 @@ impl Default for TypeEnv {
     }
 }
 
+/// The variable types where two paths through a function body meet. A
+/// variable survives only when both paths assign it, so a read after the
+/// join never falls through to a caller's frame (ADR-0017 D5), and it keeps
+/// a type only when the paths agree; otherwise its type is unknown.
+fn join_vars(a: &HashMap<String, Type>, b: &HashMap<String, Type>) -> HashMap<String, Type> {
+    a.iter()
+        .filter_map(|(name, ty)| {
+            let other = b.get(name)?;
+            let joined = if ty == other { ty.clone() } else { Type::Any };
+            Some((name.clone(), joined))
+        })
+        .collect()
+}
+
+/// Whether every path through `stmts` reaches a `return`.
+///
+/// A loop body may run zero times, and the body of a reversible block may not
+/// contain a `return`, so neither counts.
+fn definitely_returns(stmts: &[ControlStmt]) -> bool {
+    stmts.iter().any(|stmt| match stmt {
+        ControlStmt::Return(_) => true,
+        ControlStmt::If(if_stmt) => {
+            definitely_returns(&if_stmt.then_branch)
+                && if_stmt
+                    .else_branch
+                    .as_deref()
+                    .is_some_and(definitely_returns)
+        }
+        ControlStmt::Block(body) => definitely_returns(body),
+        _ => false,
+    })
+}
+
 /// What one token-bound block did to the types of its direct targets:
 /// `(target, type before the block, type after it)`.
 type TokenRecord = Vec<(String, Type, Type)>;
@@ -241,6 +276,10 @@ pub struct TypeChecker {
     /// How many branches or loop bodies enclose the statement being checked.
     /// Inside one, a statement may or may not run.
     conditional_depth: usize,
+    /// While a function body is being checked: the function's name and the
+    /// return type it declares (`Unit` when it declares none). `None` at top
+    /// level.
+    current_fn: Option<(String, Type)>,
 }
 
 impl TypeChecker {
@@ -251,6 +290,7 @@ impl TypeChecker {
             token_types: HashMap::new(),
             guarded: Vec::new(),
             conditional_depth: 0,
+            current_fn: None,
         }
     }
 
@@ -418,20 +458,46 @@ impl TypeChecker {
         // name.
         let old_tokens = self.token_types.clone();
 
+        // A body sees its parameters and its own locals, nothing else
+        // (ADR-0017 D1, D5). The interpreter still scopes dynamically, so a
+        // name the body does not bind would be read from whichever caller's
+        // frame or global holds it, with whatever type that has.
+        self.env.vars.clear();
         for param in &func.params {
             let ty = self.annotation_to_type(&param.type_annotation);
             self.env.set_var(param.name.clone(), ty);
         }
 
+        let declared = func
+            .return_type
+            .as_ref()
+            .map(|t| self.annotation_to_type(&Some(t.clone())))
+            .unwrap_or(Type::Unit);
+        let outer_fn = self
+            .current_fn
+            .replace((func.name.clone(), declared.clone()));
+
         // Check function body
-        for stmt in &func.body {
-            self.check_control_stmt(stmt)?;
+        let mut checked = func
+            .body
+            .iter()
+            .try_for_each(|stmt| self.check_control_stmt(stmt));
+
+        // A call yields `()` when the body ends without reaching a `return`,
+        // so a function that declares a value must return on every path
+        // (H29; `Jtv.ReturnType` `Returns`, `no-fall`).
+        if checked.is_ok() && declared != Type::Unit && !definitely_returns(&func.body) {
+            checked = Err(JtvError::TypeError(format!(
+                "function `{}` declares return type {} but its body can end without a `return`",
+                func.name, declared
+            )));
         }
 
         // Restore environment
+        self.current_fn = outer_fn;
         self.env = old_env;
         self.token_types = old_tokens;
-        Ok(())
+        checked
     }
 
     /// Check the statements of a branch or a loop body, which may not run.
@@ -469,6 +535,50 @@ impl TypeChecker {
     }
 
     fn check_control_stmt(&mut self, stmt: &ControlStmt) -> Result<()> {
+        self.check_control_stmt_typed(stmt)?;
+        // Inside a function body the interpreter runs a reversible block, and
+        // `reverse tok`, on a copy of the globals and then writes every global
+        // into the current frame. Afterwards any local may hold a global's
+        // value, so no local type is known.
+        if self.current_fn.is_some()
+            && matches!(
+                stmt,
+                ControlStmt::ReverseBlock(_)
+                    | ControlStmt::ReversibleBlock(_)
+                    | ControlStmt::ReverseToken(_)
+            )
+        {
+            for ty in self.env.vars.values_mut() {
+                *ty = Type::Any;
+            }
+        }
+        Ok(())
+    }
+
+    /// Check a loop body in a function to a fixed point. The body may run any
+    /// number of times, including none, so the types at the head of the loop
+    /// are the join of the types before it and the types after an iteration.
+    /// Each round keeps or weakens the head, so the rounds end.
+    fn check_loop(&mut self, loop_var: Option<&str>, body: &[ControlStmt]) -> Result<()> {
+        let mut head = self.env.vars.clone();
+        let tokens = self.token_types.clone();
+        loop {
+            self.env.vars = head.clone();
+            self.token_types = tokens.clone();
+            if let Some(var) = loop_var {
+                self.set_var_guarded(var, Type::Int)?;
+            }
+            self.check_conditional_body(body)?;
+            let joined = join_vars(&head, &self.env.vars);
+            if joined == head {
+                self.env.vars = joined;
+                return Ok(());
+            }
+            head = joined;
+        }
+    }
+
+    fn check_control_stmt_typed(&mut self, stmt: &ControlStmt) -> Result<()> {
         match stmt {
             ControlStmt::Assignment(assign) => {
                 let ty = match &assign.value {
@@ -481,14 +591,30 @@ impl TypeChecker {
                 // Condition must be evaluable
                 self.infer_control_expr(&if_stmt.condition)?;
 
+                // At top level the checker keeps the last assignment it saw
+                // on any path (hole H28). In a function body the two paths
+                // are joined, so a declared return type holds on both.
+                if self.current_fn.is_none() {
+                    self.check_conditional_body(&if_stmt.then_branch)?;
+                    if let Some(else_branch) = &if_stmt.else_branch {
+                        self.check_conditional_body(else_branch)?;
+                    }
+                    return Ok(());
+                }
+                let before = self.env.vars.clone();
                 self.check_conditional_body(&if_stmt.then_branch)?;
+                let after_then = std::mem::replace(&mut self.env.vars, before);
                 if let Some(else_branch) = &if_stmt.else_branch {
                     self.check_conditional_body(else_branch)?;
                 }
+                self.env.vars = join_vars(&after_then, &self.env.vars);
                 Ok(())
             }
             ControlStmt::While(while_stmt) => {
                 self.infer_control_expr(&while_stmt.condition)?;
+                if self.current_fn.is_some() {
+                    return self.check_loop(None, &while_stmt.body);
+                }
                 self.check_conditional_body(&while_stmt.body)
             }
             ControlStmt::For(for_stmt) => {
@@ -509,14 +635,32 @@ impl TypeChecker {
                     )));
                 }
 
+                if self.current_fn.is_some() {
+                    return self.check_loop(Some(&for_stmt.variable), &for_stmt.body);
+                }
+
                 // Loop variable is Int
                 self.set_var_guarded(&for_stmt.variable, Type::Int)?;
 
                 self.check_conditional_body(&for_stmt.body)
             }
             ControlStmt::Return(expr) => {
-                if let Some(e) = expr {
-                    self.infer_data_expr(e)?;
+                let returned = match expr {
+                    Some(e) => self.infer_data_expr(e)?,
+                    None => Type::Unit,
+                };
+                // The interpreter hands the returned value to the caller
+                // unchanged, so the declared type is true of it only when the
+                // returned expression has exactly that type: `Int` where
+                // `Float` is declared stays an Int at run time (H29;
+                // `Jtv.ReturnType` `s-return`, `return-sound`).
+                if let Some((name, declared)) = &self.current_fn {
+                    if returned != *declared {
+                        return Err(JtvError::TypeError(format!(
+                            "function `{name}` declares return type {declared} \
+                             but returns {returned}"
+                        )));
+                    }
                 }
                 Ok(())
             }
@@ -741,6 +885,25 @@ impl TypeChecker {
     /// realisation of `blockEcho_admissible` in `jtv_proofs/JtvEcho.lean`; the
     /// residue (token) policy is `check_echo_admissible_with_residue`.
     fn check_echo_admissible(&self, body: &[ReversibleStmt]) -> Result<()> {
+        // A step over a value whose type is not known here (an untyped
+        // parameter, or a local that differs between two paths of a function
+        // body) has no carrier to grade. The carrier env would fall back to
+        // Int for it, which is `Safe`; an unknown carrier is not.
+        let unknown = body.iter().any(|stmt| match stmt {
+            ReversibleStmt::AddAssign(target, expr) | ReversibleStmt::SubAssign(target, expr) => {
+                self.env.get_var(target) == Some(&Type::Any)
+                    || matches!(self.infer_data_expr(expr), Ok(Type::Any))
+            }
+            ReversibleStmt::If(_) => false,
+        });
+        if unknown {
+            return Err(JtvError::EchoViolation(format!(
+                "reverse block updates a value whose number system is not known at this \
+                 point, so the step cannot be graded {}. Give the parameter a type, or \
+                 bind a token with `reversible {{ }} -> tok`.",
+                Echo::Safe
+            )));
+        }
         let aggregate = echo::classify_stmts_in_env(body, &self.carrier_env());
         if !aggregate.admissible_in_reverse() {
             return Err(JtvError::EchoViolation(format!(
@@ -820,11 +983,19 @@ impl TypeChecker {
         match expr {
             DataExpr::Number(num) => Ok(self.number_type(num)),
             DataExpr::StringLit(_) => Ok(Type::String),
-            DataExpr::Identifier(name) => self
-                .env
-                .get_var(name)
-                .cloned()
-                .ok_or_else(|| JtvError::UndefinedVariable(name.clone())),
+            DataExpr::Identifier(name) => {
+                self.env
+                    .get_var(name)
+                    .cloned()
+                    .ok_or_else(|| match &self.current_fn {
+                        Some((func, _)) => JtvError::TypeError(format!(
+                            "function `{func}` reads `{name}`, which is neither a parameter \
+                             nor a local assigned on every path before this point; a function \
+                             body sees only its own parameters and locals (ADR-0017)"
+                        )),
+                        None => JtvError::UndefinedVariable(name.clone()),
+                    })
+            }
             DataExpr::Add(left, right) => {
                 let left_ty = self.infer_data_expr(left)?;
                 let right_ty = self.infer_data_expr(right)?;
@@ -876,7 +1047,12 @@ impl TypeChecker {
                     // Check argument types
                     for (arg, expected_ty) in call.args.iter().zip(param_types.iter()) {
                         let arg_ty = self.infer_data_expr(arg)?;
-                        if !arg_ty.coercible_to(expected_ty) {
+                        // The interpreter binds the argument value to the
+                        // parameter unchanged. A parameter therefore holds its
+                        // declared type only when the argument has exactly that
+                        // type; a parameter with no annotation (`Any`) claims
+                        // nothing (H29; `Jtv.ReturnType` `Fits`, `args-sound`).
+                        if *expected_ty != Type::Any && arg_ty != *expected_ty {
                             return Err(JtvError::TypeError(format!(
                                 "Expected {}, got {}",
                                 expected_ty, arg_ty

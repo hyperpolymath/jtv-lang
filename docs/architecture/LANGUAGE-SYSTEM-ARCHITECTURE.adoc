@@ -310,7 +310,7 @@ H1–H12 come from the merged plan. H13–H19 are red-team findings checked this
 |H15 (new)
 |Dynamic scoping. `get_variable` scans every call-stack frame and then globals. A `@total` function can read a caller's local: `f(5)`=6 but `g(5)`=105 with the same `f`. `reverse {}` inside a function runs on `self.globals.clone()` and ignores parameters: `h(10,3)` returns 99.
 |probes dyn.jtv, fn_rev.jtv; interpreter.rs:430, 455, 511, 701
-|verified
+|verified. Partly fail-closed 2026-12-24 (with H29): the checker types a function body from its parameters alone and refuses a read of a name the body does not assign on every path (the first rule of ADR-0017 D5), so `dyn.jtv` no longer passes check; and after a reversible block or `reverse tok` in a body it treats every local type as unknown, so `fn_rev.jtv` no longer passes either. The interpreter is unchanged and still scopes dynamically; the other two rules of D5 are not implemented
 
 |H16 (new)
 |Work and size blow-up. An acyclic, loop-free tree of 23 `@total` functions (`a_i = a_{i-1}+a_{i-1}`) does 2^22 work, increments no counter, and hangs every host. The same pattern over words makes an NF exponentially large. `iteration_count` is reset only by `reset()`, not by `run()`, so long REPL/wasm sessions eventually fail every loop.
@@ -330,7 +330,7 @@ H1–H12 come from the merged plan. H13–H19 are red-team findings checked this
 |H19 (new)
 |Reverse gate fails open. `carrier_echo` maps "no additive algebra" (String, Bool) to `Safe`. `reverse { s += t }` on Strings passes check and fails at runtime ("Cannot negate String"). `Any`-typed reverse also passes check.
 |echo.rs:118-131; probes str_rev.jtv, any_rev.jtv
-|verified
+|verified. The `Any` half is closed 2026-12-24 (with H29): the tokenless gate refuses a step whose target or operand has unknown type, so `any_rev.jtv` fails check. String and Bool are unchanged
 
 |H20 (audit F1)
 |Echo grades a plain assignment inside a reversible `if` branch as `Safe`, so an overwrite is admitted into a reversible block.
@@ -377,10 +377,12 @@ H1–H12 come from the merged plan. H13–H19 are red-team findings checked this
 |`typechecker.rs` `check_control_stmt` (`If`, `While`, `For` arms); probe: the program in the first column, check 0
 |verified; not fixed (carrier lane with H19; ADR-0017 for the typing rule)
 
-|H29 (new, 2026-11-17)
-|A declared return type is not enforced: the `Return` arm infers the returned expression and never compares it with the declaration, so `@pure fn half(): Int { return 0.5 }` passes `jtv check`. Separately, the reversible interpreter refuses every function call inside a `reverse` or `reversible` block ("Function calls not supported in reversible context"), although the checker accepts them in token-bound blocks. The reverse gate therefore treats a call operand as an unknown carrier (`Neutral`) instead of trusting the declaration.
-|`typechecker.rs` `check_function`, `Return` arm; `reversible.rs` `eval_data_expr`; `tests/promotion_grading.rs` `tokenless_reverse_rejects_a_call_operand`
-|verified; gate fails closed. Enforcing return types and running calls in reversible blocks are not done
+|H29 (new, 2026-11-17; return types fixed 2026-12-24)
+|A declared return type was not enforced: the `Return` arm inferred the returned expression and never compared it with the declaration, so `@pure fn half(): Int { return 0.5 }` passed `jtv check` and returned a Float. Probes on 2026-12-24 found six more routes to a false declaration: an argument coerced to its parameter's type (`f(1)` into a `Float` parameter stays an Int); a body that ends without `return` (the call yields `()`); a sum with an untyped parameter (typed by the other operand); an assignment in a branch or loop that may not run; a name the body does not bind (read from the caller under dynamic scope, H15); and a reversible block in a body (the interpreter writes every global into the frame). +
+The checker now requires: a returned expression has exactly the declared type; every path returns when a value is declared (a function with no declared type returns no value); an argument has exactly its parameter's type unless the parameter is untyped; a sum with an operand of unknown type is unknown. Inside a function body it joins the types of the paths at `if`, `while` and `for`, types the body from its parameters alone, and forgets every local type after a reversible block or `reverse tok`. The rules are stated and proved in `Jtv.ReturnType` (`return-sound`: a call to a function declared to return carrier c returns, if it returns, a number whose carrier is c). +
+Still open: (a) top-level code is still flow-insensitive (H28), so an argument can have the wrong type there, and the theorem's premise that the caller's store agrees with its context is an assumption at top level; (b) the reversible interpreter refuses every function call inside a `reverse` or `reversible` block ("Function calls not supported in reversible context"), although the checker accepts them in token-bound blocks, so the reverse gate still treats a call operand as `Neutral` and does not use the declared type; (c) the theorem is about a lexical model of calls, and its agreement with the dynamically scoped interpreter on accepted bodies is tested, not proved.
+|`typechecker.rs` `check_function`, `Return` arm, `join_vars`, `check_loop`, `FunctionCall` arm; `theory/agda/src/Jtv/ReturnType.agda`; `tests/return_types.rs` (69,888 generated programs: 4,016 accepted, 3,952 run to a value, each of the declared type); `reversible.rs` `eval_data_expr`; `tests/promotion_grading.rs` `tokenless_reverse_rejects_a_call_operand`. Corpus: 41 of the 99 `.jtv` files pass check, was 44; the three newly refused are the probes `any_rev`, `dyn` and `fn_rev`, and no example, conformance or stdlib file changes result
+|return types fixed and tested; theorem `PWG-3` (Agda only, no Lean or Rocq leg). (a), (b) and (c) open
 |===
 
 === Stated vs verified (selected)

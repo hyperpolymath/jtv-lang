@@ -1199,8 +1199,11 @@ fn type_add_incompatible() {
 
 #[test]
 fn type_add_any() {
-    assert_eq!(Type::Any.add_result(&Type::Int), Some(Type::Int));
-    assert_eq!(Type::Float.add_result(&Type::Any), Some(Type::Float));
+    // A sum with an operand of unknown type has an unknown type: the
+    // run-time carrier follows the value, not the other operand (H29).
+    assert_eq!(Type::Any.add_result(&Type::Int), Some(Type::Any));
+    assert_eq!(Type::Float.add_result(&Type::Any), Some(Type::Any));
+    assert_eq!(Type::Any.add_result(&Type::Any), Some(Type::Any));
 }
 
 #[test]
