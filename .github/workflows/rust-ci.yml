@@ -87,10 +87,11 @@ jobs:
       # the receipts, theorems.json and the digests of the proof files on disk —
       # e.g. a .agda or .lean file changed without a fresh receipt. Linux only:
       # the digests are of LF-terminated files, which a Windows checkout may
-      # convert.
+      # convert. --require-current also fails when either receipt is missing or
+      # stale (owner decision 2026-12-24).
       - name: Proof Witness Grade ledger is current
         if: matrix.os == 'ubuntu-latest'
-        run: cargo run -q -p jtv-proof-ledger -- check
+        run: cargo run -q -p jtv-proof-ledger -- check --require-current
 
       - name: Write summary
         if: always()

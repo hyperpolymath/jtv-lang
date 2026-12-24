@@ -72,6 +72,24 @@ assignable at all.
   is a parameter; the table's agreement with `Value::add` is tested in Rust, not
   proved.
 | `jtv_proofs/JtvPromotion.lean` (no axioms)
+
+| `Jtv.ReturnType`
+| A declared return type is true of the value a call returns (hole H29, added
+  2026-12-24). States the return-type rules and proves that in a program whose
+  functions all pass them, a call to a function declared to return carrier `c`
+  returns, if it returns at all, a number whose carrier is `c`
+  (`return-sound`), with the reported case `half(): Int { return 0.5 }` refused
+  (`half-int-refused`). Partial correctness only: nothing is claimed about a
+  call that fails or does not end. The model's semantics is lexical (ADR-0017
+  D1–D3) while the interpreter still scopes dynamically; agreement on accepted
+  bodies is tested, not proved. The caller's store must agree with the caller's
+  context, which the rules establish inside a function body and which is an
+  assumption at top level (hole H28). Values are abstract; strings, booleans,
+  lists and reversal tokens are not modelled. Correspondence with
+  `crates/jtv-core/src/typechecker.rs` is by inspection and by test
+  (`crates/jtv-core/tests/return_types.rs`). This is not the Lean `JtvTypes`
+  type preservation and does not concern the `isIntRepr` family.
+| None yet; no Rocq counterpart either
 |===
 
 == 2. Toolchain, pinned
@@ -144,15 +162,16 @@ discrepancies are recorded here.
 *Superseded as the record of correspondence (2026-11-09).* The per-theorem
 records — Lean declaration, route, §2.2 state, comparison and residual
 assumptions — now live in `verification/ledger/theorems.json`, and the grades
-derived from them in `verification/ledger/PWG.adoc`. Every Agda theorem below now
-has a Lean declaration of equal strength except `loss-is-real`, whose Lean
-counterpart `residue_lossy` is a weaker existential; the gaps this table recorded on
+derived from them in `verification/ledger/PWG.adoc`. Every Agda theorem below,
+apart from those of `Jtv.ReturnType` (no Lean development), has a Lean
+declaration of equal strength except `loss-is-real`, whose Lean counterpart
+`residue_lossy` is a weaker existential; the gaps this table recorded on
 2026-11-01 (the `∀ y` strengthening, subtraction, the conditional theorems) were
 closed by new Lean theorems, noted in the rows. Every Lean leg is
 `BRIDGE-PENDING` until the owner reviews its comparison. The table is kept as the
 narrative behind those records.
 
-*Route for every row:* `re-proved`. There is no Agda→Lean transport
+*Route for every row with a Lean statement:* `re-proved`. There is no Agda→Lean transport
 (no Dedukti/Lambdapi leg is wired up), so the Lean statement is an
 independent proof of a corresponding statement, not a translated witness.
 Per §2.2 the transport route would be preferable and is open work.
@@ -265,6 +284,12 @@ Per §2.2 the transport route would be preferable and is open work.
   module; Lean passes the same five parameters as explicit arguments. Lean's
   `le_trans'` re-proves transitivity by cases so that nothing in the file
   depends on `propext`.
+
+| `sumTy-agrees`, `Sound.Program.no-fall`, `Sound.Program.eval-sound`, `Sound.Program.exec-sound`, `Sound.Program.return-sound`, `Sound.Program.body-sound`, `Sound.Program.body-returns`, `half-float-accepted`, `half-int-refused` (`Jtv.ReturnType`, added 2026-12-24)
+| None: no Lean development exists (Lean was not run for this change)
+| `unavailable`
+| Both the Lean and Rocq legs are open (`BRIDGE-PENDING`). The route stated above
+  for every row does not apply here: there is nothing to compare.
 |===
 
 === 4.1 What is deliberately not modelled
@@ -295,15 +320,19 @@ Stated so no reader infers more coverage than exists:
   step is exactly reversible. A float-carrier analogue would be a different
   theorem (and a false one, absent a residue);
 * Control-plane semantics (loops, calls, purity/liveness), which the Lean
-  libraries cover and this directory does not yet.
+  libraries cover. This directory has only what `Jtv.ReturnType` needs to state
+  return-type soundness (calls, branches, loops with unevaluated conditions);
+  purity and liveness are not modelled.
 
 == 5. Status
 
 See `verification/PROOF-STATUS.adoc` for the ledger and the grade. In one
-line: the theorems of these five modules are `PWG-3` (Agda, canonical flags,
+line: the theorems of these six modules are `PWG-3` (Agda, canonical flags,
 no escape hatches, current receipt `verification/receipts/agda.json`); every one
-except `loss-is-real` now has a Lean statement of equal strength (Lean's
+except `loss-is-real` and those of `Jtv.ReturnType` has a Lean statement of equal
+strength (Lean's
 `residue_lossy` is a weaker existential), each recorded `BRIDGE-PENDING` until the
-owner reviews the comparison, so `PWG-2i` waits on that review. `PWG-2ii` needs
+owner reviews the comparison, so `PWG-2i` waits on that review.
+`Jtv.ReturnType` has neither a Lean nor a Rocq leg. `PWG-2ii` needs
 the Rocq leg as well; Isabelle/HOL would be the tag `+foundation-diverse`, not a
 grade. The grades themselves are derived, in `verification/ledger/PWG.adoc`.
