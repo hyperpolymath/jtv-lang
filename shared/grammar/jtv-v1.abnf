@@ -1,0 +1,72 @@
+; SPDX-License-Identifier: MPL-2.0
+; JtV version 1 FROZEN ABNF companion, ruled 24/12/2026.
+; EBNF: shared/grammar/jtv-v1.ebnf. Precedence: docs/GRAMMAR_EVOLUTION.adoc.
+; Deferred: module-decl, module-path/import-stmt, function-type, reverse, @pure.
+; Kept: string-char/escape-sequence frozen set, string wired into factor.
+; Checker: reserved words not identifiers; Data calls @total only.
+; RFC 5234 + RFC 7405 case-sensitive literals. S = separator.
+
+program        = S *(top-item S)
+top-item       = function-decl / control-stmt
+control-stmt   = assignment / if-stmt / while-stmt / for-stmt /
+                 return-stmt / print-stmt / block
+assignment     = identifier S "=" S control-expr
+if-stmt        = %s"if" S control-expr S block [S %s"else" S block]
+while-stmt     = %s"while" S control-expr S block
+for-stmt       = %s"for" S identifier S %s"in" S range-expr S block
+return-stmt    = %s"return" [S data-expr]
+print-stmt     = %s"print" S "(" S data-expr *(S "," S data-expr) S ")"
+block          = "{" S *(control-stmt S) "}"
+
+data-expr      = additive-expr
+additive-expr  = term *(S "+" S term)
+term           = factor
+factor         = number / string / identifier / function-call /
+                 "(" S data-expr S ")" / list-literal /
+                 tuple-literal / unary-op S factor
+unary-op       = "-" / "!"
+
+control-expr   = logical-expr
+logical-expr   = comparison-expr *(S logical-op S comparison-expr)
+comparison-expr = ["!" S] data-expr [S comparator S data-expr]
+comparator     = "==" / "!=" / "<=" / ">=" / "<" / ">"
+logical-op     = "&&" / "||"
+
+function-decl  = %s"fn" S identifier S "(" S [param-list S] ")"
+                 [S ":" S return-type] [S purity-marker] S block
+purity-marker  = %s"@total"
+param-list     = param *(S "," S param)
+param          = identifier [S ":" S type-annotation]
+function-call  = identifier S "(" S [arg-list S] ")"
+arg-list       = data-expr *(S "," S data-expr)
+
+type-annotation = basic-type / list-type / tuple-type
+basic-type     = %s"Int" / %s"Float" / %s"Rational" / %s"Complex" /
+                 %s"Hex" / %s"Binary" / %s"Symbolic" / %s"Bool" / %s"String"
+list-type      = %s"List" S "<" S type-annotation S ">"
+tuple-type     = "(" S type-annotation *(S "," S type-annotation) S ")"
+return-type    = type-annotation
+
+number         = complex / rational / float / hex / binary / integer / symbolic
+integer        = ["-"] 1*DIGIT
+float          = ["-"] 1*DIGIT "." 1*DIGIT [exponent]
+exponent       = (%s"e" / %s"E") ["+" / "-"] 1*DIGIT
+rational       = integer "/" integer
+complex        = number "+" number %s"i" / number %s"i"
+hex            = %s"0x" 1*HEXDIG
+binary         = %s"0b" 1*(%s"0" / %s"1")
+symbolic       = "#" letter *(letter / DIGIT / "_")
+
+list-literal   = "[" S [data-expr *(S "," S data-expr) S] "]"
+tuple-literal  = "(" S data-expr S "," S data-expr *(S "," S data-expr) S ")"
+range-expr     = data-expr S ".." S data-expr [S ".." S data-expr]
+
+string         = DQUOTE *string-char DQUOTE
+string-char    = %x20-21 / %x23-5B / %x5D-10FFFF / escape-sequence
+escape-sequence = "\" (%s"n" / %s"t" / %s"r" / DQUOTE / "\")
+identifier     = letter *(letter / DIGIT / "_")
+letter         = ALPHA
+comment        = line-comment / block-comment
+line-comment   = "//" *(%x00-09 / %x0B-10FFFF) [CRLF / LF / CR]
+block-comment  = "/*" *(%x00-29 / %x2B-10FFFF / ("*" %x00-2E) / ("*" %x30-10FFFF)) "*/"
+S              = *(WSP / CR / LF / comment)

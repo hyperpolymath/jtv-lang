@@ -10,8 +10,11 @@ This directory contains the canonical language/query specification files for jtv
 == Contents
 
 === grammar.ebnf
-The canonical EBNF grammar for jtv.
+The canonical mixed v1+v2 EBNF grammar for jtv.
 Copied from the original source location; the original is preserved.
+It does not by itself define v1: frozen v1 is `shared/grammar/jtv-v1.ebnf`
+(ABNF companion `shared/grammar/jtv-v1.abnf`), ruled 24/12/2026 in
+`docs/GRAMMAR_EVOLUTION.adoc`.
 
 === SPEC.core.scm
 Not yet available.

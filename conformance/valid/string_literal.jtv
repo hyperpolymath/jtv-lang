@@ -1,0 +1,4 @@
+// Conformance test: string literal wired into Data (v1 keep verdict)
+// Expected: PASS
+
+print("hello\nworld")

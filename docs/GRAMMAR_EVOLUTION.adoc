@@ -12,12 +12,43 @@ simulation
 *CRITICAL*: v1 MUST be fully implemented and understood before
 approaching v2.
 
+
+=== v1 precedence ruling and five-production verdicts (24/12/2026)
+
+This document governs v1 scope where it conflicts with
+`spec/LANGUAGE_SPECIFICATION.adoc` v1.0.0; the specification is aspirational
+where it conflicts. Frozen v1 grammar: `shared/grammar/jtv-v1.ebnf` with
+ABNF companion `shared/grammar/jtv-v1.abnf`. `spec/grammar.ebnf` remains the
+mixed v1+v2 canonical grammar and does not by itself define v1.
+
+Five no-evidence productions, ruled: keep 2, defer 3, drop 0.
+
+* `module-decl` — DEFER. No visibility/nesting/execution-on-import semantics.
+* `module-path` — DEFER with `import-stmt`. No resolution or imported-purity semantics.
+* `function-type` — DEFER. Form conflict and ungraded arrow threaten Data totality.
+* `string-char` — KEEP with fix. Strings wired into `factor`, single-line,
+  Unicode scalar repertoire, no raw control characters. String `+`
+  concatenation is not ruled in; until ruled, `String` in Data is inert
+  except for passing to Control/print.
+* `escape-sequence` — KEEP minimal frozen set: `\n \t \r \" \\`.
+  No `\0`, `\xHH`, `\'` or `\u{...}` without a ruling. Bad escape is a parse error.
+
+Seam fixes frozen in v1 grammar: conditions take `control_expr`
+(comparison/logical/data); assignment RHS is `control_expr` only, one parse
+and one effect class; Data calls are checker-restricted to `@total` named
+functions; reserved words are checker-rejected where `identifier` is required.
+
+Claim strength: narrow claim stands (no `if`/loop/block reachable from
+`data_expr`). Broad claim does not yet: effects through calls/imports and
+proof-to-interpreter wiring remain open. Do not state the broad claim as
+established until checker wiring and a frozen-v1 conformance receipt exist.
+
 === Why the Separation?
 
 ==== Pedagogical Clarity
 
 Introducing reversible computing in v1 would obscure the core insight:
-*grammatical impossibility of code injection*. Users must first
+*grammatical exclusion of control constructs from Data*. Users must first
 understand and internalize the Harvard Architecture separation before
 seeing how it enables quantum simulation.
 
@@ -174,7 +205,7 @@ When designing features, ask:
 
 ==== v1 Docs
 
-* Emphasize security (grammatical impossibility)
+* Emphasize security (narrow grammatical exclusion; see ruling above)
 * Show smart contract examples
 * Explain Harvard Architecture
 * *Never mention reversibility or quantum*
