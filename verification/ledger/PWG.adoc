@@ -3,7 +3,7 @@
 // change verification/ledger/theorems.json or re-run a receipt, then re-render.
 // CI runs `jtv-proof-ledger check`, which fails if this file differs from a fresh render.
 
-*PWG census* (45 theory theorems): PWG-1 0 · PWG-2ii 0 · PWG-2i 0 · PWG-3 35 · ungraded 10.
+*PWG census* (54 theory theorems): PWG-1 0 · PWG-2ii 0 · PWG-2i 0 · PWG-3 44 · ungraded 10.
 PWG-1 is never derived here: it needs per-commit receipts from a headless, isolated checker for every witness.
 
 .Receipts
@@ -12,8 +12,8 @@ PWG-1 is never derived here: it needs per-commit receipts from a headless, isola
 |Prover |Checker |Libraries and flags |Base commit, date |Currency
 
 |Agda |Agda version 2.7.0.1 |standard-library-2.4@2a5a0dec0a3cb5c87468ce101388a513d39dbf10 +
---safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch |`294451ae82e8653464043155a9e256ceea2c1306` +
-2026-11-17T00:39:22Z |current (every input digest matches)
+--safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch |`d7265b73a9cfedccb8b8ed41eeaf476246314f9a` (with the uncommitted changes the digests record) +
+2026-12-24T21:17:59Z |current (every input digest matches)
 
 |Lean |Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) |Lean core only (no Mathlib; empty lake-manifest packages) +
 autoImplicit=false |`294451ae82e8653464043155a9e256ceea2c1306` +
@@ -235,6 +235,60 @@ Int += Rational: whatever carrier the arithmetic inverse returns, it is not Int.
 re-proved · `proven` · BRIDGE-PENDING · counts: no |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 
+|*sum-table-agrees* +
+Wherever the run time can add two carriers, the checker’s table of sums names the carrier the run time produces. |`Jtv.ReturnType` +
+`sumTy-agrees` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*returning-body-never-falls* +
+A statement list in which every path reaches a return never runs to its end. |`Jtv.ReturnType` +
+`Sound.Program.no-fall` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*eval-sound* +
+In a program whose functions all pass the return-type rules, a typed expression evaluated in a store that agrees with its context yields, if it yields anything, a value of its type. |`Jtv.ReturnType` +
+`Sound.Program.eval-sound` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*exec-sound* +
+In such a program, a typed statement list run from a store that agrees with its context either ends in a store that agrees with the context after it, or returns a value of the declared return type. |`Jtv.ReturnType` +
+`Sound.Program.exec-sound` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*return-sound* +
+In such a program, a call to a function declared to return carrier c, with arguments typed in a context the caller’s store agrees with, returns, if it returns at all, a number whose carrier is c. |`Jtv.ReturnType` +
+`Sound.Program.return-sound` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*body-sound* +
+In such a program, a function body started from arguments of its parameter types returns only values of its declared return type. |`Jtv.ReturnType` +
+`Sound.Program.body-sound` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*body-returns* +
+In such a program, the body of a function that declares a carrier never runs to its end without returning. |`Jtv.ReturnType` +
+`Sound.Program.body-returns` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*half-float-accepted* +
+The one-function program whose body returns a Float literal passes the rules when it declares Float. |`Jtv.ReturnType` +
+`half-float-accepted` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*half-int-refused* +
+The same program declared to return Int, the reported case, does not pass the rules. |`Jtv.ReturnType` +
+`half-int-refused` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
 |*data-totality* +
 Evaluating a Data expression always yields a value. |— (no Agda source) |`open` |`dataExpr_totality` +
 re-proved · `proven` · AGDA-PENDING · counts: no |— |ungraded
@@ -379,6 +433,24 @@ re-proved · `proven` · AGDA-PENDING · counts: no |— |ungraded
 `int-plus-float-not-restored`:: Same proposition, obtained by instantiating the round-trip theorem at carriers-as-values.
 
 `int-plus-rational-not-restored`:: Same proposition, obtained by instantiating the round-trip theorem at carriers-as-values.
+
+`sum-table-agrees`:: No Lean development of Jtv.ReturnType exists; the Lean leg is open.
+
+`returning-body-never-falls`:: No Lean development of Jtv.ReturnType exists; the Lean leg is open.
+
+`eval-sound`:: No Lean development of Jtv.ReturnType exists; the Lean leg is open.
+
+`exec-sound`:: No Lean development of Jtv.ReturnType exists; the Lean leg is open.
+
+`return-sound`:: No Lean development of Jtv.ReturnType exists; the Lean leg is open.
+
+`body-sound`:: No Lean development of Jtv.ReturnType exists; the Lean leg is open.
+
+`body-returns`:: No Lean development of Jtv.ReturnType exists; the Lean leg is open.
+
+`half-float-accepted`:: No Lean development of Jtv.ReturnType exists; the Lean leg is open.
+
+`half-int-refused`:: No Lean development of Jtv.ReturnType exists; the Lean leg is open.
 
 `data-totality`:: Lean only. A structural-recursion statement; no Agda source yet.
 

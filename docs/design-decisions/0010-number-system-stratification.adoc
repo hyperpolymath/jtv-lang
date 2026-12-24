@@ -129,7 +129,10 @@ echo(x += v)  =  shape(x += v)
   so only a snapshot restores the original value.
 * When the operand's carrier cannot be determined statically (a function
   call, a non-numeric expression) the step is `Neutral`. A call's declared
-  return type is not used: the checker does not yet enforce it (hole H29).
+  return type is not used. Since 2026-12-24 the checker enforces it (hole H29,
+  `Jtv.ReturnType`), but the reversible interpreter refuses every call inside
+  a reverse block, so there is no run-time step for the declared carrier to
+  describe. Whether the gate should use it once calls run there is open.
 * After the step the checker records the target as having the result's
   carrier, and at `reverse tok` it restores the carrier the target had before
   the block, so a later block is graded against the carrier the variable

@@ -171,25 +171,27 @@ fn tokenless_reverse_admits_steps_that_keep_the_carrier() {
     check("x = 1/2\nreverse {\n  x += 2\n}\n").expect("Rational += Int");
 }
 
-// A call operand is graded by the carrier the callee returns.
-// A call operand has an unknown carrier: the checker does not compare `return`
-// values with a function's declared return type, so the declaration cannot be
-// trusted here. The step is `Neutral`, whatever the function is declared to
-// return, and the tokenless gate rejects it.
+// A call operand is not graded by the carrier its function declares. The
+// checker now makes a declared return type true of the value (hole H29,
+// `tests/return_types.rs`), but the gate does not use it yet: the reversible
+// interpreter refuses every call inside a reverse block, so the step is
+// `Neutral` whatever the function returns, and the tokenless gate rejects it.
 #[test]
 fn tokenless_reverse_rejects_a_call_operand() {
-    for ret in ["Int", "Float"] {
-        let src =
-            format!("@total fn f(): {ret} {{\n  return 2\n}}\nx = 1\nreverse {{\n  x += f()\n}}\n");
+    for (ret, value) in [("Int", "2"), ("Float", "2.5")] {
+        let src = format!(
+            "@total fn f(): {ret} {{\n  return {value}\n}}\nx = 1\nreverse {{\n  x += f()\n}}\n"
+        );
         assert!(
             matches!(check(&src), Err(JtvError::EchoViolation(_))),
             "call declared to return {ret}"
         );
     }
-    // The case the declaration would get wrong: declared Int, returns a Float.
+    // A declaration the body does not keep is refused before the gate is
+    // reached: declared Int, returns a Float.
     assert!(matches!(
         check("@total fn half(): Int {\n  return 0.5\n}\nx = 1\nreverse {\n  x += half()\n}\n"),
-        Err(JtvError::EchoViolation(_))
+        Err(JtvError::TypeError(_))
     ));
 }
 
@@ -262,9 +264,11 @@ fn reverse_tok_is_rejected_after_the_target_changes_type() {
 
 // Token records are scoped to the function body that makes them. A block in
 // a function must not replace the record of an outer token of the same name.
+// (The function returns nothing: after a block in a body no local type is
+// known, so `return x` could not keep a declared type; see H29.)
 #[test]
 fn a_token_in_a_function_body_does_not_disturb_an_outer_token() {
-    let src = "x = 1\nreversible {\n  x += 0.5\n} -> tok\nfn f(x: Int): Int {\n  reversible {\n    x += 1\n  } -> tok\n  return x\n}\nreverse tok\nreverse {\n  x += 1\n}\n";
+    let src = "x = 1\nreversible {\n  x += 0.5\n} -> tok\nfn f(x: Int) {\n  reversible {\n    x += 1\n  } -> tok\n}\nreverse tok\nreverse {\n  x += 1\n}\n";
     check(src).expect("the outer token restores the outer x");
 }
 
