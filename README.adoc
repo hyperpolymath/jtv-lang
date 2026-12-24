@@ -8,7 +8,7 @@ image:https://img.shields.io/badge/Code-MPL--2.0-blue.svg[Code: MPL-2.0,link="LI
 image:https://img.shields.io/badge/Docs-CC--BY--SA--4.0-blue.svg[Docs: CC-BY-SA-4.0,link="LICENSING.md"]
 image:https://api.thegreenwebfoundation.org/greencheckimage/github.com[Green Web,link="https://www.thegreenwebfoundation.org/green-web-check/?url=github.com"]
 
-A Harvard-architecture programming language that makes code injection *grammatically impossible* — not as a runtime check, but as a structural guarantee.
+A Harvard-architecture programming language whose Data grammar excludes control constructs — a structural guarantee, stated narrowly below.
 
 _Status: mechanised for the core model in Lean (`JtvSecurity`); interpreter not yet wired to the proofs — see STATUS._
 
@@ -27,7 +27,7 @@ language. The Julia-Robinson honour and the "adder" pun carry over to the short 
 
 [quote]
 ____
-Separate Data (total, addition-only) from Control (Turing-complete, imperative) at the grammar level. Then code injection becomes an ill-formed sentence, not a runtime error.
+Separate Data (addition-only) from Control (Turing-complete, imperative) at the grammar level. Then control constructs in Data position become ill-formed sentences, not runtime errors.
 ____
 
 ---
@@ -36,13 +36,13 @@ ____
 
 Code injection attacks — SQL injection, shell injection, template injection — all share the same root cause: user-controlled *data* reaches a context that interprets it as *code*. Filters, escaping, and sandboxes are defence by convention. They fail.
 
-JtV makes the failure mode structurally impossible:
+JtV narrows the failure mode structurally:
 
-* The *Data Language* grammar cannot express control constructs. No `if`. No loops. No function calls to impure code. Only addition-based construction.
+* The *Data Language* grammar cannot express control constructs. No `if`. No loops. Only addition-based construction. Function calls in Data are restricted to `@total` named functions by checker rule (see `shared/grammar/jtv-v1.ebnf`); grammar alone does not enforce that restriction.
 * The *Control Language* can embed Data expressions but not vice versa.
 * A parser for Data will reject control constructs *before* they reach any evaluator.
 
-This is security by grammatical impossibility, not security by convention.
+This is the narrow claim: control constructs cannot appear in Data position. The broader claim — effects through calls, imports or conditions are impossible — is not established until the checker seam in the frozen v1 grammar is wired and receipted.
 
 ---
 

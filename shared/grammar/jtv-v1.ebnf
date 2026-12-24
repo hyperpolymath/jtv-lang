@@ -1,0 +1,96 @@
+(* SPDX-License-Identifier: MPL-2.0 *)
+(* Copyright (c) 2026 Jonathan D.A. Jewell (hyperpolymath) <j.d.a.jewell@open.ac.uk> *)
+(* JtV version 1 FROZEN grammar, ruled 24/12/2026. *)
+(* Precedence: docs/GRAMMAR_EVOLUTION.adoc governs v1 scope. *)
+(* Deferred from v1: module-decl, module-path/import-stmt, function-type, *)
+(* reverse blocks, reversible assignment, @pure. Keywords module/import/Fn *)
+(* are reserved for their deferred return. *)
+(* Kept: string-char and escape-sequence (frozen set), string wired in. *)
+(* Checker rules grammar cannot express: reserved words rejected as *)
+(* identifiers; Data function-call only to @total named functions; *)
+(* rational denominator nonzero; duplicate definitions rejected. *)
+(* Narrow claim: no if/loop/block reachable from data_expr. Broad *)
+(* effect-impossibility claim is NOT established by this grammar alone. *)
+
+program = { function_decl | control_stmt | comment } ;
+
+control_stmt = assignment | if_stmt | while_stmt | for_stmt
+             | return_stmt | print_stmt | block ;
+
+assignment = identifier "=" control_expr ;
+(* One RHS parse, one effect class: control_expr includes data_expr. *)
+
+if_stmt = "if" control_expr "{" { control_stmt } "}"
+          [ "else" "{" { control_stmt } "}" ] ;
+while_stmt = "while" control_expr "{" { control_stmt } "}" ;
+for_stmt = "for" identifier "in" range_expr "{" { control_stmt } "}" ;
+return_stmt = "return" [ data_expr ] ;
+print_stmt = "print" "(" data_expr { "," data_expr } ")" ;
+block = "{" { control_stmt } "}" ;
+
+data_expr = additive_expr ;
+additive_expr = term { "+" term } ;
+term = factor ;
+factor = number | string | identifier | function_call
+       | "(" data_expr ")" | list_literal | tuple_literal
+       | unary_op factor ;
+unary_op = "-" | "!" ;
+
+control_expr = logical_expr ;
+logical_expr = comparison_expr { logical_op comparison_expr } ;
+comparison_expr = [ "!" ] data_expr [ comparator data_expr ] ;
+comparator = "==" | "!=" | "<" | "<=" | ">" | ">=" ;
+logical_op = "&&" | "||" ;
+(* Flat logical_expr: precedence/associativity beyond left-to-right *)
+(* grouping by comparison_expr is a checker/parser ruling still owed; *)
+(* parentheses for logical grouping are not in v1. *)
+
+function_decl = "fn" identifier "(" [ param_list ] ")" [ ":" return_type ]
+                [ purity_marker ] "{" { control_stmt } "}" ;
+purity_marker = "@total" ;
+param_list = param { "," param } ;
+param = identifier [ ":" type_annotation ] ;
+function_call = identifier "(" [ arg_list ] ")" ;
+arg_list = data_expr { "," data_expr } ;
+
+type_annotation = basic_type | list_type | tuple_type ;
+basic_type = "Int" | "Float" | "Rational" | "Complex"
+           | "Hex" | "Binary" | "Symbolic" | "Bool" | "String" ;
+list_type = "List" "<" type_annotation ">" ;
+tuple_type = "(" type_annotation { "," type_annotation } ")" ;
+return_type = type_annotation ;
+
+number = complex | rational | float | hex | binary | integer | symbolic ;
+integer = [ "-" ] digit { digit } ;
+float = [ "-" ] digit { digit } "." digit { digit } [ exponent ] ;
+exponent = ("e" | "E") [ "+" | "-" ] digit { digit } ;
+rational = integer "/" integer ;
+complex = number "+" number "i" | number "i" ;
+hex = "0x" hex_digit { hex_digit } ;
+binary = "0b" ("0" | "1") { "0" | "1" } ;
+symbolic = "#" letter { letter | digit | "_" } ;
+
+list_literal = "[" [ data_expr { "," data_expr } ] "]" ;
+tuple_literal = "(" data_expr "," data_expr { "," data_expr } ")" ;
+range_expr = data_expr ".." data_expr [ ".." data_expr ] ;
+
+string = '"' { string_char } '"' ;
+(* Single-line Unicode scalar string; no raw newline/control characters. *)
+string_char = ? Unicode scalar except '"' '\' and control characters ?
+            | escape_sequence ;
+escape_sequence = "\" ( "n" | "t" | "r" | '"' | "\" ) ;
+(* Frozen escape set. Bad escape is a parse error. *)
+
+identifier = letter { letter | digit | "_" } ;
+letter = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l" | "m"
+       | "n" | "o" | "p" | "q" | "r" | "s" | "t" | "u" | "v" | "w" | "x" | "y" | "z"
+       | "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M"
+       | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" ;
+digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+hex_digit = digit | "a" | "b" | "c" | "d" | "e" | "f" | "A" | "B" | "C" | "D" | "E" | "F" ;
+
+comment = line_comment | block_comment ;
+line_comment = "//" { ? any character except newline ? } [ newline ] ;
+block_comment = "/*" { ? any character ? } "*/" ;
+whitespace = " " | "\t" | "\n" | "\r" ;
+(* Whitespace/comments are separators between tokens. *)

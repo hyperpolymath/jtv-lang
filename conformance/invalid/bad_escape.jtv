@@ -1,0 +1,4 @@
+// Conformance test: bad escape, frozen escape set (v1)
+// Expected: FAIL (parse error)
+
+print("bad\qescape")
