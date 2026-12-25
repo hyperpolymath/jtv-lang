@@ -40,7 +40,7 @@
 // of loop programs, each run for 0, 1 and 2 turns of the loop:
 //
 //   * equal: the tokens live at the end of the body are those live at its
-//     head (D5 as first written);
+//     head (D5, the owner's choice of 2026-12-25);
 //   * meet: the head of a loop is treated like any place where paths meet.
 //
 // Both are sound on these programs. The meet rule admits 173 of the 193
@@ -107,12 +107,13 @@ enum Mode {
 /// The rule for a loop, measured by the second test in this file.
 #[derive(Clone, Copy, PartialEq)]
 enum Loops {
-    /// ADR-0020 D5 as first written: the tokens live at the end of the body
-    /// must be those live at its head, with the same types.
+    /// ADR-0020 D5, the owner's choice of 2026-12-25: the tokens live at the
+    /// end of the body must be those live at its head, with the same types.
     Equal,
     /// The head of a loop is a place where two paths meet: the path into the
     /// loop and the path round it. The tokens live at the head are those live
     /// on both, found by checking the body again until nothing changes.
+    /// Measured for comparison; not chosen.
     Meet,
 }
 

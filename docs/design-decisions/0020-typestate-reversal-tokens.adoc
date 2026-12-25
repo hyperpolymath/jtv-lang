@@ -4,7 +4,7 @@
 = ADR-0020: Typestate Reversal Tokens
 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 :revdate: 2026-12-25
-:revnumber: 0.2
+:revnumber: 0.3
 :toc: left
 :sectnums:
 
@@ -19,8 +19,9 @@ live, and a program it accepts cannot fail at run time for want of a token.
 *Direction chosen by the owner, 2026-12-24* (typestate tokens, chosen over
 proving the present analysis and over rejecting conditional reversal outright).
 *D4 decided by the owner, 2026-12-25*: affine tokens whose type may be a choice
-of records, subject to an experiment, which section 4 now reports. The other
-rules are this ADR's *proposal* and await owner review. *Nothing here is
+of records, subject to an experiment, which section 4 now reports. *D5 decided
+by the owner, 2026-12-25*: the equality rule for loops. The other rules are
+this ADR's *proposal* and await owner review. *Nothing here is
 implemented in the checker.* The experiment in section 4 is a prototype that
 lives in one test file.
 
@@ -129,10 +130,10 @@ chosen because it gives a token no type that can be written down, which D6
 needs once tokens cross function boundaries, and because the number of states
 can double at each `if`.
 
-=== D5 — The head of a loop is a place where paths meet
+=== D5 — A loop body leaves tokens as it found them
 
-*Measured on 2026-12-25; the choice between the two rules below is the
-owner's and is open.*
+*Decided by the owner, 2026-12-25: the equality rule.* It was measured against
+the meet rule the same day; both are described below, with the measurement.
 
 As first written, D5 said: the tokens live at the end of a loop body must be
 those live at its head, with the same types. Call this the *equality* rule. A
@@ -177,11 +178,29 @@ What it does not say: the families have one token name, one variable and one
 loop, with no nested loop and no `for`. Zero, one and two turns were run, and
 no more. It is a measurement, not a proof.
 
-The meet rule is proved upstream, for a loop without a condition (see
-"Proof obligations"). It is the more elegant arm and my recommendation: it adds no rule
-of its own, since a loop becomes one more place where paths meet. The cost is
-that the checker checks a loop body more than once. Here it never needed more
-than two passes; the prototype stops at 16.
+Why equality, and what it costs:
+
+* It is the cautious arm. The meet rule accepts every program the equality
+  rule accepts, so moving to the meet rule later breaks no program. Moving the
+  other way would.
+* The checker passes over a loop body's tokens once, and the error is simple
+  to state: the body must leave tokens as it found them.
+* The cost is the 66 good families above, in which a body binds a token and
+  leaves it, or binds one of another type. They are refused.
+* `if` and `while` now join tokens by different rules: an `if` takes the
+  meet (D3, D4), a loop asks for equality.
+
+The meet rule was the more elegant arm and the recommendation of this note:
+it adds no rule of its own, since a loop becomes one more place where paths
+meet. It checks a loop body more than once (twice at most in the
+measurement). It stays measured in the test and proved upstream, for a loop
+without a condition (see "Proof obligations"), so it can be taken up later.
+
+One point the decision leaves open. The equality rule fixes the tokens of a
+loop. A variable's type can still differ between the start and the end of a
+body, and the prototype handles that by checking the body again with the type
+unknown. Whether the checker does the same or refuses such a body is part of
+hole H28, not of this rule.
 
 === D6 — Tokens do not cross function boundaries yet
 
@@ -378,7 +397,6 @@ belongs upstream.
   checker until D6.
 * Whether to bound the number of records in a choice. The generated programs
   never need more than two.
-* Which loop rule D5 takes: equality or the meet. The measurement is under D5.
 * D6 needs its own experiment before implementation.
 
 == References
