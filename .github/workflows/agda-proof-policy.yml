@@ -42,9 +42,9 @@ name: agda-proof-policy
 on:
   push:
     branches: [main]
-    paths: ['theory/agda/**', '.github/workflows/agda-proof-policy.yml']
+    paths: ['theory/agda/**', '.github/workflows/agda-proof-policy.yml', 'scripts/grade-receipt.sh', 'verification/receipts/**', 'verification/ledger/**', 'crates/jtv-proof-ledger/**']
   pull_request:
-    paths: ['theory/agda/**', '.github/workflows/agda-proof-policy.yml']
+    paths: ['theory/agda/**', '.github/workflows/agda-proof-policy.yml', 'scripts/grade-receipt.sh', 'verification/receipts/**', 'verification/ledger/**', 'crates/jtv-proof-ledger/**']
   workflow_dispatch:
 
 permissions:
@@ -123,7 +123,43 @@ jobs:
 
       - name: Check theory proofs (fails on any hole or postulate)
         working-directory: theory/agda
-        run: ./check.sh
+        run: |
+          set -euo pipefail
+          ./check.sh 2>&1 | tee "$RUNNER_TEMP/agda-check.log"
+
+      # The grade ledger matches the receipts, and both receipts describe the
+      # proof files as they are (owner decision 2026-12-24). The same step is
+      # in rust-ci.yml, but that workflow has ended in startup_failure since
+      # 2026-11-26, so there the gate has not run. Here it does.
+      - name: Proof Witness Grade ledger is current
+        run: cargo run -q -p jtv-proof-ledger -- check --require-current
+
+      # A ledger row for the estate proof receipt (scripts/grade-receipt.sh,
+      # ADR-0021). Printed on main only: a row names its commit, and a pull
+      # request run checks a merge commit that is never on main. What the run
+      # reported is read from check.sh's own output, not typed here.
+      - name: Print the proof-receipt run row
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/agda-check.log"
+          grep -qxF 'result: all modules typecheck (no holes: see the grep below)' "$log"
+          grep -qxF 'hole/postulate scan: clean' "$log"
+          n="$(grep -cE ' TYPECHECKED$' "$log")"
+          row="$(bash scripts/grade-receipt.sh --run-row agda \
+            --run "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --commit "${GITHUB_SHA}" \
+            --checker "$(agda --version | sed -n 1p) (upstream release binary, sha256 ${AGDA_BINARY_SHA256}; agda-stdlib commit ${AGDA_STDLIB_COMMIT}; installed at run time on ubuntu-24.04)" \
+            --reported "${n} modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)" \
+            --axioms none)"
+          printf '%s\n' "$row"
+          {
+            echo "## Proof-receipt run row (agda)"
+            echo ""
+            echo '```'
+            printf '%s\n' "$row"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload receipt
         if: always()

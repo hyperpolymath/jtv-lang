@@ -73,6 +73,23 @@ pub struct Inputs<'a> {
 /// Render the grade census, receipt currency and per-theorem results as
 /// AsciiDoc. The supplied current digests determine receipt currency; missing
 /// receipts are shown as missing and do not contribute evidence.
+/// The derived grade of every recorded theorem, in record order, as
+/// `(id, grade)`. The same derivation `render` prints; this is the form a
+/// second receipt (the estate deed) is compared against, claim by claim.
+pub fn grades(i: &Inputs) -> Vec<(String, Pwg)> {
+    let ev = Evidence {
+        agda: i.agda,
+        agda_current: currency(i.agda, i.agda_now) == Currency::Current,
+        lean: i.lean,
+        lean_current: currency(i.lean, i.lean_now) == Currency::Current,
+    };
+    i.records
+        .theorems
+        .iter()
+        .map(|t| (t.id.clone(), derive(t, &ev).pwg))
+        .collect()
+}
+
 pub fn render(i: &Inputs) -> String {
     let agda_cur = currency(i.agda, i.agda_now);
     let lean_cur = currency(i.lean, i.lean_now);

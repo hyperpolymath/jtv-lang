@@ -13,7 +13,7 @@
 //! needs `lake` on `PATH`. `render` and `check` need no prover at all: they
 //! read the committed receipts and hash the files on disk.
 
-use jtv_proof_ledger::render::{render, Inputs};
+use jtv_proof_ledger::render::{grades, render, Inputs};
 use jtv_proof_ledger::{
     currency, current_inputs, receipt, require_current, Prover, Receipt, Records,
 };
@@ -58,19 +58,33 @@ fn write_json<T: serde::Serialize>(path: &Path, value: &T) -> Result<(), String>
     std::fs::write(path, text + "\n").map_err(|e| format!("{}: {e}", path.display()))
 }
 
-fn rendered(root: &Path) -> Result<String, String> {
+/// Read the records, both receipts and the digests of the files on disk,
+/// and hand them to `f`.
+fn with_inputs<T>(root: &Path, f: impl FnOnce(&Inputs) -> T) -> Result<T, String> {
     let records: Records = read_json(&root.join(RECORDS))?;
     let agda = read_receipt(root, Prover::Agda)?;
     let lean = read_receipt(root, Prover::Lean)?;
     let agda_now = current_inputs(root, Prover::Agda).map_err(|e| e.to_string())?;
     let lean_now = current_inputs(root, Prover::Lean).map_err(|e| e.to_string())?;
-    Ok(render(&Inputs {
+    Ok(f(&Inputs {
         records: &records,
         agda: agda.as_ref(),
         agda_now: &agda_now,
         lean: lean.as_ref(),
         lean_now: &lean_now,
     }))
+}
+
+fn rendered(root: &Path) -> Result<String, String> {
+    with_inputs(root, render)
+}
+
+/// Print `id<TAB>grade` for every recorded theorem, in record order.
+fn print_grades(root: &Path) -> Result<(), String> {
+    for (id, pwg) in with_inputs(root, grades)? {
+        println!("{id}\t{}", pwg.label());
+    }
+    Ok(())
 }
 
 /// Compare the committed ledger with a fresh render.
@@ -117,10 +131,12 @@ fn main() -> ExitCode {
             .and_then(|r| write_json(&root.join("verification/receipts/lean.json"), &r)),
         ["render"] => rendered(&root)
             .and_then(|text| std::fs::write(root.join(RENDERED), text).map_err(|e| e.to_string())),
+        ["grades"] => print_grades(&root),
         ["check"] => check(&root),
         ["check", "--require-current"] => check(&root).and_then(|()| receipts_current(&root)),
         _ => Err(
-            "usage: jtv-proof-ledger receipt agda|lean | render | check [--require-current]".into(),
+            "usage: jtv-proof-ledger receipt agda|lean | render | grades | check [--require-current]"
+                .into(),
         ),
     };
     match result {

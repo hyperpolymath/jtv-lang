@@ -513,6 +513,8 @@ cargo run -p jtv-proof-ledger -- receipt lean     # lake build + #print axioms
 cargo run -p jtv-proof-ledger -- render           # writes verification/ledger/PWG.adoc
 cargo run -p jtv-proof-ledger -- check            # fails if PWG.adoc has drifted
 cargo run -p jtv-proof-ledger -- check --require-current   # also fails if a receipt is missing or stale
+cargo run -p jtv-proof-ledger -- grades           # id and grade of every claim, one a line
+bash scripts/grade-receipt.sh --inputs lean       # a leg's input set (also --digest, --trusted-base)
 ----
 
 *Toolchain honesty (PROOF-POLICY §6).* A session without Agda, Rocq/Lambdapi, or
