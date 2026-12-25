@@ -150,7 +150,7 @@ Phase 2 Echo mechanisation (Lean 4):
 - Verification chain incomplete: proofs validate models but are not wired to the executable interpreter
   (the Lean token is a single-op `Int` residue; the runtime token is a multi-op `Vec<RecordedOp>` log, and no refinement connects them)
 - Reversibility round-trip: no full `(forward ∘ reverse = id)` test at the integration level
-- Reversible `if` branches: branch assignments are graded `Safe` by Echo but recorded as nothing, so `reverse` is a silent no-op there (F1–F2); tokenless `reverse { }` re-evaluates its guard on reversal and can silently skip the undo (F3) — see `docs/reports/audit/audit-2026-11-01-jtv-v2-independence.adoc` §8
+- Reversible `if`: `reverse tok` undoes assignments in a branch. A tokenless `reverse { }` refuses an `if`, because nothing records which branch ran
 - `irreversible { }` and the typed `ReversalToken<S>` are designed, not implemented; token linearity is enforced at runtime only
 - `typing_coercion` theorem weaker than documented — follow-up ADR needed
 - Coprocessor implementation gated on PataCL Phase 1

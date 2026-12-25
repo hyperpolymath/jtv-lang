@@ -200,27 +200,15 @@ impl ReversibleInterpreter {
                 self.variables.insert(target.clone(), result);
                 Ok(())
             }
-            ReversibleStmt::If(if_stmt) => {
-                // Re-evaluate the condition on current state (Janus requirement:
-                // the condition must hold in the same direction when reversing).
-                let cond = self.eval_control_expr(&if_stmt.condition)?;
-                if cond.is_truthy() {
-                    for ctrl_stmt in if_stmt.then_branch.iter().rev() {
-                        if let crate::ast::ControlStmt::ReverseBlock(inner) = ctrl_stmt {
-                            self.execute_inverse(inner)?;
-                        }
-                        // Non-reverse stmts in reverse-block if branches are
-                        // rejected by check_reversibility before we get here.
-                    }
-                } else if let Some(else_branch) = &if_stmt.else_branch {
-                    for ctrl_stmt in else_branch.iter().rev() {
-                        if let crate::ast::ControlStmt::ReverseBlock(inner) = ctrl_stmt {
-                            self.execute_inverse(inner)?;
-                        }
-                    }
-                }
-                Ok(())
-            }
+            // A tokenless `reverse` has no record of which branch ran, and the
+            // block may have changed the condition since, so testing it again
+            // can pick the wrong branch or none (H22). `check_program` rejects
+            // this too; hosts that run without checking stop here.
+            ReversibleStmt::If(_) => Err(JtvError::RuntimeError(
+                "`if` cannot be reversed without a token; \
+                 use `reversible { } -> tok` and `reverse tok`"
+                    .to_string(),
+            )),
         }
     }
 
@@ -318,6 +306,14 @@ impl ReversibleInterpreter {
                     ))
                 }
             };
+            // An assignment overwrites, so its undo is the old value. A
+            // variable first set here has none, so it is an error, as it is
+            // for `+=` (H21).
+            let old_value = self.get_variable(&assign.target)?;
+            self.trace.record(RecordedOp::Snapshot {
+                target: assign.target.clone(),
+                old_value,
+            });
             self.variables.insert(assign.target.clone(), value);
             Ok(())
         } else {

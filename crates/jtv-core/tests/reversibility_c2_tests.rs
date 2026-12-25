@@ -134,3 +134,84 @@ fn token_lossy_carriers_restore_exactly() {
         }
     }
 }
+
+// ---------------------------------------------------------------------------
+// `if` inside reversible blocks (holes H20-H22, audit findings F1-F3)
+// ---------------------------------------------------------------------------
+
+fn check(src: &str) -> jtv_core::error::Result<()> {
+    let prog = parse_program(src).expect("should parse");
+    jtv_core::TypeChecker::new().check_program(&prog)
+}
+
+fn run(src: &str) -> (Interpreter, jtv_core::error::Result<()>) {
+    let prog = parse_program(src).expect("should parse");
+    let mut interp = Interpreter::new();
+    let result = interp.run(&prog);
+    (interp, result)
+}
+
+#[test]
+fn reverse_token_undoes_branch_assignments() {
+    for (what, src) in [
+        (
+            "self-reference in the then branch",
+            "x = 5\ny = 8\nreversible {\n  if x == 5 {\n    x = x + 1\n  }\n} -> tok\nreverse tok\n",
+        ),
+        (
+            "overwrite that makes the condition false",
+            "x = 5\ny = 8\nreversible {\n  if x == 5 {\n    x = 7\n  }\n} -> tok\nreverse tok\n",
+        ),
+        (
+            "else branch",
+            "x = 5\ny = 8\nreversible {\n  if x == 0 {\n    x = 1\n  } else {\n    y = x\n  }\n} -> tok\nreverse tok\n",
+        ),
+        (
+            "several assignments between direct steps",
+            "x = 5\ny = 8\nreversible {\n  x += 3\n  if x > 0 {\n    y = x\n    x = y + y\n    y = 0\n  }\n  x -= 4\n} -> tok\nreverse tok\n",
+        ),
+    ] {
+        check(src).unwrap_or_else(|e| panic!("{what}: does not check: {e}"));
+        let (interp, result) = run(src);
+        result.unwrap_or_else(|e| panic!("{what}: does not run: {e}"));
+        assert_eq!(get_var(&interp, "x"), Some(Value::Int(5)), "{what}: x");
+        assert_eq!(get_var(&interp, "y"), Some(Value::Int(8)), "{what}: y");
+    }
+}
+
+#[test]
+fn a_branch_may_not_introduce_a_variable_under_a_token() {
+    // There is no old value to go back to, so the block is refused.
+    let src = "x = 1\nreversible {\n  if x == 1 {\n    fresh = 2\n  }\n} -> tok\n";
+    assert!(check(src).is_err());
+    assert!(run(src).1.is_err());
+}
+
+#[test]
+fn reverse_without_a_token_refuses_an_if() {
+    for src in [
+        "x = 1\nreverse {\n  if x == 1 {\n    x = x + 1\n  }\n}\n",
+        "x = 1\nreverse {\n  x += 1\n  if x == 1 {\n    reverse {\n      x += 1\n    }\n  }\n}\n",
+    ] {
+        assert!(check(src).is_err(), "checked:\n{src}");
+        // A host that runs without checking gets an error, not a silent skip.
+        let (interp, result) = run(src);
+        assert!(result.is_err(), "ran:\n{src}");
+        assert_eq!(get_var(&interp, "x"), Some(Value::Int(1)));
+    }
+}
+
+#[test]
+fn a_branch_may_not_change_a_type_the_reversal_restores() {
+    // `reverse tok` brings the old Float back, so grading the last step as
+    // Int += Int would be wrong.
+    assert!(check(
+        "x = 1\ny = 0.5\nreversible {\n  if x == 1 {\n    y = 2\n  }\n} -> tok\nreverse tok\nreverse {\n  y += 1\n}\n"
+    )
+    .is_err());
+    // The same through a later assignment outside the block.
+    assert!(check(
+        "x = 1\ny = 0.5\nreversible {\n  if x == 1 {\n    y = 1.5\n  }\n} -> tok\ny = 2\nreverse tok\nreverse {\n  y += 1\n}\n"
+    )
+    .is_err());
+}

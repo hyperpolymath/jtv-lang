@@ -335,17 +335,17 @@ H1–H12 come from the merged plan. H13–H19 are red-team findings checked this
 |H20 (audit F1)
 |Echo grades a plain assignment inside a reversible `if` branch as `Safe`, so an overwrite is admitted into a reversible block.
 |echo.rs:223-232; probe rev_if_overwrite.jtv: check 0; `x = 5`, branch sets 7, `reverse tok` leaves 7
-|verified
+|closed 2026-12-25 for token-bound blocks: the branch assignment records the old value, so `reverse tok` restores 5. What an `if` may contain is still the owner's call (Q44)
 
 |H21 (audit F2)
 |Branch assignments in `reversible {}` are not recorded, so `reverse tok` silently skips the branch.
 |reversible.rs:313-340; probe rev_if_tok.jtv: check 0; 0 becomes 1, `reverse tok` leaves 1
-|verified
+|closed 2026-12-25: branch assignments are recorded; `reversibility_c2_tests::reverse_token_undoes_branch_assignments`
 
 |H22 (audit F3)
 |Tokenless `reverse {}` over an `if` is not the identity and raises no error.
 |reversible.rs:203-224; probe rev_if_tokenless.jtv: check 0; prints 1 with no inverse applied
-|verified (silent no-op observed)
+|closed 2026-12-25 by failing closed: the checker and the runtime both refuse an `if` in a tokenless `reverse {}`
 
 |H23 (audit F5)
 |`check_reversibility` is dead in production; the effective gate is a differently shaped Echo check.
@@ -355,12 +355,12 @@ H1–H12 come from the merged plan. H13–H19 are red-team findings checked this
 |H24 (audit F6)
 |Tokenless `reversible {}` keeps an unreachable log forever.
 |interpreter.rs:466-470
-|stated (audit)
+|closed 2026-12-25: no log is kept without a token; `interpreter::tests::reversible_block_without_a_token_keeps_no_log`
 
 |H25 (review 2026-11-09)
-|Token-bound updates on float, complex or symbolic values used arithmetic inversion and did not restore the old value. A direct `+=` or `-=` now records a snapshot of the old value when the old or the new value is float, complex or symbolic. *Not covered:* an assignment inside a reversible `if` branch is run but not recorded, so `reverse tok` leaves it in place (H20–H21, Q44).
+|Token-bound updates on float, complex or symbolic values used arithmetic inversion and did not restore the old value. A direct `+=` or `-=` now records a snapshot of the old value when the old or the new value is float, complex or symbolic. An assignment in a reversible `if` branch is recorded the same way since 2026-12-25 (H20–H21).
 |`reversible.rs` `needs_snapshot`; `reversibility_c2_tests::token_lossy_carriers_restore_exactly`
-|fixed for direct `+=`/`-=` steps (jtv-core tests pass); `if` branches open under H20–H21
+|fixed (jtv-core tests pass)
 
 |H26 (review of #127; fixed 2026-11-17)
 |The reverse gate graded a step by its *target's* carrier only, so a step whose operand promotes the target was graded `Safe`. `reverse { x += 0.5 }` over an Int passed `jtv check`; running it turned 9007199254740993 into 9007199254740992. A token-bound `Int += 1/2` followed by `reverse tok` left `Rational(1/1)`, not `Int(1)`. The gate now grades by `step_echo` (shape ⊔ target tier ⊔ result tier ⊔ `Neutral` on any change of carrier), the checker records the carrier a reversible step leaves its target in and restores it at `reverse tok` (so a later block is graded against the carrier the variable holds), and the runtime snapshots every step whose result is in a different carrier. A call operand has an unknown carrier and grades `Neutral` (H29).
