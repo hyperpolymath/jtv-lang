@@ -111,7 +111,7 @@ representation-agnostic.)
 | `no_vulnerable_constructs` | Structural induction `e.isInert = true` over the actual `DataExpr` constructors (no eval/exec form occurs).
 | `no_reverse_joinpoints` | `∀ fl ∈ s.flows, fl = dataToControl` — every flow is Data→Control (strictly stronger than "no controlToData").
 | `data_evaluation_secure` | `∃ n : Int, evalDataExpr e σ = n` (terminates in a value; purity is `data_is_pure`).
-| `dataExpr_no_control` | `∃ n : Int, evalDataExpr e σ = n` (eval lands in `Int`, disjoint from `ControlStmt`).
+| `dataExpr_no_control` | `¬ Occurs (.ctrl s) (.data e)`: no Control statement occurs, at any depth, inside a Data expression (#74). Until 2026-12-25 it stated only `∃ n : Int, evalDataExpr e σ = n`, which holds of any total function.
 | `confluence` | Determinism ⇒ confluence: two results in the same state coincide.
 | `control_data_noninterference` | `free_vars_sufficient` corollary: Control affects Data only through assigned state variables (no hidden channel).
 | `rev_composition` | Safe round-trip: `execBackward (addAssign x e) (execForward … σ) x = σ x` for `x ∉ e.freeVars` (via `rev_forward_backward`).

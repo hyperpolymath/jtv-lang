@@ -68,7 +68,7 @@ All seven libraries compile cleanly under Lean 4 v4.12.0, Mathlib-free, with zer
 | ✅ Compiles
 
 | `JtvSecurity`
-| Injection impossibility, sandboxing, Harvard separation guarantees
+| Inertness and flow direction of the model's syntax. The separation theorem is `dataExpr_no_control` in `JtvTheorems` (no Control statement occurs inside a Data expression). Both are about the Lean model, not the Rust parser or interpreter
 | ✅ Compiles
 
 | `JtvEcho`
