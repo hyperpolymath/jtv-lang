@@ -70,12 +70,13 @@ What is known about the cause, so nobody repeats the work:
 
 One lead is left, and it is not confirmed. `Rust CI` and `Coverage` are the
 only workflows that use `dtolnay/rust-toolchain@v1`. `actions.lock` pins that
-tag at commit `02cb101` of 2026-09-11, and upstream has moved the tag five
-times since, last on 2026-12-09. `standards/scripts/check-lock-sync.sh` records
+tag at commit `02cb101` of 2026-09-11. The tag now points at the head of the
+upstream main branch, `d915a31` of 2026-12-09, and that branch took commits on
+five days in between. `standards/scripts/check-lock-sync.sh` records
 the same shape of failure in another repository: a lock entry "stale by a whole
-SHA" that "died at startup with jobs=0". Against the lead: the tag had already
-moved twice by 2026-11-05, and `Rust CI` ran until 2026-11-18. So if this is the
-cause, GitHub began to enforce the lock at start-up after that date. The test
+SHA" that "died at startup with jobs=0". Against the lead: four of those five days are before 2026-11-18, the day of
+the last good run of `Rust CI`. So if this is the cause, GitHub began to
+enforce the lock at start-up after that date. The test
 is cheap: write the lock again with `gh actions-lock`, or pin the two actions
 by commit as the reusable Rust workflow in `standards` does, and see whether
 the workflow starts.
