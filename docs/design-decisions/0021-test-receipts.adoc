@@ -19,18 +19,22 @@ code. It does not depend on one CI provider starting a workflow.
 *Direction chosen by the owner, 2026-12-25*, with a design note before any
 build. This is that note. *Everything below is a proposal. Nothing is
 implemented.* Section 6 lists the experiments to run before building, and
-section 8 the decisions that are the owner's.
+section 9 the decisions that are the owner's.
 
 *The owner then chose to prototype and measure first (2026-12-25).* E1, E2 and
 E3 were run the same day on a throwaway prototype that is in no repository.
 Section 7 reports them. They change D1 and D2 in three places.
 
 *D6 decided by the owner, 2026-12-25: pin the toolchain, then deed first.* The
-toolchain is pinned (section 7). The two proof receipts are still JSON; moving
-them to the deed form is the next step and is not done.
+toolchain is pinned (section 7). The two proof receipts are still JSON.
+
+*Dry run of the deed form, 2026-12-25.* The owner chose to try the estate's
+shared receipt generator on a throwaway copy before adopting it. Section 8
+reports that run. It works and derives today's grades, and it shows three
+things to settle first. Nothing in the repository has changed.
 
 Most of this design is already estate doctrine (section 3). What is new is
-small, and part of it belongs in `standards`, not here (section 9).
+small, and part of it belongs in `standards`, not here (section 10).
 
 == The incident
 
@@ -219,7 +223,7 @@ accepts everything would pass.
 
 === D6 — The form of the receipt
 
-Two arms. This is the owner's decision (section 8).
+Two arms. This is the owner's decision (section 9).
 
 Deed first:: Move the two proof receipts to the praxis-deed form of §8.5.1,
 then add test receipts as deeds once `standards` defines a profile for them.
@@ -426,8 +430,84 @@ retargeted and staged. It was checked on the same case.
 The results do not choose between a deed and JSON (D6). They fix what either
 form must hold.
 
+== Results of the deed dry run
+
+Run on 2026-12-25 against `main` at `e28d5ed`, with the generator and reader
+of `standards` at `f568b4c`. A scratch home script of 84 lines, modelled on
+januskey's, gave the generator jtv-lang's 54 claims, its legs and a run
+ledger. The copy and the script are in no repository.
+
+What was checked twice: the reader's verdict on three of the deeds and their
+grade counts were run again by hand. The other rows are as the dry run
+reported them.
+
+[cols="2,3"]
+|===
+| Question | Result
+
+| Does it work?
+| Yes. A deed is written and the reader accepts it (exit 0).
+
+| Grades
+| Unchanged: 44 at `PWG-3`, 10 `ungraded`, of 54 claims. No claim differs from
+  `verification/ledger/PWG.adoc`.
+
+| What stops it today
+| `jtv_proofs/lake-manifest.json` is ignored by git. PROOF-POLICY §8.5.1
+  requires it committed and hashed, and the generator refuses the Lean digest
+  without it. There is also no `docs/proof-debt.md`.
+
+| Runs
+| The Agda row comes from a passing run that is current. The newest fully
+  passing Lean run predates the last change to `JtvTheorems.lean`, so its row
+  is stale. A real receipt needs a fresh run.
+
+| Time
+| `--write` and `--check` each take between 5 and 11 seconds.
+|===
+
+Three findings change how the move should be made.
+
+. *Axioms are recorded for a run, not for a theorem.* The present ledger knows
+  that 14 of the 45 Lean theorems rest on `propext`, 5 of them also on
+  `Quot.sound`, and that 31 rest on nothing. The deed attaches both axioms to
+  every Lean leg. Recorded as class `c`, the 24 axiom-free legs on Agda
+  claims are marked as resting on axioms they do not use. Recorded as `b` or
+  `debt`, all 35 Lean legs on Agda claims stop counting, those 24 included.
+. *The disposition changes no grade today*, because no Lean leg is reconciled
+  with its Agda statement. With the legs marked reconciled, for the test only:
+  class `c` gives 35 claims at `PWG-2i`, 9 at `PWG-3` and 10 `ungraded`;
+  `b` or `debt` leaves 44 at `PWG-3`.
+. *The deed's check is looser than today's gate.* As the dry run reported it,
+  `--check` passes with a stale Lean leg. `jtv-proof-ledger check
+  --require-current` refuses one. Adopting the deed must keep that refusal.
+
+Smaller findings:
+
+* The tools do not enforce two rules of the policy: they accepted a Lean
+  receipt without the manifest, and class `c` with no `docs/proof-debt.md`.
+* The deed written here does not hold the standard-library pin that
+  `agda.json` records. Whether §8.5.1 wants an `(import …)` clause for it is
+  not settled; the reader did not ask for one.
+* Recording rows from CI needs one step in each proof job and no new action.
+  The Lean job prints neither the checker version nor the axioms, so it needs
+  both added. No run uses a pinned image, so `PWG-1` is out of reach.
+* If the deed were adopted, `jtv-proof-ledger` would keep the Lean axiom
+  probe and the rendering of `PWG.adoc`. Its receipt writing, digests and
+  grade derivation would be done by the shared generator.
+
+What the dry run does not show: nothing was run in CI, the rows that gave
+`PWG-2i` were hypothetical, and `PWG-1` and the Idris2 job were not tried.
+
 == For the owner
 
+. *After the dry run, two choices.* How `propext` and `Quot.sound` are
+  handled: removed from the 14 proofs (this note's recommendation, since the
+  Lean run would then report no axiom and the first finding above would not
+  arise), recorded as class `c`, split into a second Lean run, or recorded as
+  debt. And what comes next: the prerequisites alone (commit the Lean
+  manifest, refresh the receipt), adoption with both receipts for a while, the
+  generator's gaps raised in `standards` first, or nothing more.
 . *D6: deed first, or JSON now.* Deed first is the more correct arm in the
   long term: it follows the canon at its source and Mathesis can read the
   result. JSON now is faster and can be built here alone. *This ADR recommends
@@ -453,6 +533,11 @@ Not acted on here. Listed for the owner.
 * `proven-cicd-and-workflows` and `cicd-squabbler`: a gate profile that lists
   the jobs that must report would have caught the absence of `Rust CI`. This
   repository has no such profile.
+* `standards`, from the dry run of section 8: the shared proof-receipt
+  generator records axioms for a run and not for a theorem; its `--check`
+  passes a stale leg; and neither it nor the reader refuses a Lean receipt
+  without `lake-manifest.json`, or class `c` without `docs/proof-debt.md`.
+  Every repository that adopts the generator inherits these.
 * Mathesis: a test receipt in deed form is something it could catalogue beside
   proof receipts, as ADVANCED-TESTING-POLICY §4.7 expects.
 * Every estate repository with a Rust workflow that uses the same two actions
