@@ -15,7 +15,10 @@
 #   --check   regenerate the receipt and refuse any difference, run the
 #             §8.5.3 git checks, check that the ledger only grew against
 #             main, and run the pinned reader with its negative control.
-#             A stale receipt is refused (RECEIPT_REQUIRE_CURRENT=1)
+#             With RECEIPT_REQUIRE_CURRENT=1 in the environment, a stale
+#             receipt is refused as well (see below: not for pull requests)
+#   --agree   compare the receipt's grades, as the pinned reader derives
+#             them, with `jtv-proof-ledger grades`, claim by claim
 #   --write   write the receipt from the ledgers and git
 #   --run-row PROVER --run URL --commit SHA --checker TEXT --reported TEXT
 #             --axioms none|NAME:c|b|debt[,…] [--image NAME@sha256:<64 hex>]
@@ -34,11 +37,20 @@
 # printed by --run-row inside the CI run it describes.  Stale and
 # superseded states, every digest and every grade are derived.
 #
-# Status (ADR-0021): this script and the ledger file are in place; the
-# receipt itself is written once a run on main has printed its rows.
-# Until then the JSON receipts and `jtv-proof-ledger check` are the gate.
+# Two receipts, two kinds of evidence.  The JSON receipts
+# (verification/receipts/{agda,lean}.json) record a run on the tree of the
+# change itself, made wherever the author ran it, and `jtv-proof-ledger
+# check --require-current` refuses a change whose JSON receipt is stale.
+# This receipt records CI runs on main, by run and commit.  A row names a
+# commit on the default branch (§8.5.3), so a pull request that changes a
+# proof cannot carry a current receipt of its own tree here: it rewrites
+# this receipt with --write, which derives the changed leg as stale, and
+# the leg is current again once the run on main is recorded.  In that
+# window this receipt grades less than the JSON ledger, never more, and
+# --agree checks exactly that.
 #
-# Needs: git, jq, sha256sum, curl; bun for --check (the reader).
+# Needs: git, jq, sha256sum, curl; bun for --check and --agree (the
+# reader); cargo for --agree.
 # The receipt_* hooks below are called by the sourced generator, not here.
 # shellcheck disable=SC2317
 set -euo pipefail
@@ -80,9 +92,10 @@ RECEIPT_CANONICAL_NAME=jtv-lang-proof-receipt
 RECEIPT_SCRIPT=scripts/grade-receipt.sh
 # The run ledger is a data file, append-only (see its header).
 RECEIPT_LEDGER=verification/receipts/runs.ledger
-# A change to a proof cannot merge before its leg has run again: the same
-# rule as `jtv-proof-ledger check --require-current` (owner, 2026-12-24).
-RECEIPT_REQUIRE_CURRENT=1
+# 0 unless the caller sets it.  A pull-request gate cannot require a
+# current receipt (see "Two receipts" above); a check on main or before a
+# release can, with RECEIPT_REQUIRE_CURRENT=1 in its environment.
+RECEIPT_REQUIRE_CURRENT="${RECEIPT_REQUIRE_CURRENT:-0}"
 records=verification/ledger/theorems.json
 
 # ── The claim list ────────────────────────────────────────────────────────────
@@ -157,6 +170,36 @@ receipt_status_ids() { sed -n 's/^|\*\([A-Za-z0-9_-]*\)\* +$/\1/p' verification/
 receipt_recorded_legs() {
   jq -r '.theorems[] | select((.lean.state // "") == "RECONCILED" or (.rocq.state // "") == "RECONCILED") | .id' "$records"
 }
+
+# ── --agree: this receipt against the JSON ledger ─────────────────────────────
+# Every claim of one is a claim of the other.  A claim none of whose
+# receipts here is stale has the same grade in both.  A claim with a stale
+# receipt here has a grade no stronger than the JSON ledger gives it.
+if [ "${1:-}" = --agree ]; then
+  [ "$#" -eq 1 ] || { echo "ERROR: --agree takes no argument" >&2; exit 2; }
+  agree_tmp="$(mktemp -d)"
+  trap 'rm -rf "$agree_tmp"' EXIT
+  bun "$RECEIPT_STD/1-formats/deed/tools/deed_lint.js" --proof-receipt-json "$RECEIPT_OUT" > "$agree_tmp/deed.json"
+  cargo run -q -p jtv-proof-ledger -- grades > "$agree_tmp/ledger.tsv"
+  jq -rn --slurpfile deedfile "$agree_tmp/deed.json" --rawfile ledger "$agree_tmp/ledger.tsv" '
+    def rank: {"ungraded":0,"PWG-3":1,"PWG-2i":2,"PWG-2ii":3,"PWG-1":4}[.];
+    ($ledger | split("\n") | map(select(length > 0) | split("\t") | {key: .[0], value: .[1]}) | from_entries) as $l
+    | ($deedfile[0].claims | map({key: .id, value: {pwg, stale: ([.legs[].receipts[]?.state] | any(. == "stale"))}}) | from_entries) as $d
+    | [ ($l | keys[]) as $id | select($d[$id] == null) | "only in the JSON ledger: \($id)" ]
+    + [ ($d | keys[]) as $id | select($l[$id] == null) | "only in the deed receipt: \($id)" ]
+    + [ ($d | to_entries[]) | select($l[.key] != null) | . as $c
+        | if $c.value.stale
+          then select(($c.value.pwg | rank) > ($l[$c.key] | rank))
+               | "\($c.key): the deed receipt is stale yet grades \($c.value.pwg), above the JSON ledger (\($l[$c.key]))"
+          else select($c.value.pwg != $l[$c.key])
+               | "\($c.key): deed receipt \($c.value.pwg), JSON ledger \($l[$c.key])"
+          end ]
+    | if length == 0
+      then "PASS: \($d | length) claims; the deed receipt and the JSON ledger agree (\([$d[] | select(.stale)] | length) with a stale deed receipt, graded no higher)"
+      else (.[] | "DISAGREE: \(.)"), ("ERROR: the two receipt forms disagree" | halt_error(1))
+      end'
+  exit 0
+fi
 
 . "$RECEIPT_STD/scripts/proof-receipt.sh"
 # With no argument, check: the shared generator would write, and a bare
