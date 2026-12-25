@@ -28,6 +28,7 @@
   `σ x + (- v)`.
 -/
 import JtvCore
+import JtvGround
 
 namespace Jtv.Conditional
 
@@ -67,9 +68,10 @@ theorem reversible_if_with_residue (g : State → Bool) (x : String) (v : Int)
   cases g σ with
   | false => rfl
   | true =>
-    simp only [reverseIfRecorded, if_true]
+    show ((σ[x ↦ σ x + v])[x ↦ (σ[x ↦ σ x + v]) x - v]) y = σ y
     by_cases hy : y = x
-    · subst hy; simp [State.update]
-    · simp [State.update, hy]
+    · subst hy
+      rw [Jtv.Ground.update_same, Jtv.Ground.update_same, Jtv.Ground.add_sub_cancel]
+    · rw [Jtv.Ground.update_other _ _ _ _ hy, Jtv.Ground.update_other _ _ _ _ hy]
 
 end Jtv.Conditional

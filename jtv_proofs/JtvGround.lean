@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: MPL-2.0
 -- Copyright (c) 2026 Jonathan D.A. Jewell (hyperpolymath)
 /-
-  JtV — a small arithmetic and state base proved with no axiom (Lean 4).
+  JtV — a small arithmetic and state base proved with no axioms (Lean 4).
 
   Lean 4.12 proves most of its own integer, natural-number and list lemmas
   through `simp`, and `simp` closes goals with `propext`. So `Int.add_assoc`,
@@ -13,7 +13,7 @@
   then subtracting the same integer is the identity, and how `State.update`
   reads back. This file proves exactly that by case analysis and induction,
   using only `rw`, `show`, `cases`, `induction` and `exact`, so that the
-  theorems built on it report no axiom at all.
+  theorems built on it report no axioms at all.
 
   Nothing here is a claim of the proof ledger. It is groundwork.
 -/
@@ -78,7 +78,7 @@ theorem subNatNat_add_ofNat (m k j : Nat) :
       rw [subNatNat_succ_succ, Nat.succ_add, Nat.succ_add, ← Nat.add_succ, ← Nat.add_succ]
       exact ih m (Nat.succ j)
 
-/-- `a + b + -b = a`, with no axiom. Lean 4.12 proves `Int.add_assoc` and
+/-- `a + b + -b = a`, with no axioms. Lean 4.12 proves `Int.add_assoc` and
     `Int.add_right_neg` through `simp`, which brings in `propext`. -/
 theorem add_neg_cancel (a b : Int) : a + b + -b = a := by
   cases b with
@@ -130,5 +130,26 @@ theorem mem_append_right {α : Type} (a : α) (l₁ l₂ : List α) (h : a ∈ l
   induction l₁ with
   | nil => exact h
   | cons b l ih => exact List.Mem.tail b ih
+
+/-- Membership in an append, split. Core's `List.mem_append` is an `iff`
+    proved through `simp`, so it rests on `propext`; this direction is proved
+    by recursion on the list. -/
+theorem mem_append_elim {α : Type} (a : α) :
+    ∀ (l₁ l₂ : List α), a ∈ l₁ ++ l₂ → a ∈ l₁ ∨ a ∈ l₂
+  | [], _, h => Or.inr h
+  | b :: l₁, l₂, h => by
+    have h' : a ∈ b :: (l₁ ++ l₂) := h
+    cases h' with
+    | head => exact Or.inl (List.Mem.head _)
+    | tail _ ht =>
+      cases mem_append_elim a l₁ l₂ ht with
+      | inl h₁ => exact Or.inl (List.Mem.tail _ h₁)
+      | inr h₂ => exact Or.inr h₂
+
+/-- The only member of a one-element list is that element. -/
+theorem eq_of_mem_singleton {α : Type} {a b : α} (h : a ∈ [b]) : a = b := by
+  cases h with
+  | head => rfl
+  | tail _ ht => cases ht
 
 end Jtv.Ground

@@ -14,7 +14,7 @@ lean_lib JtvCore where
   roots := #[`JtvCore]
 
 lean_lib JtvGround where
-  -- Arithmetic and state-update base proved with no axiom, so that the
+  -- Arithmetic and state-update base proved with no axioms, so that the
   -- theorems built on it inherit none (Lean 4.12 core lemmas carry propext)
   roots := #[`JtvGround]
 

@@ -163,13 +163,13 @@ def Echo.admissibleWithResidue : Echo → Bool
 
 theorem admissibleWithResidue_iff (e : Echo) :
     e.admissibleWithResidue = true ↔ e ≠ Echo.breaking := by
-  cases e <;> simp [Echo.admissibleWithResidue]
+  cases e <;> decide
 
 /-- The Safe-only policy is strictly stronger: anything admissible under
     `reverse { }` is admissible under `reversible { } -> tok`. -/
 theorem admissible_implies_admissibleWithResidue (e : Echo) :
     e.admissible = true → e.admissibleWithResidue = true := by
-  cases e <;> simp [Echo.admissible, Echo.admissibleWithResidue]
+  cases e <;> decide
 
 /-- `neutral` is exactly the capability the token form adds: rejected by
     Safe-only, accepted with a retained residue. -/

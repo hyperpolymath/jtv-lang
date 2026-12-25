@@ -16,8 +16,8 @@ PWG-1 is never derived here: it needs per-commit receipts from a headless, isola
 2026-12-24T21:17:59Z |current (every input digest matches)
 
 |Lean |Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) |Lean core only (no Mathlib; empty lake-manifest packages) +
-autoImplicit=false |`61d047c2613833ca8f5b2139fa25d6ba8df1bcc8` (with the uncommitted changes the digests record) +
-2026-12-25T20:45:42Z |current (every input digest matches)
+autoImplicit=false |`f419efef1d171a2e3025c8fd558d4c6446b5c4e9` (with the uncommitted changes the digests record) +
+2026-12-25T21:01:02Z |current (every input digest matches)
 |===
 
 .Per-theorem grades
@@ -52,19 +52,19 @@ unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 |*rev-forward-backward-with-token* +
 Neutral tier: restoring x from its residue recovers every variable for x += e, unconditionally. |`Jtv.Reversal` +
 `rev-forward-backward-with-token` |`proven` |`rev_forward_backward_with_token` +
-re-proved · `proven-with-postulates` (propext) · BRIDGE-PENDING · counts: no |— +
+re-proved · `proven` · BRIDGE-PENDING · counts: no |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 
 |*rev-forward-backward-with-token-sub* +
 Neutral tier for x -= e: restoring x from its residue recovers every variable. |`Jtv.Reversal` +
 `rev-forward-backward-with-token-sub` |`proven` |`rev_forward_backward_with_token_sub` +
-re-proved · `proven-with-postulates` (propext) · BRIDGE-PENDING · counts: no |— +
+re-proved · `proven` · BRIDGE-PENDING · counts: no |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 
 |*naive-backward-fails-self-ref* +
 The naive inverse fails on a self-referential x += x: the residue is necessary for that inverse. |`Jtv.Reversal` +
 `naive-backward-fails-self-ref` |`proven` |`rev_backward_naive_fails_self_ref` +
-re-proved · `proven-with-postulates` (propext) · BRIDGE-PENDING · counts: no |— +
+re-proved · `proven` · BRIDGE-PENDING · counts: no |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 
 |*join-idem* +
@@ -106,13 +106,13 @@ unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 |*admissibleWithResidue-iff* +
 A tier is admissible under the residue policy exactly when it is not Breaking. |`Jtv.Echo` +
 `admissibleWithResidue-iff and admissibleWithResidue-if` |`proven` |`Jtv.Echo.admissibleWithResidue_iff` +
-re-proved · `proven-with-postulates` (propext) · BRIDGE-PENDING · counts: no |— +
+re-proved · `proven` · BRIDGE-PENDING · counts: no |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 
 |*admissible-implies-residue* +
 The Safe-only policy implies the residue policy. |`Jtv.Echo` +
 `admissible⇒admissibleWithResidue` |`proven` |`Jtv.Echo.admissible_implies_admissibleWithResidue` +
-re-proved · `proven-with-postulates` (propext) · BRIDGE-PENDING · counts: no |— +
+re-proved · `proven` · BRIDGE-PENDING · counts: no |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 
 |*token-buys-neutral* +
@@ -166,7 +166,7 @@ unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 |*reversible-if-with-residue* +
 Replaying the recorded branch makes reverse(if g { x += v }) the identity at every variable, for any guard. |`Jtv.Conditional` +
 `reversible-if-with-residue` |`proven` |`Jtv.Conditional.reversible_if_with_residue` +
-re-proved · `proven-with-postulates` (propext) · BRIDGE-PENDING · counts: no |— +
+re-proved · `proven` · BRIDGE-PENDING · counts: no |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 
 |*promote-absorb* +
@@ -307,15 +307,15 @@ re-proved · `proven` · AGDA-PENDING · counts: no |— |ungraded
 
 |*no-control-to-data-flow* +
 Control cannot flow into Data. |— (no Agda source) |`open` |`no_control_to_data_flow` +
-re-proved · `proven-with-postulates` (propext) · AGDA-PENDING · counts: no |— |ungraded
+re-proved · `proven` · AGDA-PENDING · counts: no |— |ungraded
 
 |*no-reverse-joinpoints* +
 Every Control/Data flow is Data-to-Control. |— (no Agda source) |`open` |`no_reverse_joinpoints` +
-re-proved · `proven-with-postulates` (propext) · AGDA-PENDING · counts: no |— |ungraded
+re-proved · `proven` · AGDA-PENDING · counts: no |— |ungraded
 
 |*no-vulnerable-constructs* +
 Every Data expression is inert. |— (no Agda source) |`open` |`no_vulnerable_constructs` +
-re-proved · `proven-with-postulates` (propext) · AGDA-PENDING · counts: no |— |ungraded
+re-proved · `proven` · AGDA-PENDING · counts: no |— |ungraded
 
 |*string-not-executable* +
 Data evaluation lands in Int. |— (no Agda source) |`open` |`string_not_executable` +
