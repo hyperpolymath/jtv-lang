@@ -35,6 +35,17 @@
 //      loses for no run-time reason? Yes, all 96 of them.
 //   5. Does a checker that follows every path do better still? It admits 36
 //      more programs, all of which the shipped checker refuses too.
+//
+// A second test measures two rules for loops (ADR-0020 D5) over 504 families
+// of loop programs, each run for 0, 1 and 2 turns of the loop:
+//
+//   * equal: the tokens live at the end of the body are those live at its
+//     head (D5 as first written);
+//   * meet: the head of a loop is treated like any place where paths meet.
+//
+// Both are sound on these programs. The meet rule admits 173 of the 193
+// families that run correctly, the equality rule 125, and the meet rule
+// refuses none for a reason to do with tokens.
 
 use jtv_core::ast::{
     ControlExpr, ControlStmt, DataExpr, Expr, Number, Program, ReversibleStmt, TopLevel,
@@ -93,6 +104,18 @@ enum Mode {
     Paths,
 }
 
+/// The rule for a loop, measured by the second test in this file.
+#[derive(Clone, Copy, PartialEq)]
+enum Loops {
+    /// ADR-0020 D5 as first written: the tokens live at the end of the body
+    /// must be those live at its head, with the same types.
+    Equal,
+    /// The head of a loop is a place where two paths meet: the path into the
+    /// loop and the path round it. The tokens live at the head are those live
+    /// on both, found by checking the body again until nothing changes.
+    Meet,
+}
+
 type Checked<T> = Result<T, &'static str>;
 
 fn expr(state: &State, e: &DataExpr) -> Checked<Ty> {
@@ -119,6 +142,7 @@ fn condition(state: &State, c: &ControlExpr) -> Checked<()> {
 
 struct Typestate {
     mode: Mode,
+    loops: Loops,
     /// The most states carried at once. Always 1 except in the paths variant.
     widest: usize,
 }
@@ -239,6 +263,34 @@ impl Typestate {
                 condition(&state, &i.condition)?;
                 self.branch(state, &i.then_branch, i.else_branch.as_deref(), recorded)
             }
+            // The body is checked from the state at the head of the loop, and
+            // that state is then merged with the state at the end of the body,
+            // until it stops changing. Each round either makes a variable's
+            // type unknown, drops a token or adds a record to one, so this
+            // ends; the bound is a guard.
+            ControlStmt::While(w) => {
+                if self.mode == Mode::Paths {
+                    return Err("a loop in the paths variant");
+                }
+                let mut head = state;
+                for _ in 0..16 {
+                    condition(&head, &w.condition)?;
+                    let end = self
+                        .stmts(vec![head.clone()], &w.body, recorded)?
+                        .into_iter()
+                        .next()
+                        .expect("one state");
+                    if self.loops == Loops::Equal && end.tokens != head.tokens {
+                        return Err("the loop body changes which tokens are live");
+                    }
+                    let next = self.merge(head.clone(), end)?;
+                    if next == head {
+                        return Ok(vec![head]);
+                    }
+                    head = next;
+                }
+                Err("no loop invariant found")
+            }
             ControlStmt::ReversibleBlock(block) => {
                 let targets: Vec<String> = block
                     .body
@@ -353,7 +405,15 @@ impl Typestate {
 /// The verdict on a program and, where it is admitted, the most states the
 /// checker carried at once.
 fn typestate(program: &Program, mode: Mode) -> Checked<usize> {
-    let mut checker = Typestate { mode, widest: 1 };
+    typestate_with(program, mode, Loops::Equal)
+}
+
+fn typestate_with(program: &Program, mode: Mode, loops: Loops) -> Checked<usize> {
+    let mut checker = Typestate {
+        mode,
+        loops,
+        widest: 1,
+    };
     let mut states = vec![State::default()];
     for top in &program.statements {
         match top {
@@ -568,4 +628,203 @@ fn typestate_tokens_against_the_shipped_checker_and_the_interpreter() {
         BTreeMap::from([("the tokenless step is not over a known exact carrier", 36)])
     );
     assert_eq!(widest, 2);
+}
+
+/// Loop programs for ADR-0020 D5. Each entry is the kind of loop body and, for
+/// 0, 1 and 2 turns of the loop, the program without its last step and the
+/// whole program. A checker cannot see the number of turns, so its verdict is
+/// the same for all three, and a program family is *good* only if all three run
+/// and keep the tokenless gate's promise.
+fn loop_programs() -> Vec<(&'static str, [(String, String); 3])> {
+    let mut bodies: Vec<(&'static str, String)> = vec![
+        ("nothing", String::new()),
+        ("reverse", "  reverse tok\n".into()),
+        ("abandon", "  abandon tok\n".into()),
+        (
+            "reverse in a branch",
+            "  if c == 0 {\n    reverse tok\n  }\n".into(),
+        ),
+    ];
+    for k in ["1", "1/2"] {
+        let block = format!("  reversible {{\n    x += {k}\n  }} -> tok\n");
+        bodies.push(("bind and leave", block.clone()));
+        bodies.push(("bind and reverse", format!("{block}  reverse tok\n")));
+        bodies.push(("bind and abandon", format!("{block}  abandon tok\n")));
+        bodies.push(("reverse and bind", format!("  reverse tok\n{block}")));
+        bodies.push((
+            "bind in a branch",
+            format!("  if c == 0 {{\n    reversible {{\n      x += {k}\n    }} -> tok\n  }}\n"),
+        ));
+    }
+    let inits = ["x = 1", "x = 1/2"];
+    // A block before the loop, so that a token is live at its head.
+    let before = [
+        "",
+        "reversible {\n  x += 1\n} -> tok\n",
+        "reversible {\n  x += 1/2\n} -> tok\n",
+    ];
+    let after = ["", "reverse tok\n", "abandon tok\n"];
+    let finals = ["1", "1/2"];
+
+    let mut out = Vec::new();
+    for init in inits {
+        for pre in before {
+            for (kind, body) in &bodies {
+                for post in after {
+                    for k in finals {
+                        let family = [0, 1, 2].map(|turns| {
+                            let prefix = format!(
+                                "c = 0\ni = 0\n{init}\n{pre}while i < {turns} {{\n{body}  \
+                                 i = i + 1\n}}\n{post}"
+                            );
+                            let full = format!("{prefix}reverse {{\n  x += {k}\n}}\n");
+                            (prefix, full)
+                        });
+                        out.push((*kind, family));
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Per kind of loop body: families, families that are good, and for the shipped
+/// checker and each loop rule the families admitted and the admitted families
+/// that are not good.
+#[derive(Default, Debug, PartialEq, Clone, Copy)]
+struct LoopTally {
+    families: usize,
+    good: usize,
+    shipped: (usize, usize),
+    equal: (usize, usize),
+    meet: (usize, usize),
+}
+
+#[test]
+fn loop_rules_against_the_shipped_checker_and_the_interpreter() {
+    let mut by_kind: BTreeMap<&'static str, LoopTally> = BTreeMap::new();
+    let mut refused_good: [BTreeMap<&'static str, usize>; 2] = Default::default();
+    let families = loop_programs();
+    let total = families.len();
+    // Families the shipped checker admits that are not good, by whether some
+    // number of turns breaks the gate's promise and whether some number fails.
+    let mut shipped_bad: BTreeMap<(bool, bool), usize> = BTreeMap::new();
+
+    for (kind, family) in &families {
+        let outcomes: Vec<Run> = family.iter().map(|(p, f)| run(p, f)).collect();
+        let good = outcomes.iter().all(|o| *o == Run::Sound);
+        let programs: Vec<Program> = family
+            .iter()
+            .map(|(_, full)| parse_program(full).expect("parses"))
+            .collect();
+        // No checker here looks at the bound of the loop.
+        let verdict = |check: &dyn Fn(&Program) -> Checked<()>| {
+            let verdicts: Vec<Checked<()>> = programs.iter().map(check).collect();
+            assert!(
+                verdicts.iter().all(|v| *v == verdicts[0]),
+                "{}",
+                family[2].1
+            );
+            verdicts[0]
+        };
+        let shipped = verdict(&|p| {
+            TypeChecker::new()
+                .check_program(p)
+                .map_err(|_| "refused by the shipped checker")
+        });
+        let equal = verdict(&|p| typestate_with(p, Mode::Choice, Loops::Equal).map(|_| ()));
+        let meet = verdict(&|p| typestate_with(p, Mode::Choice, Loops::Meet).map(|_| ()));
+        // The meet rule admits everything the equality rule admits.
+        assert!(equal.is_err() || meet.is_ok(), "{}", family[2].1);
+
+        if shipped.is_ok() && !good {
+            let unsound = outcomes.contains(&Run::Unsound);
+            let fails = outcomes.contains(&Run::Fails);
+            *shipped_bad.entry((unsound, fails)).or_default() += 1;
+        }
+        let tally = by_kind.entry(kind).or_default();
+        tally.families += 1;
+        tally.good += usize::from(good);
+        for (verdict, count) in [
+            (shipped, &mut tally.shipped),
+            (equal, &mut tally.equal),
+            (meet, &mut tally.meet),
+        ] {
+            if verdict.is_ok() {
+                count.0 += 1;
+                count.1 += usize::from(!good);
+            }
+        }
+        for (verdict, reasons) in [equal, meet].into_iter().zip(&mut refused_good) {
+            if let (Err(reason), true) = (verdict, good) {
+                *reasons.entry(reason).or_default() += 1;
+            }
+        }
+    }
+
+    let row = |families, good, shipped, equal, meet| LoopTally {
+        families,
+        good,
+        shipped,
+        equal,
+        meet,
+    };
+    assert_eq!(total, 504);
+    // 1. Both rules are sound here: no family either admits goes wrong for 0,
+    //    1 or 2 turns (the second number of each pair is 0).
+    // 2. The shipped checker admits 376 families and 204 of them go wrong.
+    // 3. Equality admits 125 of the 193 good families, the meet 173.
+    assert_eq!(
+        by_kind,
+        BTreeMap::from([
+            ("nothing", row(36, 23, (29, 6), (23, 0), (23, 0))),
+            ("reverse", row(36, 0, (24, 24), (0, 0), (0, 0))),
+            ("abandon", row(36, 0, (29, 29), (0, 0), (0, 0))),
+            ("reverse in a branch", row(36, 0, (24, 24), (0, 0), (0, 0))),
+            ("bind and leave", row(72, 46, (59, 16), (27, 0), (40, 0))),
+            ("bind and reverse", row(72, 20, (42, 28), (6, 0), (20, 0))),
+            ("bind and abandon", row(72, 20, (59, 39), (5, 0), (18, 0))),
+            ("reverse and bind", row(72, 38, (51, 22), (32, 0), (32, 0))),
+            ("bind in a branch", row(72, 46, (59, 16), (32, 0), (40, 0))),
+        ])
+    );
+    let sum = |f: &dyn Fn(&LoopTally) -> (usize, usize)| {
+        by_kind
+            .values()
+            .map(f)
+            .fold((0, 0), |a, b| (a.0 + b.0, a.1 + b.1))
+    };
+    assert_eq!(sum(&|t| (t.families, t.good)), (504, 193));
+    assert_eq!(sum(&|t| t.shipped), (376, 204));
+    assert_eq!(sum(&|t| t.equal), (125, 0));
+    assert_eq!(sum(&|t| t.meet), (173, 0));
+    // Of the 204, 192 fail at run time for some number of turns (a token that
+    // is used up, or was never bound), 10 break the tokenless gate's promise
+    // and 2 do both. The 12 are hole H28: the shipped checker takes a
+    // variable's type from the loop body even when the loop may not run.
+    assert_eq!(
+        shipped_bad,
+        BTreeMap::from([((false, true), 192), ((true, false), 10), ((true, true), 2)])
+    );
+    // 4. What each rule refuses although it is good. Equality refuses 66
+    //    families because the body leaves a token behind or binds one of
+    //    another type. The meet refuses none for a token reason: all 20 turn on
+    //    a variable whose type depends on how often the loop runs.
+    let [equal_refused, meet_refused] = refused_good;
+    assert_eq!(
+        equal_refused,
+        BTreeMap::from([
+            ("a recorded step over an unknown type", 2),
+            ("the loop body changes which tokens are live", 66),
+        ])
+    );
+    assert_eq!(
+        meet_refused,
+        BTreeMap::from([
+            ("a recorded step over an unknown type", 10),
+            ("a target changed type since its block", 6),
+            ("the tokenless step is not over a known exact carrier", 4),
+        ])
+    );
 }

@@ -129,14 +129,58 @@ chosen because it gives a token no type that can be written down, which D6
 needs once tokens cross function boundaries, and because the number of states
 can double at each `if`.
 
-=== D5 — A loop body leaves tokens as it found them
+=== D5 — The head of a loop is a place where paths meet
 
-The tokens live at the end of a loop body must be those live at its head, with
-the same types. A body may create a token and use it up within one iteration.
-It may not use up a token created outside the loop, and may not leave one
-behind.
+*Measured on 2026-12-25; the choice between the two rules below is the
+owner's and is open.*
 
-This rule is not measured: the generator has no loops.
+As first written, D5 said: the tokens live at the end of a loop body must be
+those live at its head, with the same types. Call this the *equality* rule. A
+body may create a token and use it up within one turn. It may not use up a
+token created outside the loop, and may not leave one behind.
+
+The experiment suggests a second rule, the *meet* rule. Two paths reach the
+head of a loop: the path into it and the path round it. So the head is treated
+like the end of an `if` (D3, D4): a token is live at the head only if it is
+live on both paths. The checker finds that state by checking the body again
+until nothing changes. A body may then leave a token behind. That token is not
+live after the loop, because the loop may not have run.
+
+The second test of `typestate_tokens_experiment.rs` measures both over 504
+families of loop programs. A family is one program run for 0, 1 and 2 turns of
+its loop, and it is *good* if all three run and keep the tokenless gate's
+promise. 193 families are good.
+
+[cols="2,1,1,3"]
+|===
+| Checker | Admits | Of those, not good | Good families refused
+
+| Shipped | 376 | 204 | not counted
+| Equality rule | 125 | 0 | 68: 66 because the body leaves a token behind
+  or binds one of another type, 2 for a type that depends on the number of turns
+| Meet rule | 173 | 0 | 20, none for a reason to do with tokens: in each, a
+  variable's type depends on the number of turns
+|===
+
+What this says:
+
+* Both rules are sound on these programs.
+* The meet rule admits everything the equality rule admits, and 48 good
+  families more.
+* Of the 204 families the shipped checker admits wrongly, 192 fail at run time
+  with a token that is used up or was never bound. The other 12 break the
+  tokenless gate's promise, 2 of them also failing. Those 12 are hole H28, not
+  a new hole: the shipped checker takes a variable's type from the loop body
+  even when the loop may not run.
+
+What it does not say: the families have one token name, one variable and one
+loop, with no nested loop and no `for`. Zero, one and two turns were run, and
+no more. It is a measurement, not a proof.
+
+The meet rule is the more elegant arm and my recommendation: it adds no rule
+of its own, since a loop becomes one more place where paths meet. The cost is
+that the checker checks a loop body more than once. Here it never needed more
+than two passes; the prototype stops at 16.
 
 === D6 — Tokens do not cross function boundaries yet
 
@@ -232,8 +276,8 @@ What the numbers say:
 
 What the experiment does not show:
 
-* Nothing about loops (D5), functions (D6), or more than one variable or
-  token name.
+* Nothing about functions (D6), or more than one variable or token name.
+  Loops have their own measurement, under D5.
 * Nothing about the corpus. Two of its 99 files bind a token, both probes
   (`rev_if_overwrite.jtv`, `rev_if_tok.jtv`); the prototype was not run on
   them.
@@ -270,7 +314,8 @@ with the trivial claim. The dry run is in no repository.
 What the upstream module does not give JtV:
 
 * *Loops and functions.* Its language has sequence and choice only. D5 and D6
-  are not covered, and D5 is still untested here.
+  are not covered. D5 is now measured here (see D5) and is not proved
+  anywhere.
 * *Reversal by the inverse operation.* The module's replay returns the stored
   input. JtV undoes a same-type step by applying the inverse operation to the
   current value. The module relates the two only at the recorded output
@@ -328,7 +373,8 @@ belongs upstream.
   checker until D6.
 * Whether to bound the number of records in a choice. The generated programs
   never need more than two.
-* D5 and D6 need their own experiments before implementation.
+* Which loop rule D5 takes: equality or the meet. The measurement is under D5.
+* D6 needs its own experiment before implementation.
 
 == References
 
