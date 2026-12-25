@@ -13,6 +13,11 @@ lean_lib JtvCore where
   -- Core definitions: semantic domains, evaluation functions
   roots := #[`JtvCore]
 
+lean_lib JtvGround where
+  -- Arithmetic and state-update base proved with no axiom, so that the
+  -- theorems built on it inherit none (Lean 4.12 core lemmas carry propext)
+  roots := #[`JtvGround]
+
 lean_lib JtvTheorems where
   -- Theorems: totality, determinism, security, algebraic properties
   roots := #[`JtvTheorems]
@@ -55,4 +60,4 @@ lean_lib JtvExtended where
 -- Build all proofs
 @[default_target]
 lean_lib JtvAll where
-  roots := #[`JtvCore, `JtvTheorems, `JtvOperational, `JtvTypes, `JtvSecurity, `JtvEcho, `JtvConditional, `JtvPromotion, `JtvExtended]
+  roots := #[`JtvCore, `JtvGround, `JtvTheorems, `JtvOperational, `JtvTypes, `JtvSecurity, `JtvEcho, `JtvConditional, `JtvPromotion, `JtvExtended]

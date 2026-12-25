@@ -14,6 +14,7 @@
 -/
 
 import JtvCore
+import JtvGround
 
 -- ============================================================================
 -- SECTION 1: TOTALITY PROOFS
@@ -165,16 +166,13 @@ theorem free_vars_sufficient (e : DataExpr) (σ₁ σ₂ : State)
     evalDataExpr e σ₁ = evalDataExpr e σ₂ := by
   induction e with
   | lit n => rfl
-  | var x =>
-    simp [DataExpr.freeVars] at h
-    simp [evalDataExpr, h]
+  | var x => exact h x (List.mem_singleton_self x)
   | add e₁ e₂ ih₁ ih₂ =>
-    simp [DataExpr.freeVars, List.mem_append] at h
-    simp only [evalDataExpr]
-    rw [ih₁ (fun x hx => h x (Or.inl hx)), ih₂ (fun x hx => h x (Or.inr hx))]
+    show evalDataExpr e₁ σ₁ + evalDataExpr e₂ σ₁ = evalDataExpr e₁ σ₂ + evalDataExpr e₂ σ₂
+    rw [ih₁ (fun x hx => h x (List.mem_append_of_mem_left _ hx)),
+        ih₂ (fun x hx => h x (Jtv.Ground.mem_append_right x _ _ hx))]
   | neg e ih =>
-    simp [DataExpr.freeVars] at h
-    simp only [evalDataExpr]
+    show -(evalDataExpr e σ₁) = -(evalDataExpr e σ₂)
     rw [ih h]
 
 /--
@@ -186,10 +184,7 @@ theorem update_non_free_var (e : DataExpr) (σ : State) (x : String) (v : Int)
     evalDataExpr e (σ[x ↦ v]) = evalDataExpr e σ := by
   apply free_vars_sufficient
   intro y hy
-  simp [State.update]
-  intro heq
-  rw [heq] at hy
-  contradiction
+  exact Jtv.Ground.update_other σ x y v (fun heq => h (heq ▸ hy))
 
 -- ============================================================================
 -- SECTION 5: SUBSTITUTION AND COMPOSITIONAL REASONING
@@ -504,11 +499,13 @@ theorem rev_forward_backward_add_full (σ : State) (x : String) (e : DataExpr)
       (RevOp.execForward (RevOp.addAssign x e) σ) y = σ y := by
   have h : evalDataExpr e (σ[x ↦ σ x + evalDataExpr e σ]) = evalDataExpr e σ :=
     update_non_free_var e σ x _ hfree
-  simp only [RevOp.execForward, RevOp.execBackward]
+  show ((σ[x ↦ σ x + evalDataExpr e σ])[x ↦ (σ[x ↦ σ x + evalDataExpr e σ]) x
+          - evalDataExpr e (σ[x ↦ σ x + evalDataExpr e σ])]) y = σ y
   rw [h]
   by_cases hy : y = x
-  · subst hy; simp [State.update]
-  · simp [State.update, hy]
+  · subst hy
+    rw [Jtv.Ground.update_same, Jtv.Ground.update_same, Jtv.Ground.add_sub_cancel]
+  · rw [Jtv.Ground.update_other _ _ _ _ hy, Jtv.Ground.update_other _ _ _ _ hy]
 
 /-- **Full-state Safe round trip for `x -= e`** (Agda
     `Jtv.Reversal.rev-forward-backward-sub`). Lean writes the forward step as
@@ -520,11 +517,13 @@ theorem rev_forward_backward_sub (σ : State) (x : String) (e : DataExpr)
       (RevOp.execForward (RevOp.subAssign x e) σ) y = σ y := by
   have h : evalDataExpr e (σ[x ↦ σ x - evalDataExpr e σ]) = evalDataExpr e σ :=
     update_non_free_var e σ x _ hfree
-  simp only [RevOp.execForward, RevOp.execBackward]
+  show ((σ[x ↦ σ x - evalDataExpr e σ])[x ↦ (σ[x ↦ σ x - evalDataExpr e σ]) x
+          + evalDataExpr e (σ[x ↦ σ x - evalDataExpr e σ])]) y = σ y
   rw [h]
   by_cases hy : y = x
-  · subst hy; simp [State.update]
-  · simp [State.update, hy]
+  · subst hy
+    rw [Jtv.Ground.update_same, Jtv.Ground.update_same, Jtv.Ground.sub_add_cancel]
+  · rw [Jtv.Ground.update_other _ _ _ _ hy, Jtv.Ground.update_other _ _ _ _ hy]
 
 /-- **Neutral tier for `x -= e`**: restoring `x` from the residue `σ x` recovers
     every variable, unconditionally (Agda

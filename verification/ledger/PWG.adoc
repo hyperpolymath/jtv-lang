@@ -16,8 +16,8 @@ PWG-1 is never derived here: it needs per-commit receipts from a headless, isola
 2026-12-24T21:17:59Z |current (every input digest matches)
 
 |Lean |Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) |Lean core only (no Mathlib; empty lake-manifest packages) +
-autoImplicit=false |`93b02ed256d5ec76fa343f2e6e981a4bdce0b96a` +
-2026-12-25T12:29:56Z |current (every input digest matches)
+autoImplicit=false |`abaa009ba8f087be565b6f20815f8e503b4a1f10` (with the uncommitted changes the digests record) +
+2026-12-25T20:28:21Z |current (every input digest matches)
 |===
 
 .Per-theorem grades
@@ -28,25 +28,25 @@ autoImplicit=false |`93b02ed256d5ec76fa343f2e6e981a4bdce0b96a` +
 |*eval-ext* +
 Evaluation depends only on the free variables. |`Jtv.Core` +
 `eval-ext` |`proven` |`free_vars_sufficient` +
-re-proved · `proven-with-postulates` (Quot.sound, propext) · BRIDGE-PENDING · counts: no |— +
+re-proved · `proven` · BRIDGE-PENDING · counts: no |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 
 |*eval-independent* +
 Updating a variable not free in e does not change e's value. |`Jtv.Core` +
 `eval-independent` |`proven` |`update_non_free_var` +
-re-proved · `proven-with-postulates` (Quot.sound, propext) · BRIDGE-PENDING · counts: no |— +
+re-proved · `proven` · BRIDGE-PENDING · counts: no |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 
 |*rev-forward-backward-add* +
 Safe tier: reverse(x += e) restores every variable when x is not free in e. |`Jtv.Reversal` +
 `rev-forward-backward-add` |`proven` |`rev_forward_backward_add_full` +
-re-proved · `proven-with-postulates` (Quot.sound, propext) · BRIDGE-PENDING · counts: no |— +
+re-proved · `proven` · BRIDGE-PENDING · counts: no |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 
 |*rev-forward-backward-sub* +
 Safe tier: reverse(x -= e) restores every variable when x is not free in e. |`Jtv.Reversal` +
 `rev-forward-backward-sub` |`proven` |`rev_forward_backward_sub` +
-re-proved · `proven-with-postulates` (Quot.sound, propext) · BRIDGE-PENDING · counts: no |— +
+re-proved · `proven` · BRIDGE-PENDING · counts: no |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 
 |*rev-forward-backward-with-token* +
@@ -160,7 +160,7 @@ unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 |*tokenless-conditional-not-identity* +
 Re-checking the guard on the reversed state is not an identity for reverse(if g { x += 1 }). |`Jtv.Conditional` +
 `tokenless-conditional-not-identity` |`proven` |`Jtv.Conditional.tokenless_conditional_not_identity` +
-re-proved · `proven-with-postulates` (Quot.sound, propext) · BRIDGE-PENDING · counts: no |— +
+re-proved · `proven` · BRIDGE-PENDING · counts: no |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 
 |*reversible-if-with-residue* +
