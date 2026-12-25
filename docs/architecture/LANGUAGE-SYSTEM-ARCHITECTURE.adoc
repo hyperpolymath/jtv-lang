@@ -750,7 +750,7 @@ Not on the path: PataCL, R11–R15, the Idris seal, the registry, native/EVM, an
 |Inside IS (reference implementation + its proofs). New docs carry CC-BY-SA-4.0; new code MPL-2.0, per the LICENSING.adoc table.
 
 |jtv-lang ADRs
-|0011 Echo framing; 0012 checked entry point / API break; 0013 purity and totality as the `Control` effect axis (decided 2026-11-09, absorbs candidate 0019); 0014 scope-arrest superseded; 0015 Symbolic as the free abelian group over atoms, Complex `Neutral` (decided 2026-11-09); 0016 jtvcert sidecar; 0017 lexical scoping and name resolution (decided 2026-11-09); 0018 host IO capabilities (separate from coproc); 0019 is no longer separate (merged into 0013). 0020 typestate reversal tokens (direction chosen 2026-12-24; proposal and prototype experiment only, nothing implemented; affine or linear is the owner’s to decide).
+|0011 Echo framing; 0012 checked entry point / API break; 0013 purity and totality as the `Control` effect axis (decided 2026-11-09, absorbs candidate 0019); 0014 scope-arrest superseded; 0015 Symbolic as the free abelian group over atoms, Complex `Neutral` (decided 2026-11-09); 0016 jtvcert sidecar; 0017 lexical scoping and name resolution (decided 2026-11-09); 0018 host IO capabilities (separate from coproc); 0019 is no longer separate (merged into 0013). 0020 typestate reversal tokens (direction chosen 2026-12-24; affine tokens with choice types decided 2026-12-25; proposal and prototype experiment only, nothing implemented).
 |0015 amends a do_not_reopen ADR: owner-gated.
 
 |echo-types

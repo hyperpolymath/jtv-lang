@@ -3,8 +3,8 @@
 
 = ADR-0020: Typestate Reversal Tokens
 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
-:revdate: 2026-12-24
-:revnumber: 0.1
+:revdate: 2026-12-25
+:revnumber: 0.2
 :toc: left
 :sectnums:
 
@@ -18,12 +18,11 @@ live, and a program it accepts cannot fail at run time for want of a token.
 
 *Direction chosen by the owner, 2026-12-24* (typestate tokens, chosen over
 proving the present analysis and over rejecting conditional reversal outright).
-The rules below are this ADR's *proposal* and await owner review. *Nothing here
-is implemented in the checker.* The experiment in section 4 is a prototype that
+*D4 decided by the owner, 2026-12-25*: affine tokens whose type may be a choice
+of records, subject to an experiment, which section 4 now reports. The other
+rules are this ADR's *proposal* and await owner review. *Nothing here is
+implemented in the checker.* The experiment in section 4 is a prototype that
 lives in one test file.
-
-One question in this ADR is the owner's to decide: affine or linear tokens
-(D4). The measurements for both are in section 4.
 
 == Context
 
@@ -53,8 +52,9 @@ Two things are wrong with it beyond the lack of a proof:
 
 === D1 — A token has a type
 
-A token's type lists the variables its block recorded, each with the type it
-had before the block and the type it had after: `Tok[x: A => B, y: C => D]`. A
+A record lists the variables a block recorded, each with the type it had before
+the block and the type it had after: `x: A => B, y: C => D`. A token's type is
+`Tok[r]` for one record, or `Tok[r1 | r2]` for a choice of records (D4). A
 token is an ordinary variable of that type in the checker's environment. The
 side table goes.
 
@@ -77,6 +77,11 @@ each `x` to have type B at that point. It gives each `x` type A and removes
 `tok`. If a target was given another type since its block, the reversal is
 refused, as it is today.
 
+Where the token's type is a choice, every record must fit: each target has
+that record's after-type. A target then gets the before-type the records agree
+on. Where they disagree its type is unknown, since which record the token
+holds is not known until the program runs.
+
 `abandon tok` requires `tok` to be live and removes it. Variables keep their
 types.
 
@@ -84,27 +89,39 @@ A token cannot be copied: assigning it to another name moves it.
 
 === D4 — Where paths meet, a token is live only if both paths agree
 
-After an `if`, a token is live only if both branches leave it live with the
-same type. Variable types are joined as in a function body since H29: a type
-both paths agree on is kept, any other becomes unknown.
+After an `if`, a token is live only if both branches leave it live. Variable
+types are joined as in a function body since H29: a type both paths agree on
+is kept, any other becomes unknown.
 
-There are two ways to treat a token the paths disagree about, or one that is
-never used.
+*Decision (owner, 2026-12-25): affine, with choice types.*
 
-Affine:: The token is dropped. A later `reverse tok` is refused because the
-token is not live. A token nobody uses is allowed and is the same as
-abandoning it.
+* A token live on one path only is dropped. A later `reverse tok` is refused
+  because the token is not live.
+* A token live on both paths with the same type keeps it.
+* A token live on both paths with different types gets the choice of both:
+  `Tok[r1]` and `Tok[r2]` meet as `Tok[r1 | r2]`. This happens when one path
+  binds the token name again.
+* A token nobody uses is allowed and is the same as abandoning it.
 
-Linear:: The program is refused. Every token must be used exactly once on every
-path, so a block whose reversal is not wanted needs an explicit `abandon tok`.
+Three alternatives were measured and not chosen (section 4).
 
-Linear is the stricter and, as a type discipline, the cleaner of the two: it is
-the exactly-once rule of typed-wasm's level 10, and it makes every discarded
-record visible in the source. Affine is what AffineScript's resources are, and
-it is what today's programs assume. *This ADR recommends affine now and linear
-later, behind a lint that reports unused tokens first.* The reason for
-departing from the cleaner rule is cost: on the generated programs linear
-refuses 1,552 that run correctly, affine 432 (section 4).
+Affine without choice:: As above, but a token the paths give different types
+is dropped. It refuses 96 generated programs that run correctly whichever
+path is taken. The choice type admits all 96.
+
+Linear:: Every token must be used exactly once on every path, so a block whose
+reversal is not wanted needs an explicit `abandon tok`. As a discipline it is
+the strictest: it is the exactly-once rule of typed-wasm's level 10, and it
+makes every discarded record visible in the source. It refuses 1,552 generated
+programs that run correctly. It stays available later as a lint that reports
+unused tokens.
+
+A state per path:: Nothing is merged where paths meet; the checker carries one
+state per path and a statement must check in every one. It admits 36 programs
+more than the choice type, none of which the shipped checker admits. It is not
+chosen because it gives a token no type that can be written down, which D6
+needs once tokens cross function boundaries, and because the number of states
+can double at each `if`.
 
 === D5 — A loop body leaves tokens as it found them
 
@@ -126,7 +143,7 @@ block in a function body, no local type is known.
 == Experiment
 
 `crates/jtv-core/tests/typestate_tokens_experiment.rs` holds a prototype of
-D1–D4 in both variants. It runs the 18,144 programs of the reverse-gate test,
+D1–D4 in four variants: the decision (choice) and the three alternatives. It runs the 18,144 programs of the reverse-gate test,
 and compares each verdict with the shipped checker's and with what the
 interpreter does. Each program takes `x` through a token-bound block, an
 optional conditional `reverse tok`, `abandon tok` or second block under the
@@ -134,16 +151,20 @@ same name, an optional reassignment, an optional unconditional `reverse tok`
 or `abandon tok`, and a final tokenless reverse step. The counts are pinned in
 the test.
 
-[cols="3,1,1,1",options="header"]
+[cols="4,1,1,1,1,1",options="header"]
 |===
-| | Shipped checker | Affine | Linear
+| | Shipped checker | Affine | Choice (decision) | Linear | State per path
 
 | Admitted
 | 2,092
 | 1,396
+| 1,492
 | 204
+| 1,528
 
 | Admitted, and the final step breaks the gate's promise
+| 0
+| 0
 | 0
 | 0
 | 0
@@ -152,40 +173,54 @@ the test.
 | 336
 | 0
 | 0
+| 0
+| 0
 
 | Refused here, admitted by the shipped checker, and runs correctly
 | —
 | 432
+| 336
 | 1,552
+| 336
 
 | Refused here, admitted by the shipped checker, and fails at run time
 | —
+| 336
+| 336
 | 336
 | 336
 
 | Admitted here, refused by the shipped checker
 | —
 | 72
+| 72
 | 0
+| 108
 |===
 
 What the numbers say:
 
-* Both variants are sound on these programs, as the shipped checker is.
-* Both rule out every run-time token failure in the set. The shipped checker
-  admits 336 programs that fail.
-* Affine refuses 432 programs that run correctly. Every one uses a token after
-  a join the token did not survive. For 336 of them, the same program with the
-  branch taken the other way fails at run time: each runs only because the
-  generator fixes the condition's value, which the checker cannot see, so
-  refusing it is the price of ruling out the failure. The other 96 run
-  correctly either way: one branch binds the token name again, and the two
-  tokens have different types. These 96 are a real loss. A token type that
-  allowed a choice of two records would admit them; this ADR does not propose
-  one.
-* Affine admits 72 programs the shipped checker refuses. In these a
-  conditional reversal leaves the variable's type unknown and a later
-  assignment makes it known again.
+* Every variant is sound on these programs, as the shipped checker is.
+* Every variant rules out every run-time token failure in the set. The shipped
+  checker admits 336 programs that fail.
+* Affine without choice refuses 432 programs that run correctly. Every one
+  uses a token after a join the token did not survive. For 336 of them, the
+  same program with the branch taken the other way fails at run time: each
+  runs only because the generator fixes the condition's value, which the
+  checker cannot see. The other 96 run correctly either way: one branch binds
+  the token name again, and the two tokens have different types.
+* The choice type admits all 96 and changes nothing else. The 336 it still
+  refuses are exactly those that depend on the condition's value, so no
+  checker that leaves conditions unevaluated can admit them without also
+  admitting a program that fails.
+* The 72 programs gained over the shipped checker are ones where a conditional
+  reversal leaves the variable's type unknown and a later assignment makes it
+  known again.
+* A state per path admits 36 more. In each, the two records of a choice
+  disagree about the type before the block, so after `reverse tok` the choice
+  type no longer knows the target's type and the tokenless step is refused.
+  The shipped checker refuses all 36 too. The checker never carried more than
+  two states on these programs.
 * Linear refuses most of the set, because most of its programs never use
   their token.
 
@@ -206,12 +241,14 @@ Written before the checker changes, as for H26 and H29:
 
 * *Type restoration.* In an Agda model extending `Jtv.ReturnType` with token
   types: if a program is typed under D1–D5 and `reverse tok` runs, each
-  recorded target has the type the token names as its before-type afterwards.
+  recorded target afterwards has the before-type of the record the token held.
+  For a choice, the statement is over every record of the choice, and the
+  typing gives the target the common before-type or no known type.
 * *No missing token.* In the same model, a typed program never reaches
   `reverse tok` or `abandon tok` with the token absent or already used.
 * *The generated test stays at zero* failures and zero unsound admissions for
-  the implemented rule, with the counts in section 4 as the expected values
-  for the variant chosen.
+  the implemented rule, with the choice column of section 4 as the expected
+  values.
 
 == Consequences
 
@@ -241,9 +278,11 @@ belongs upstream.
 
 == Open
 
-* D4: affine or linear. Owner decision.
-* Whether a dropped token should be an error, a warning or silent under the
-  affine variant.
+* Whether a dropped token should be an error, a warning or silent.
+* Whether a choice needs a written form in source, or exists only in the
+  checker until D6.
+* Whether to bound the number of records in a choice. The generated programs
+  never need more than two.
 * D5 and D6 need their own experiments before implementation.
 
 == References
