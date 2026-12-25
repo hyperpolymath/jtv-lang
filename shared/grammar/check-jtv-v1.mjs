@@ -55,16 +55,16 @@ export function tokenise(src) {
       toks.push({ t:"string", v:src.slice(i,j+1) }); i = j+1; continue;
     }
     let m;
-    if (m = src.slice(i).match(/^@total\b/)) { toks.push({t:"@total",v:m[0]}); i+=m[0].length; continue; }
-    if (m = src.slice(i).match(/^#[A-Za-z][A-Za-z0-9_]*/)) { toks.push({t:"number",v:m[0]}); i+=m[0].length; continue; }
-    if (m = src.slice(i).match(/^0x[0-9A-Fa-f]+/)) { toks.push({t:"number",v:m[0]}); i+=m[0].length; continue; }
-    if (m = src.slice(i).match(/^0b[01]+/)) { toks.push({t:"number",v:m[0]}); i+=m[0].length; continue; }
-    if (m = src.slice(i).match(/^\d+\.\d+(?:[eE][+-]?\d+)?/)) { toks.push({t:"number",v:m[0]}); i+=m[0].length; continue; }
-    if (m = src.slice(i).match(/^\d+\/-?\d+/)) { // rational, no spaces per grammar
+    if ((m = src.slice(i).match(/^@total\b/))) { toks.push({t:"@total",v:m[0]}); i+=m[0].length; continue; }
+    if ((m = src.slice(i).match(/^#[A-Za-z][A-Za-z0-9_]*/))) { toks.push({t:"number",v:m[0]}); i+=m[0].length; continue; }
+    if ((m = src.slice(i).match(/^0x[0-9A-Fa-f]+/))) { toks.push({t:"number",v:m[0]}); i+=m[0].length; continue; }
+    if ((m = src.slice(i).match(/^0b[01]+/))) { toks.push({t:"number",v:m[0]}); i+=m[0].length; continue; }
+    if ((m = src.slice(i).match(/^\d+\.\d+(?:[eE][+-]?\d+)?/))) { toks.push({t:"number",v:m[0]}); i+=m[0].length; continue; }
+    if ((m = src.slice(i).match(/^\d+\/-?\d+/))) { // rational, no spaces per grammar
       if (/\/-?0+$/.test(m[0])) err("rational denominator zero");
       toks.push({t:"number",v:m[0]}); i+=m[0].length; continue; }
-    if (m = src.slice(i).match(/^\d+/)) { toks.push({t:"number",v:m[0]}); i+=m[0].length; continue; }
-    if (m = src.slice(i).match(/^[A-Za-z][A-Za-z0-9_]*/)) { toks.push({t:"ident",v:m[0]}); i+=m[0].length; continue; }
+    if ((m = src.slice(i).match(/^\d+/))) { toks.push({t:"number",v:m[0]}); i+=m[0].length; continue; }
+    if ((m = src.slice(i).match(/^[A-Za-z][A-Za-z0-9_]*/))) { toks.push({t:"ident",v:m[0]}); i+=m[0].length; continue; }
     const two = src.slice(i,i+2);
     if (["==","!=","<=",">=","&&","||","..","->"].includes(two)) { toks.push({t:two,v:two}); i+=2; continue; }
     if ("{}()[],:=<>+-!".includes(c)) { toks.push({t:c,v:c}); i++; continue; }
