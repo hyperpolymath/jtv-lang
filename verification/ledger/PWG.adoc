@@ -16,8 +16,8 @@ PWG-1 is never derived here: it needs per-commit receipts from a headless, isola
 2026-12-24T21:17:59Z |current (every input digest matches)
 
 |Lean |Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) |Lean core only (no Mathlib; empty lake-manifest packages) +
-autoImplicit=false |`abaa009ba8f087be565b6f20815f8e503b4a1f10` (with the uncommitted changes the digests record) +
-2026-12-25T20:28:21Z |current (every input digest matches)
+autoImplicit=false |`61d047c2613833ca8f5b2139fa25d6ba8df1bcc8` (with the uncommitted changes the digests record) +
+2026-12-25T20:45:42Z |current (every input digest matches)
 |===
 
 .Per-theorem grades

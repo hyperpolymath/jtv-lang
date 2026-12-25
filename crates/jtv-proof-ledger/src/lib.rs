@@ -173,7 +173,7 @@ fn hex(bytes: &[u8]) -> String {
 ///
 /// Returns repository-relative paths mapped to sha256 digests. Agda inputs
 /// include the `.agda` sources, library file and check script; Lean inputs
-/// include the `.lean` sources and toolchain file. Hidden directories and
+/// include the `.lean` sources, the toolchain file and the Lake manifest. Hidden directories and
 /// `_build` directories are skipped when collecting sources. Directory and
 /// file read errors are returned to the caller.
 pub fn current_inputs(root: &Path, prover: Prover) -> std::io::Result<BTreeMap<String, String>> {
@@ -187,6 +187,9 @@ pub fn current_inputs(root: &Path, prover: Prover) -> std::io::Result<BTreeMap<S
         Prover::Lean => {
             collect(&root.join("jtv_proofs"), "lean", &mut files)?;
             files.push(root.join("jtv_proofs/lean-toolchain"));
+            // PROOF-POLICY §8.5.1: a Lean lake-manifest.json is a pinned
+            // input, committed as a lockfile and cited by hash.
+            files.push(root.join("jtv_proofs/lake-manifest.json"));
         }
     }
     let mut out = BTreeMap::new();

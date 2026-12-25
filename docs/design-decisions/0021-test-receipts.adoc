@@ -527,9 +527,17 @@ none rests on `Quot.sound`. The nine are not yet done.
 with tests: axioms listed per claim through a new `receipt_axiom_scope`
 hook, a Lean input set refused without `lake-manifest.json`, a class `c`
 axiom refused unless the proof-debt index names it, and
-`RECEIPT_REQUIRE_CURRENT` to refuse a stale receipt. It is a proposal until
-the owner merges it. Adoption here waits for that, because the home script
-pins the generator at one `standards` commit.
+`RECEIPT_REQUIRE_CURRENT` to refuse a stale receipt. The owner merged it on
+2026-12-25 as `c5df5f9`, the commit a home script here can pin.
+
+*The Lean manifest is tracked.* `jtv_proofs/lake-manifest.json` is no longer
+ignored by git, and it is an input of the Lean receipt, as PROOF-POLICY
+§8.5.1 requires. A Lean build leaves the file as it is.
+
+*Still to do for adoption:* a home script that pins the generator, a step
+in each proof job that prints its run row, a passing Lean run on the tree
+with the manifest, and then the deed itself beside the JSON receipts, with
+a gate that the two agree.
 
 == For the owner
 

@@ -30,7 +30,8 @@ Thumbs.db
 
 # Lean 4 / Lake build artifacts
 **/.lake/
-jtv_proofs/lake-manifest.json
+# jtv_proofs/lake-manifest.json is tracked: PROOF-POLICY §8.5.1 makes it a
+# pinned input of the Lean receipt, a lockfile and not build output.
 
 # Temporary
 *.tmp
