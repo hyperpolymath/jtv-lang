@@ -77,7 +77,10 @@ fetch_standard() {
     rel="${pair%%:*}"; sha="${pair#*:}"; f="$RECEIPT_STD/$rel"
     if [ ! -f "$f" ] || ! printf '%s  %s\n' "$sha" "$f" | sha256sum -c --quiet - 2>/dev/null; then
       mkdir -p "$(dirname "$f")"
-      curl --proto '=https' --tlsv1.2 -sSfL -o "$f" "$standards_raw/$rel"
+      # One refused fetch is not a failed proof: retry what curl calls
+      # transient (408, 429, 5xx, timeouts).  The sha256 below decides what
+      # is accepted, however many tries it took.
+      curl --proto '=https' --tlsv1.2 -sSfL --retry 5 --retry-delay 3 -o "$f" "$standards_raw/$rel"
     fi
     printf '%s  %s\n' "$sha" "$f" | sha256sum -c --quiet - \
       || { printf 'ERROR: %s does not match its pinned sha256\n' "$f" >&2; exit 1; }
