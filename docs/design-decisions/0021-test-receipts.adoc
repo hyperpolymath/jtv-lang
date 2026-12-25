@@ -23,8 +23,11 @@ section 8 the decisions that are the owner's.
 
 *The owner then chose to prototype and measure first (2026-12-25).* E1, E2 and
 E3 were run the same day on a throwaway prototype that is in no repository.
-Section 7 reports them. They change D1 and D2 in three places and leave D6
-open.
+Section 7 reports them. They change D1 and D2 in three places.
+
+*D6 decided by the owner, 2026-12-25: pin the toolchain, then deed first.* The
+toolchain is pinned (section 7). The two proof receipts are still JSON; moving
+them to the deed form is the next step and is not done.
 
 Most of this design is already estate doctrine (section 3). What is new is
 small, and part of it belongs in `standards`, not here (section 9).
@@ -143,8 +146,9 @@ Where this repository stands against that:
   `lean.json`, schema 1), written by `jtv-proof-ledger`. They are not in the
   praxis-deed form of §8.5.1.
 * It has no receipt for any test, lint or format run.
-* It pins no Rust toolchain. `mise.toml` asks for `rust = "latest"` and there
-  is no `rust-toolchain.toml`.
+* It pinned no Rust toolchain when this was written: `mise.toml` asked for
+  `rust = "latest"` and there was no `rust-toolchain.toml`. It does now; see
+  the end of section 7.
 
 == Decision
 
@@ -369,6 +373,13 @@ does not. This repository names no toolchain (`rust-toolchain.toml`) and no
 minimum (`rust-version`), and the two machines of E1 already had different
 releases. *A receipt means little until the toolchain is pinned.*
 
+*Pinned, by the owner's decision of 2026-12-25.* `rust-toolchain.toml` names
+Rust 1.97.0 with clippy and rustfmt, and `mise.toml` names the same release.
+`rust-version` in the manifest is 1.92: the whole suite passes and clippy is
+clean on 1.92.0, and 1.85.0 does not build. The releases between were not
+tried. Guix does not provide the toolchain yet, and the workflows still ask
+for `stable`; both are left as they are.
+
 === E3 — Negative controls
 
 [cols="4,3",options="header"]
@@ -425,9 +436,8 @@ form must hold.
   reason is that a third JSON receipt would be a new thing to migrate.
 . *D2: whole tree, or a declared set.* Whole tree is the proposal and the
   more dependable arm. E4 measures its cost.
-. *Pin the Rust toolchain* (`rust-toolchain.toml`, and `rust-version` in the
-  manifest), which E2 shows is a precondition. Which release, and whether Guix
-  provides it as the estate prefers, is the owner's choice.
+. *Pin the Rust toolchain.* Done on 2026-12-25 at 1.97.0. Whether Guix
+  provides it, as the estate prefers, is still open.
 
 == Beyond this repository
 

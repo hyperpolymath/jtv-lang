@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MPL-2.0
+# The Rust release every check of this workspace is run with. Pinned by
+# owner decision of 2026-12-25 (ADR-0021): clippy's verdict and Cargo's
+# warnings change between releases with no change in the code, so a test
+# result means little unless the release is fixed. `rust-version` in
+# Cargo.toml is the lowest release the suite is known to pass on.
+[toolchain]
+channel = "1.97.0"
+components = ["clippy", "rustfmt"]
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"

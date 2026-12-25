@@ -1,6 +1,6 @@
 [tools]
 # Language runtimes
-rust = "latest"
+rust = "1.97.0"
 zig = "latest"
 bun = "latest"
 denojs = "latest"
