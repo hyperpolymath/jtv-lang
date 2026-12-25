@@ -468,10 +468,11 @@ theorem rev_forward_backward_with_token
     (hop : op = RevOp.addAssign x e) (y : String) :
     RevOp.execBackwardWithToken op (RevOp.execForward op σ) (σ x) y = σ y := by
   subst hop
-  simp only [RevOp.execForward, RevOp.execBackwardWithToken, State.update]
+  show ((σ[x ↦ σ x + evalDataExpr e σ])[x ↦ σ x]) y = σ y
   by_cases h : y = x
-  · subst h; simp
-  · simp [h]
+  · subst h
+    rw [Jtv.Ground.update_same]
+  · rw [Jtv.Ground.update_other _ _ _ _ h, Jtv.Ground.update_other _ _ _ _ h]
 
 /--
   **Why the token is necessary.** In the self-referential case `x += x`
@@ -486,8 +487,8 @@ theorem rev_backward_naive_fails_self_ref :
       RevOp.execBackward (RevOp.addAssign x e)
         (RevOp.execForward (RevOp.addAssign x e) σ) x ≠ σ x := by
   refine ⟨(fun _ => 1), "x", DataExpr.var "x", ?_, ?_⟩
-  · simp [DataExpr.freeVars]
-  · simp [RevOp.execForward, RevOp.execBackward, State.update, evalDataExpr]
+  · exact List.mem_singleton_self "x"
+  · decide
 
 /-- **Full-state Safe round trip for `x += e`.** Every variable, not only `x`,
     is restored when `x` is not free in `e`. This is the statement of the Agda
@@ -532,10 +533,11 @@ theorem rev_forward_backward_with_token_sub (σ : State) (x : String) (e : DataE
     (y : String) :
     RevOp.execBackwardWithToken (RevOp.subAssign x e)
       (RevOp.execForward (RevOp.subAssign x e) σ) (σ x) y = σ y := by
-  simp only [RevOp.execForward, RevOp.execBackwardWithToken, State.update]
+  show ((σ[x ↦ σ x - evalDataExpr e σ])[x ↦ σ x]) y = σ y
   by_cases h : y = x
-  · subst h; simp
-  · simp [h]
+  · subst h
+    rw [Jtv.Ground.update_same]
+  · rw [Jtv.Ground.update_other _ _ _ _ h, Jtv.Ground.update_other _ _ _ _ h]
 
 -- ============================================================================
 -- SECTION 10: ADDITIONAL PROPERTIES

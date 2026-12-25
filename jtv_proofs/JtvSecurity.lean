@@ -11,6 +11,7 @@
 import JtvCore
 import JtvTypes
 import JtvTheorems
+import JtvGround
 
 -- ============================================================================
 -- SECTION 1: THE HARVARD ARCHITECTURE INVARIANT
@@ -77,8 +78,11 @@ theorem no_vulnerable_constructs (e : DataExpr) : e.isInert = true := by
   induction e with
   | lit _ => rfl
   | var _ => rfl
-  | add a b iha ihb => simp [DataExpr.isInert, iha, ihb]
-  | neg a ih => simp [DataExpr.isInert, ih]
+  | add a b iha ihb =>
+    show (a.isInert && b.isInert) = true
+    rw [iha, ihb]
+    rfl
+  | neg _ ih => exact ih
 
 -- ============================================================================
 -- SECTION 3: INFORMATION FLOW ANALYSIS
@@ -110,17 +114,36 @@ def ControlStmt.flows : ControlStmt → List FlowDirection
 theorem no_control_to_data_flow (s : ControlStmt) :
     FlowDirection.controlToData ∉ s.flows := by
   induction s with
-  | skip => simp [ControlStmt.flows]
-  | assign _ _ => simp [ControlStmt.flows]
+  | skip =>
+    intro h
+    have h' : FlowDirection.controlToData ∈ ([] : List FlowDirection) := h
+    cases h'
+  | assign _ _ =>
+    intro h
+    have h' : FlowDirection.controlToData ∈ [FlowDirection.dataToControl] := h
+    exact FlowDirection.noConfusion (Jtv.Ground.eq_of_mem_singleton h')
   | seq s₁ s₂ ih₁ ih₂ =>
-    simp [ControlStmt.flows, List.mem_append]
-    exact ⟨ih₁, ih₂⟩
+    intro h
+    have h' : FlowDirection.controlToData ∈ s₁.flows ++ s₂.flows := h
+    cases Jtv.Ground.mem_append_elim _ _ _ h' with
+    | inl h₁ => exact ih₁ h₁
+    | inr h₂ => exact ih₂ h₂
   | ifThenElse _ s₁ s₂ ih₁ ih₂ =>
-    simp [ControlStmt.flows, List.mem_append]
-    exact ⟨ih₁, ih₂⟩
+    intro h
+    have h' : FlowDirection.controlToData ∈
+        ([FlowDirection.dataToControl] ++ s₁.flows) ++ s₂.flows := h
+    cases Jtv.Ground.mem_append_elim _ _ _ h' with
+    | inr h₂ => exact ih₂ h₂
+    | inl hl =>
+      cases Jtv.Ground.mem_append_elim _ _ _ hl with
+      | inl h₀ => exact FlowDirection.noConfusion (Jtv.Ground.eq_of_mem_singleton h₀)
+      | inr h₁ => exact ih₁ h₁
   | whileLoop _ s ih =>
-    simp [ControlStmt.flows, List.mem_append]
-    exact ih
+    intro h
+    have h' : FlowDirection.controlToData ∈ [FlowDirection.dataToControl] ++ s.flows := h
+    cases Jtv.Ground.mem_append_elim _ _ _ h' with
+    | inl h₀ => exact FlowDirection.noConfusion (Jtv.Ground.eq_of_mem_singleton h₀)
+    | inr h₁ => exact ih h₁
 
 -- ============================================================================
 -- SECTION 4: ASPECT-ORIENTED LANGUAGE DEVELOPMENT (AOLD)
@@ -214,27 +237,35 @@ theorem no_reverse_joinpoints (s : ControlStmt) :
     -- There is no construct flowing the other way (a "reverse join point").
     ∀ fl ∈ s.flows, fl = FlowDirection.dataToControl := by
   induction s with
-  | skip => intro fl hfl; simp [ControlStmt.flows] at hfl
-  | assign _ _ => intro fl hfl; simp [ControlStmt.flows] at hfl; exact hfl
+  | skip =>
+    intro fl hfl
+    have h' : fl ∈ ([] : List FlowDirection) := hfl
+    cases h'
+  | assign _ _ =>
+    intro fl hfl
+    have h' : fl ∈ [FlowDirection.dataToControl] := hfl
+    exact Jtv.Ground.eq_of_mem_singleton h'
   | seq s₁ s₂ ih₁ ih₂ =>
     intro fl hfl
-    simp only [ControlStmt.flows, List.mem_append] at hfl
-    rcases hfl with h | h
-    · exact ih₁ fl h
-    · exact ih₂ fl h
+    have h' : fl ∈ s₁.flows ++ s₂.flows := hfl
+    cases Jtv.Ground.mem_append_elim _ _ _ h' with
+    | inl h => exact ih₁ fl h
+    | inr h => exact ih₂ fl h
   | ifThenElse _ s₁ s₂ ih₁ ih₂ =>
     intro fl hfl
-    simp only [ControlStmt.flows, List.mem_append, List.mem_singleton] at hfl
-    rcases hfl with (h | h) | h
-    · exact h
-    · exact ih₁ fl h
-    · exact ih₂ fl h
+    have h' : fl ∈ ([FlowDirection.dataToControl] ++ s₁.flows) ++ s₂.flows := hfl
+    cases Jtv.Ground.mem_append_elim _ _ _ h' with
+    | inr h => exact ih₂ fl h
+    | inl hl =>
+      cases Jtv.Ground.mem_append_elim _ _ _ hl with
+      | inl h => exact Jtv.Ground.eq_of_mem_singleton h
+      | inr h => exact ih₁ fl h
   | whileLoop _ body ih =>
     intro fl hfl
-    simp only [ControlStmt.flows, List.mem_append, List.mem_singleton] at hfl
-    rcases hfl with h | h
-    · exact h
-    · exact ih fl h
+    have h' : fl ∈ [FlowDirection.dataToControl] ++ body.flows := hfl
+    cases Jtv.Ground.mem_append_elim _ _ _ h' with
+    | inl h => exact Jtv.Ground.eq_of_mem_singleton h
+    | inr h => exact ih fl h
 
 /-
   **AOLD vs Traditional AOP Comparison**:

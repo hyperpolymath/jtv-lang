@@ -92,7 +92,7 @@ theorem promote_absorb (a b c : Carrier) :
 
 /-- Transitivity of the Echo order, by cases. (`Jtv.Echo.le_trans` proves the
     same statement with `simp_all`, which brings in `propext`; this proof uses
-    no axiom, so nothing in this file does.) -/
+    no axioms, so nothing in this file does.) -/
 theorem le_trans' (a b c : Echo) : a ≤ b → b ≤ c → a ≤ c := by
   cases a <;> cases b <;> cases c <;> intro hab hbc <;>
     first

@@ -360,10 +360,13 @@ the 2026-11-01 receipt is superseded. Each row's grade is in §4, not here.
   Lean's `residue_lossy` is a weaker existential than Agda's `loss-is-real`.
   Every leg stays `BRIDGE-PENDING` until the owner reviews its comparison and
   records `RECONCILED`; only then does it count. The Lean axioms each theorem
-  rests on are in `verification/receipts/lean.json`: `propext` for 9 of the 45, and
-  nothing for the rest (no theorem rests on `Quot.sound` since 2026-12-25; see
-  `jtv_proofs/JtvGround.lean`);
-  a leg resting on axioms counts only once the owner rules them admissible under
+  rests on are in `verification/receipts/lean.json`: none of the 45 rests on an
+  axiom since 2026-12-25 (see `jtv_proofs/JtvGround.lean`). That is a statement
+  about the 45 theorems the ledger pairs with Agda claims, which are the only ones
+  the receipt probes. Measured the same day over every theorem in `jtv_proofs`,
+  50 others written in these files still rest on `propext`, 12 of them also on
+  `Quot.sound`; they are not in the ledger and carry no grade.
+  A leg resting on axioms counts only once the owner rules them admissible under
   TRUSTED-BASE-REDUCTION-POLICY disposition (c).
 
 | T-GRADE
