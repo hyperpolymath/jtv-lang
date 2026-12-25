@@ -462,18 +462,20 @@ impl Interpreter {
             self.set_variable(name.clone(), value.clone());
         }
 
-        // Store the log and optionally bind the token.
-        let id = self.next_token_id;
-        self.next_token_id += 1;
-        self.token_store.insert(id, rev.take_recorded_ops());
-
-        if let Some(tok_name) = &stmt.token_binding {
+        // Only a bound token can reach the log, so without one the log is
+        // dropped here instead of being kept for the life of the program (H24).
+        let forward = if let Some(tok_name) = &stmt.token_binding {
+            let id = self.next_token_id;
+            self.next_token_id += 1;
+            self.token_store.insert(id, rev.take_recorded_ops());
             self.set_variable(tok_name.clone(), Value::ReversalToken(id));
-        }
-        // If no binding, the log is in the store but inaccessible — effectively abandoned.
+            format!("forward pass; token #{}", id)
+        } else {
+            "forward pass; no token".to_string()
+        };
 
         if self.trace_enabled {
-            self.add_trace("reversible_block", &format!("forward pass; token #{}", id));
+            self.add_trace("reversible_block", &forward);
         }
         Ok(())
     }
@@ -744,6 +746,16 @@ impl Default for Interpreter {
 mod tests {
     use super::*;
     use crate::parser::parse_program;
+
+    #[test]
+    fn reversible_block_without_a_token_keeps_no_log() {
+        let program =
+            parse_program("x = 0\nfor i in 0..100 {\n  reversible { x += 1 }\n}").unwrap();
+        let mut interpreter = Interpreter::new();
+        interpreter.run(&program).unwrap();
+        assert_eq!(interpreter.get_variable("x").unwrap(), Value::Int(100));
+        assert!(interpreter.token_store.is_empty());
+    }
 
     #[test]
     fn test_simple_addition() {

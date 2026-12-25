@@ -44,28 +44,19 @@ theorem expr_totality (e : Expr) (σ : State) : ∃ (n : Int), evalExpr e σ = n
     obtain ⟨n, h⟩ := term_totality t σ
     exact ⟨n, h⟩
   | add t₁ t₂ =>
-    obtain ⟨_n₁, _⟩ := term_totality t₁ σ
-    obtain ⟨_n₂, _⟩ := term_totality t₂ σ
     exact ⟨evalTerm t₁ σ + evalTerm t₂ σ, rfl⟩
 
 /--
   **Theorem (DataExpr Totality)**: For all extended data expressions e and
   states σ, evaluation ⟦e⟧ᴰ(σ) terminates and produces a value in ℤ.
 
-  Proof: By structural induction on e. The termination checker verifies
-  that recursion is structurally decreasing (on expression size).
+  The proof is `rfl` on the value itself, as it would be for any total
+  function. The guarantee comes from Lean accepting `evalDataExpr` by
+  structural recursion, not from this statement. It says nothing about
+  Control: see `dataExpr_no_control` for the separation.
 -/
-theorem dataExpr_totality (e : DataExpr) (σ : State) : ∃ (n : Int), evalDataExpr e σ = n := by
-  induction e with
-  | lit n => exact ⟨n, rfl⟩
-  | var x => exact ⟨σ x, rfl⟩
-  | add e₁ e₂ ih₁ ih₂ =>
-    obtain ⟨_n₁, _⟩ := ih₁
-    obtain ⟨_n₂, _⟩ := ih₂
-    exact ⟨evalDataExpr e₁ σ + evalDataExpr e₂ σ, rfl⟩
-  | neg e ih =>
-    obtain ⟨_n, _⟩ := ih
-    exact ⟨-(evalDataExpr e σ), rfl⟩
+theorem dataExpr_totality (e : DataExpr) (σ : State) : ∃ (n : Int), evalDataExpr e σ = n :=
+  ⟨evalDataExpr e σ, rfl⟩
 
 -- ============================================================================
 -- SECTION 2: DETERMINISM PROOFS
@@ -318,18 +309,99 @@ theorem size_positive (e : DataExpr) : e.size > 0 := by
   This is a *metatheoretic* property enforced by the Lean type system itself.
 -/
 
-/-- Type-level proof that DataExpr cannot contain ControlStmt -/
--- Data evaluation lands in `Int` — a first-order value — never a `ControlStmt`.
--- With `DataExpr` and `ControlStmt` being disjoint inductive types (no
--- constructor of one mentions the other), this is the type-level witness that a
--- Data expression can neither contain nor produce control.
-theorem dataExpr_no_control (e : DataExpr) (σ : State) :
-    ∃ n : Int, evalDataExpr e σ = n :=
-  dataExpr_totality e σ
+/-- A syntax node of either language. -/
+inductive SyntaxNode where
+  | data : DataExpr → SyntaxNode
+  | ctrl : ControlStmt → SyntaxNode
+
+/-- The immediate children of a node: one entry for each argument of its
+    constructor that is itself a `DataExpr` or a `ControlStmt`. Both matches
+    are exhaustive, so a new constructor in either language fails to compile
+    here until its children are listed. -/
+def SyntaxNode.children : SyntaxNode → List SyntaxNode
+  | .data (.lit _) => []
+  | .data (.var _) => []
+  | .data (.add e₁ e₂) => [.data e₁, .data e₂]
+  | .data (.neg e) => [.data e]
+  | .ctrl (.assign _ e) => [.data e]
+  | .ctrl (.seq s₁ s₂) => [.ctrl s₁, .ctrl s₂]
+  | .ctrl (.ifThenElse e s₁ s₂) => [.data e, .ctrl s₁, .ctrl s₂]
+  | .ctrl (.whileLoop e s) => [.data e, .ctrl s]
+  | .ctrl .skip => []
+
+/-- `Occurs m n`: `m` is `n` itself or occurs somewhere inside it. -/
+inductive Occurs (m : SyntaxNode) : SyntaxNode → Prop where
+  | here : Occurs m m
+  | inside {c n : SyntaxNode} : c ∈ n.children → Occurs m c → Occurs m n
+
+/-- Everything that occurs inside a Data expression is a Data expression. -/
+theorem occurs_in_data_is_data (m : SyntaxNode) (e : DataExpr)
+    (h : Occurs m (.data e)) : ∃ e', m = .data e' := by
+  generalize hn : SyntaxNode.data e = n at h
+  induction h generalizing e with
+  | here => exact ⟨e, hn.symm⟩
+  | inside hc _ ih =>
+    subst hn
+    cases e with
+    | lit _ => simp [SyntaxNode.children] at hc
+    | var _ => simp [SyntaxNode.children] at hc
+    | add e₁ e₂ =>
+      simp [SyntaxNode.children] at hc
+      cases hc with
+      | inl h => exact ih e₁ h.symm
+      | inr h => exact ih e₂ h.symm
+    | neg e₁ =>
+      simp [SyntaxNode.children] at hc
+      exact ih e₁ hc.symm
+
+/-- **Separation**: no Control statement occurs, at any depth, inside a Data
+    expression. -/
+theorem dataExpr_no_control (e : DataExpr) (s : ControlStmt) :
+    ¬ Occurs (.ctrl s) (.data e) := by
+  intro h
+  obtain ⟨_, h'⟩ := occurs_in_data_is_data _ e h
+  cases h'
+
+/-- The converse direction does hold, so `Occurs` is not empty by accident:
+    Data does occur inside Control. -/
+theorem data_occurs_in_control (x : String) (e : DataExpr) :
+    Occurs (.data e) (.ctrl (.assign x e)) :=
+  .inside (by simp [SyntaxNode.children]) .here
+
+/-- Replace every Data expression in a Control statement, as an attacker who
+    chooses all the Data could. -/
+def ControlStmt.mapData (f : DataExpr → DataExpr) : ControlStmt → ControlStmt
+  | assign x e => assign x (f e)
+  | seq s₁ s₂ => seq (s₁.mapData f) (s₂.mapData f)
+  | ifThenElse e s₁ s₂ => ifThenElse (f e) (s₁.mapData f) (s₂.mapData f)
+  | whileLoop e s => whileLoop (f e) (s.mapData f)
+  | skip => skip
+
+/-- The Control structure of a statement: its shape and assignment targets,
+    with every Data expression blanked out. -/
+def ControlStmt.skeleton (s : ControlStmt) : ControlStmt :=
+  s.mapData (fun _ => .lit 0)
+
+/-- **Injection does not change Control**: whatever Data is put into a
+    program's Data positions, its Control structure stays the same. -/
+theorem data_injection_preserves_control (f : DataExpr → DataExpr)
+    (s : ControlStmt) : (s.mapData f).skeleton = s.skeleton := by
+  induction s with
+  | assign x e => rfl
+  | seq s₁ s₂ ih₁ ih₂ =>
+    simp only [ControlStmt.skeleton, ControlStmt.mapData] at *
+    rw [ih₁, ih₂]
+  | ifThenElse e s₁ s₂ ih₁ ih₂ =>
+    simp only [ControlStmt.skeleton, ControlStmt.mapData] at *
+    rw [ih₁, ih₂]
+  | whileLoop e s ih =>
+    simp only [ControlStmt.skeleton, ControlStmt.mapData] at *
+    rw [ih]
+  | skip => rfl
 
 /-
-  **Key Observation**: The above is trivially true because DataExpr and
-  ControlStmt are separate inductive types with no mutual references.
+  **Scope**: these theorems are about the Lean model's syntax. They say nothing
+  about the Rust parser or interpreter, which are tested, not proved.
 
   In a language with eval/exec, injection would require:
   1. A DataExpr constructor that accepts ControlStmt, OR

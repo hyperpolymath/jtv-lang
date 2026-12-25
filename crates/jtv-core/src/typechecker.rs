@@ -282,6 +282,19 @@ pub struct TypeChecker {
     current_fn: Option<(String, Type)>,
 }
 
+/// The variables that assignments directly in the branches of a reversible
+/// `if` set. The runtime refuses any other statement there.
+fn branch_targets(if_stmt: &IfStmt) -> impl Iterator<Item = &String> {
+    if_stmt
+        .then_branch
+        .iter()
+        .chain(if_stmt.else_branch.iter().flatten())
+        .filter_map(|stmt| match stmt {
+            ControlStmt::Assignment(assign) => Some(&assign.target),
+            _ => None,
+        })
+}
+
 impl TypeChecker {
     pub fn new() -> Self {
         TypeChecker {
@@ -513,10 +526,9 @@ impl TypeChecker {
     /// Give `name` the type `ty`, unless `name` is a guarded target and `ty`
     /// is not the type it must keep.
     ///
-    /// Statements inside an `if` branch of a token-bound block are run but not
-    /// recorded, so `reverse tok` does not undo them (H21). If one of them
-    /// gives a recorded target another type, the carrier after `reverse tok`
-    /// depends on which path ran, and no single restored type is right. The
+    /// An assignment in an `if` branch of a token-bound block may not run. If
+    /// it gives a recorded target another type, the types the block leaves
+    /// depend on which path ran, and no single recorded type is right. The
     /// check is made at every statement that sets a type, on every path, not
     /// on the net effect of the `if`: an `else` branch that sets the type back
     /// does not undo what the `then` branch did at run time.
@@ -677,6 +689,19 @@ impl TypeChecker {
                 // FIRST, then type-check the individual statements. Doing it the
                 // other way round let an unbound/ill-typed variable mask the
                 // Echo violation behind a type error.
+                if block
+                    .body
+                    .iter()
+                    .any(|stmt| matches!(stmt, ReversibleStmt::If(_)))
+                {
+                    // Nothing records which branch ran, so the reversal would
+                    // test a condition the block may have changed (H22).
+                    return Err(JtvError::EchoViolation(
+                        "reverse block contains an `if`, which cannot be reversed without \
+                         a token. Use `reversible { } -> tok` and `reverse tok`."
+                            .to_string(),
+                    ));
+                }
                 self.check_echo_admissible(&block.body)?;
                 for stmt in &block.body {
                     self.check_reversible_stmt(stmt)?;
@@ -701,20 +726,37 @@ impl TypeChecker {
                 } else {
                     self.check_echo_admissible(&rb.body)?;
                 }
-                // The types the block's direct targets have now, which is
-                // what `reverse tok` will bring back. Only direct `+=`/`-=`
-                // steps are recorded at run time, so only those are restored.
-                let before: Vec<(String, Type)> = rb
-                    .body
-                    .iter()
-                    .filter_map(|stmt| match stmt {
+                // The types the block's targets have now, which is what
+                // `reverse tok` will bring back. Direct `+=`/`-=` steps and
+                // assignments in `if` branches are both recorded at run time.
+                let mut before: Vec<(String, Type)> = Vec::new();
+                for stmt in &rb.body {
+                    match stmt {
                         ReversibleStmt::AddAssign(target, _)
                         | ReversibleStmt::SubAssign(target, _) => {
-                            Some((target.clone(), self.env.get_var(target)?.clone()))
+                            if let Some(ty) = self.env.get_var(target) {
+                                before.push((target.clone(), ty.clone()));
+                            }
                         }
-                        ReversibleStmt::If(_) => None,
-                    })
-                    .collect();
+                        ReversibleStmt::If(if_stmt) => {
+                            for target in branch_targets(if_stmt) {
+                                match self.env.get_var(target) {
+                                    // In a function body every local becomes
+                                    // `Any` after the block, so an `Any`
+                                    // target needs no guard there.
+                                    Some(Type::Any) if self.current_fn.is_some() => {}
+                                    Some(ty) => before.push((target.clone(), ty.clone())),
+                                    // With no old value there is nothing for
+                                    // `reverse tok` to restore.
+                                    None if rb.token_binding.is_some() => {
+                                        return Err(JtvError::UndefinedVariable(target.clone()))
+                                    }
+                                    None => {}
+                                }
+                            }
+                        }
+                    }
+                }
                 for stmt in &rb.body {
                     // Only token-bound blocks restore types at `reverse tok`,
                     // so only their `if` statements are guarded (see
