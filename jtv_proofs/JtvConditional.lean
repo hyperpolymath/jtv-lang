@@ -56,7 +56,7 @@ theorem tokenless_conditional_not_identity :
   refine ⟨fun _ => 0, ?_⟩
   intro h
   have hx := congrFun h "x"
-  simp [reverseIfRecheck, forwardIf, guard, State.update] at hx
+  exact absurd hx (by decide)
 
 /-- **The repair is correct.** Recording the branch taken and replaying it makes
     forward-then-reverse the identity at every variable, for an arbitrary guard. -/
