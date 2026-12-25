@@ -42,9 +42,9 @@ name: agda-proof-policy
 on:
   push:
     branches: [main]
-    paths: ['theory/agda/**', '.github/workflows/agda-proof-policy.yml', 'scripts/grade-receipt.sh', 'verification/receipts/**', 'verification/ledger/**', 'crates/jtv-proof-ledger/**']
+    paths: ['theory/agda/**', '.github/workflows/agda-proof-policy.yml', 'scripts/grade-receipt.sh', 'verification/receipts/**', 'verification/ledger/**', 'crates/jtv-proof-ledger/**', 'jtv_proofs/**']
   pull_request:
-    paths: ['theory/agda/**', '.github/workflows/agda-proof-policy.yml', 'scripts/grade-receipt.sh', 'verification/receipts/**', 'verification/ledger/**', 'crates/jtv-proof-ledger/**']
+    paths: ['theory/agda/**', '.github/workflows/agda-proof-policy.yml', 'scripts/grade-receipt.sh', 'verification/receipts/**', 'verification/ledger/**', 'crates/jtv-proof-ledger/**', 'jtv_proofs/**']
   workflow_dispatch:
 
 permissions:
@@ -169,3 +169,44 @@ jobs:
           path: theory/agda/_build/**
           if-no-files-found: error
           retention-days: 30
+
+  receipt:
+    # PROOF-POLICY §8.5.1 and §8.5.3, ADR-0021: the estate proof receipt
+    # (verification/receipts/jtv-lang_praxis.deed) is what the run ledger and
+    # git give, the pinned standards reader derives every grade from it, and
+    # it agrees with the JSON ledger claim by claim. A pull request that
+    # changes a proof rewrites the receipt with that leg stale; this job does
+    # not require a current receipt, it requires an honest one. Local run:
+    # bash scripts/grade-receipt.sh --check && bash scripts/grade-receipt.sh --agree
+    name: Proof receipt (deed), derived grades, git checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      BUN_VERSION: 1.4.4
+      BUN_SHA256: bf8ccbfb2b0b80159e0f9a6d15c55317add8077534dbc6130a3edb52fccb395c
+    steps:
+      - name: Install the pinned Bun
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -sSfL -o bun.zip \
+            "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64.zip"
+          echo "${BUN_SHA256}  bun.zip" | sha256sum -c -
+          unzip -q bun.zip -d "$RUNNER_TEMP"
+          rm bun.zip
+          echo "$RUNNER_TEMP/bun-linux-x64" >> "$GITHUB_PATH"
+
+      # Full history: the git checks refuse a shallow clone, and they read
+      # main to see that the run ledger only grew.
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Verify the checked Bun version
+        run: test "$(bun --version)" = "${BUN_VERSION}"
+
+      - name: Receipt, reader, git checks
+        run: bash scripts/grade-receipt.sh --check
+
+      - name: The deed receipt and the JSON ledger agree
+        run: bash scripts/grade-receipt.sh --agree

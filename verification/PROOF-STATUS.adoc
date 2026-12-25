@@ -515,6 +515,9 @@ cargo run -p jtv-proof-ledger -- check            # fails if PWG.adoc has drifte
 cargo run -p jtv-proof-ledger -- check --require-current   # also fails if a receipt is missing or stale
 cargo run -p jtv-proof-ledger -- grades           # id and grade of every claim, one a line
 bash scripts/grade-receipt.sh --inputs lean       # a leg's input set (also --digest, --trusted-base)
+bash scripts/grade-receipt.sh --check             # the deed receipt: regenerate, git checks, pinned reader
+bash scripts/grade-receipt.sh --agree             # deed grades against this ledger, claim by claim
+bash scripts/grade-receipt.sh --write             # after a proof change: rewrite the deed (that leg goes stale)
 ----
 
 *Toolchain honesty (PROOF-POLICY §6).* A session without Agda, Rocq/Lambdapi, or

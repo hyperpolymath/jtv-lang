@@ -550,9 +550,9 @@ ignored by git, and it is an input of the Lean receipt, as PROOF-POLICY
 §8.5.1 requires. A Lean build leaves the file as it is.
 
 *Adoption, first half: in place.* `scripts/grade-receipt.sh` is the home
-script. It pins the generator at `c5df5f9`, reads the claim list from
+script. It pins the generator at `c5df5f9` and reads the claim list from
 `verification/ledger/theorems.json` (so the two receipt forms cannot name
-different claims), and refuses a stale receipt. The run ledger is
+different claims). The run ledger is
 `verification/receipts/runs.ledger`, with no row yet. Each proof job prints
 its row when it runs on `main`: the Agda job from the output of `check.sh`,
 the Lean job after a new step that asks `#print axioms` for every recorded
@@ -569,12 +569,47 @@ was a step of `rust-ci.yml` only, and that workflow has ended in
 `startup_failure` since 2026-11-26. So in CI the gate had not run. It is now
 also a step of both proof jobs, which do start.
 
-*Adoption, second half: not done.* It needs a run of each proof job on
-`main` with the row steps. Then: record the two rows, commit the deed
-beside the JSON receipts, and add a CI job that runs the deed's check and
-compares its grades with `jtv-proof-ledger grades`. That job needs a pinned
-`bun` for the reader, and `actions.lock` cannot be regenerated from a cloud
-session, so it must be a job in an existing workflow or wait for the lock.
+*Adoption, second half: in place.* Both proof jobs ran on `main` at
+`be69b22` and printed their rows (Agda run 51853381273, Lean run
+51853381405). Those two rows, copied from the job logs and not retyped, are
+the run ledger. The generator wrote
+`verification/receipts/jtv-lang_praxis.deed` from them. Its check, the
+shared git checks and the pinned reader accept it, and the reader derives
+44 `PWG-3` and 10 `ungraded` of 54, the grades of the JSON ledger claim by
+claim.
+
+A new CI job, `receipt` in `agda-proof-policy.yml`, runs
+`scripts/grade-receipt.sh --check` and `--agree` on every change to a
+proof, a receipt, the ledger or the script. It installs `bun` by version
+and sha256. It adds a second use of the checkout action already listed for
+that workflow, so the action lock's list for the file is the same;
+`gh actions-lock` was not run to confirm this.
+
+*What the deed can and cannot gate.* A row names a commit on `main`. So a
+pull request that changes a proof cannot carry a current deed for its own
+tree: no run on `main` exists yet. This was found on the first real use and
+it corrects the first half, which set the script to refuse any stale
+receipt. The division is now:
+
+* The JSON receipts stay the gate that a changed proof was run again
+  before merge (`jtv-proof-ledger check --require-current`).
+* A pull request that changes a proof also runs
+  `scripts/grade-receipt.sh --write`. The deed then records that leg as
+  stale, and its claims fall to `ungraded`.
+* `--agree` allows exactly that: a claim with a stale deed receipt may
+  grade lower than the JSON ledger, never higher. With nothing stale the
+  two must be equal.
+* After the merge, the proof jobs on `main` print new rows. Recording them
+  (`--record`) is a second, small pull request, and the deed is current
+  again. `RECEIPT_REQUIRE_CURRENT=1` makes the check refuse a stale deed,
+  for a release check.
+
+Tried on the real deed: with a Lean file changed and the deed rewritten,
+the check passes, the check with `RECEIPT_REQUIRE_CURRENT=1` fails, and
+`--agree` passes with 45 claims stale and graded no higher.
+
+The second pull request after each proof change is a cost of this design.
+It is not automated: a commit must be signed, and no bot here may sign.
 
 == For the owner
 
