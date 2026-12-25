@@ -24,6 +24,11 @@ on:
       - 'crates/jtv-core/src/number.rs'
       - 'crates/jtv-core/src/reversible.rs'
       - 'crates/jtv-core/src/grammar.pest'
+      - 'scripts/grade-receipt.sh'
+      - 'verification/ledger/**'
+      - 'verification/receipts/**'
+      - 'crates/jtv-proof-ledger/**'
+      - '.github/workflows/proof-regression.yml'
   push:
     branches: [main]
     paths:
@@ -33,9 +38,15 @@ on:
       - 'crates/jtv-core/src/number.rs'
       - 'crates/jtv-core/src/reversible.rs'
       - 'crates/jtv-core/src/grammar.pest'
+      - 'scripts/grade-receipt.sh'
+      - 'verification/ledger/**'
+      - 'verification/receipts/**'
+      - 'crates/jtv-proof-ledger/**'
+      - '.github/workflows/proof-regression.yml'
   # Also run weekly to catch upstream Lean/Idris2 breakage
   schedule:
     - cron: '0 6 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -83,6 +94,58 @@ jobs:
             echo "## Lean 4 Proof Verification"
             echo ""
             echo "All proofs compiled successfully."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The grade ledger matches the receipts, and both receipts describe the
+      # proof files as they are (owner decision 2026-12-24). The same step is
+      # in rust-ci.yml, but that workflow has ended in startup_failure since
+      # 2026-11-26, so there the gate has not run. Here it does.
+      - name: Proof Witness Grade ledger is current
+        if: steps.detect.outputs.present == 'true'
+        run: cargo run -q -p jtv-proof-ledger -- check --require-current
+
+      # `lake build` alone does not say which axioms a theorem rests on. This
+      # step asks Lean, with `#print axioms`, for every theorem the ledger
+      # records, through the same probe that writes the JSON receipt, and
+      # fails if any of them reports one (owner decision 2026-12-25: the
+      # recorded Lean theorems rest on no axiom).
+      - name: Recorded theorems rest on no axiom
+        if: steps.detect.outputs.present == 'true'
+        run: |
+          set -euo pipefail
+          cargo run -q -p jtv-proof-ledger -- receipt lean
+          r=verification/receipts/lean.json
+          total="$(jq '.axioms | length' "$r")"
+          bad="$(jq -r '.axioms | to_entries | map(select(.value | length > 0)) | map("\(.key): \(.value | join(", "))") | .[]' "$r")"
+          if [ -n "$bad" ]; then
+            echo "::error::recorded Lean theorems that rest on an axiom:"
+            printf '%s\n' "$bad"
+            exit 1
+          fi
+          test "$total" -gt 0
+          echo "LEAN_AXIOM_FREE=${total}" >> "$GITHUB_ENV"
+          echo "${total} of ${total} recorded theorems report no axioms"
+
+      # A ledger row for the estate proof receipt (scripts/grade-receipt.sh,
+      # ADR-0021). Printed on main only: a row names its commit, and a pull
+      # request run checks a merge commit that is never on main.
+      - name: Print the proof-receipt run row
+        if: steps.detect.outputs.present == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          row="$(bash scripts/grade-receipt.sh --run-row lean \
+            --run "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --commit "${GITHUB_SHA}" \
+            --checker "$(cd jtv_proofs && lean --version) (toolchain $(cat jtv_proofs/lean-toolchain), installed at run time by elan on ubuntu-latest)" \
+            --reported "lake build completes; ${LEAN_AXIOM_FREE} of ${LEAN_AXIOM_FREE} recorded theorems report no axioms (#print axioms)" \
+            --axioms none)"
+          printf '%s\n' "$row"
+          {
+            echo "## Proof-receipt run row (lean)"
+            echo ""
+            echo '```'
+            printf '%s\n' "$row"
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
   idris2-abi:

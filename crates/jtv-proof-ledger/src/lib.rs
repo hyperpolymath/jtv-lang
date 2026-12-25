@@ -626,4 +626,42 @@ mod tests {
         );
         assert_eq!(currency(None, &same), Currency::Missing);
     }
+
+    #[test]
+    fn grades_lists_every_record_and_follows_receipt_currency() {
+        let (a, l) = (receipt(Prover::Agda), receipt(Prover::Lean));
+        let mut second = theorem(Correspondence::BridgePending);
+        second.id = "u".into();
+        second.agda = None;
+        let records = Records {
+            schema: 1,
+            theorems: vec![theorem(Correspondence::BridgePending), second],
+        };
+        let now = a.inputs.clone();
+        let listed = render::grades(&render::Inputs {
+            records: &records,
+            agda: Some(&a),
+            agda_now: &now,
+            lean: Some(&l),
+            lean_now: &now,
+        });
+        assert_eq!(
+            listed,
+            vec![
+                ("t".to_string(), Pwg::Three),
+                ("u".to_string(), Pwg::Ungraded)
+            ]
+        );
+        // The same records with a changed Agda input: the receipt is stale,
+        // so nothing is graded.
+        let moved = BTreeMap::from([("a".into(), "2".into())]);
+        let stale = render::grades(&render::Inputs {
+            records: &records,
+            agda: Some(&a),
+            agda_now: &moved,
+            lean: Some(&l),
+            lean_now: &now,
+        });
+        assert!(stale.iter().all(|(_, g)| *g == Pwg::Ungraded), "{stale:?}");
+    }
 }

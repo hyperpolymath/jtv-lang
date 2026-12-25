@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# Copyright (c) 2026 Jonathan D.A. Jewell (hyperpolymath)
+#
+# The run ledger of jtv-lang's proof receipt (PROOF-POLICY §8.5.1).
+# One run of one leg a line, as scripts/grade-receipt.sh --run-row prints it:
+#   prover | run | commit | checker | invocation | inputs sha256 | what the
+#   run reported | state | reason | axioms [| imports [| trusted base
+#   [| image]]]
+#
+# This file is data and it is append-only: a row is never edited, moved or
+# removed, and scripts/grade-receipt.sh --check refuses a ledger that differs
+# from the default branch's in any row that branch holds.  A run is added
+# with --record.  Stale and superseded states are derived by the generator
+# from these rows and the tree, so no row needs an edit when a leg's inputs
+# change or a newer run is recorded.
+#
+# A row is printed inside the CI run it describes, on main, by the step
+# "Print the proof-receipt run row".  No row is typed by hand.

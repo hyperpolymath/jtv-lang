@@ -549,10 +549,32 @@ axiom refused unless the proof-debt index names it, and
 ignored by git, and it is an input of the Lean receipt, as PROOF-POLICY
 §8.5.1 requires. A Lean build leaves the file as it is.
 
-*Still to do for adoption:* a home script that pins the generator, a step
-in each proof job that prints its run row, a passing Lean run on the tree
-with the manifest, and then the deed itself beside the JSON receipts, with
-a gate that the two agree.
+*Adoption, first half: in place.* `scripts/grade-receipt.sh` is the home
+script. It pins the generator at `c5df5f9`, reads the claim list from
+`verification/ledger/theorems.json` (so the two receipt forms cannot name
+different claims), and refuses a stale receipt. The run ledger is
+`verification/receipts/runs.ledger`, with no row yet. Each proof job prints
+its row when it runs on `main`: the Agda job from the output of `check.sh`,
+the Lean job after a new step that asks `#print axioms` for every recorded
+theorem and fails if one reports an axiom. `jtv-proof-ledger grades` lists
+each claim's grade, for the comparison with the deed.
+
+Tried in a scratch copy with two test rows: the generator wrote a deed, its
+check and the pinned reader accepted it, the grades were those of today's
+ledger claim by claim (44 `PWG-3`, 10 `ungraded`, of 54), and the check
+refused the deed once a Lean file changed. No test row is committed.
+
+*A gate that was not running.* `jtv-proof-ledger check --require-current`
+was a step of `rust-ci.yml` only, and that workflow has ended in
+`startup_failure` since 2026-11-26. So in CI the gate had not run. It is now
+also a step of both proof jobs, which do start.
+
+*Adoption, second half: not done.* It needs a run of each proof job on
+`main` with the row steps. Then: record the two rows, commit the deed
+beside the JSON receipts, and add a CI job that runs the deed's check and
+compares its grades with `jtv-proof-ledger grades`. That job needs a pinned
+`bun` for the reader, and `actions.lock` cannot be regenerated from a cloud
+session, so it must be a job in an existing workflow or wait for the lock.
 
 == For the owner
 
