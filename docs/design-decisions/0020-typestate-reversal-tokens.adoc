@@ -24,6 +24,12 @@ rules are this ADR's *proposal* and await owner review. *Nothing here is
 implemented in the checker.* The experiment in section 4 is a prototype that
 lives in one test file.
 
+*Where the proof goes, decided by the owner, 2026-12-25*: the discipline is
+stated once in `echo-types`, and JtV's tokens are to be an instance of it. See
+"Proof obligations". The module is proposed in
+https://github.com/hyperpolymath/echo-types/pull/402[echo-types#402]; it is not
+merged, and this repository does not depend on it yet.
+
 == Context
 
 A `reversible { } -> tok` block records what it does; `reverse tok` undoes it
@@ -123,14 +129,58 @@ chosen because it gives a token no type that can be written down, which D6
 needs once tokens cross function boundaries, and because the number of states
 can double at each `if`.
 
-=== D5 — A loop body leaves tokens as it found them
+=== D5 — The head of a loop is a place where paths meet
 
-The tokens live at the end of a loop body must be those live at its head, with
-the same types. A body may create a token and use it up within one iteration.
-It may not use up a token created outside the loop, and may not leave one
-behind.
+*Measured on 2026-12-25; the choice between the two rules below is the
+owner's and is open.*
 
-This rule is not measured: the generator has no loops.
+As first written, D5 said: the tokens live at the end of a loop body must be
+those live at its head, with the same types. Call this the *equality* rule. A
+body may create a token and use it up within one turn. It may not use up a
+token created outside the loop, and may not leave one behind.
+
+The experiment suggests a second rule, the *meet* rule. Two paths reach the
+head of a loop: the path into it and the path round it. So the head is treated
+like the end of an `if` (D3, D4): a token is live at the head only if it is
+live on both paths. The checker finds that state by checking the body again
+until nothing changes. A body may then leave a token behind. That token is not
+live after the loop, because the loop may not have run.
+
+The second test of `typestate_tokens_experiment.rs` measures both over 504
+families of loop programs. A family is one program run for 0, 1 and 2 turns of
+its loop, and it is *good* if all three run and keep the tokenless gate's
+promise. 193 families are good.
+
+[cols="2,1,1,3"]
+|===
+| Checker | Admits | Of those, not good | Good families refused
+
+| Shipped | 376 | 204 | not counted
+| Equality rule | 125 | 0 | 68: 66 because the body leaves a token behind
+  or binds one of another type, 2 for a type that depends on the number of turns
+| Meet rule | 173 | 0 | 20, none for a reason to do with tokens: in each, a
+  variable's type depends on the number of turns
+|===
+
+What this says:
+
+* Both rules are sound on these programs.
+* The meet rule admits everything the equality rule admits, and 48 good
+  families more.
+* Of the 204 families the shipped checker admits wrongly, 192 fail at run time
+  with a token that is used up or was never bound. The other 12 break the
+  tokenless gate's promise, 2 of them also failing. Those 12 are hole H28, not
+  a new hole: the shipped checker takes a variable's type from the loop body
+  even when the loop may not run.
+
+What it does not say: the families have one token name, one variable and one
+loop, with no nested loop and no `for`. Zero, one and two turns were run, and
+no more. It is a measurement, not a proof.
+
+The meet rule is the more elegant arm and my recommendation: it adds no rule
+of its own, since a loop becomes one more place where paths meet. The cost is
+that the checker checks a loop body more than once. Here it never needed more
+than two passes; the prototype stops at 16.
 
 === D6 — Tokens do not cross function boundaries yet
 
@@ -226,8 +276,8 @@ What the numbers say:
 
 What the experiment does not show:
 
-* Nothing about loops (D5), functions (D6), or more than one variable or
-  token name.
+* Nothing about functions (D6), or more than one variable or token name.
+  Loops have their own measurement, under D5.
 * Nothing about the corpus. Two of its 99 files bind a token, both probes
   (`rev_if_overwrite.jtv`, `rev_if_tok.jtv`); the prototype was not run on
   them.
@@ -237,7 +287,47 @@ What the experiment does not show:
 
 == Proof obligations
 
-Written before the checker changes, as for H26 and H29:
+=== Upstream: the discipline in echo-types
+
+`echo-types` already has the cell that a token is: `EchoResidueCell`, which is
+either holding a residue or spent, with the law that a consumed cell does not
+replay. It says that enforced single use needs a usage discipline. The proposed
+module `EchoResidueTypestate` (echo-types#402) is that discipline:
+
+* a cell is statically `dead`, or `live P` for a predicate `P` on what it may
+  hold;
+* where two branches meet, a cell stays live only if it is live on both, and
+  then carries the union of the two predicates. That is D4 with a choice;
+* `sound`: a well-typed usage program never replays a cell that is spent or
+  was never armed, and never recovers an input that fails the claim made of
+  it;
+* `progress`: such a program has a run that completes.
+
+A dry run of the JtV instance type-checks against that branch. In it a record
+`x: A => B` is a step from typed values of `A` to typed values of `B`, the token
+type `Tok[r1 | r2]` is `live` with the predicate "the record is `r1` or `r2`",
+and `reverse tok` at type `T` is a replay with the claim "the restored value
+has type `T`", well typed when both records have before-type `T`. The two
+obligations below are then one theorem, `no-fault`. `abandon tok` is a replay
+with the trivial claim. The dry run is in no repository.
+
+What the upstream module does not give JtV:
+
+* *Loops and functions.* Its language has sequence and choice only. D5 and D6
+  are not covered. D5 is now measured here (see D5) and is not proved
+  anywhere.
+* *Reversal by the inverse operation.* The module's replay returns the stored
+  input. JtV undoes a same-type step by applying the inverse operation to the
+  current value. The module relates the two only at the recorded output
+  (`replay-is-left-inverse`). If the target was changed between the block and
+  the reversal, the two differ in value, and only the type claim carries over.
+* *The checker.* Nothing relates the Rust checker to either model.
+
+=== In this repository
+
+Written before the checker changes, as for H26 and H29. With the upstream
+module merged, the first two become an instance of it, in a module that
+imports `echo-types` at a pinned commit:
 
 * *Type restoration.* In an Agda model extending `Jtv.ReturnType` with token
   types: if a program is typed under D1–D5 and `reverse tok` runs, each
@@ -283,7 +373,8 @@ belongs upstream.
   checker until D6.
 * Whether to bound the number of records in a choice. The generated programs
   never need more than two.
-* D5 and D6 need their own experiments before implementation.
+* Which loop rule D5 takes: equality or the meet. The measurement is under D5.
+* D6 needs its own experiment before implementation.
 
 == References
 

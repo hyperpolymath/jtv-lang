@@ -17,6 +17,7 @@ exclude = [
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.92"
 authors = ["Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>"]
 license = "MPL-2.0"
 repository = "https://github.com/hyperpolymath/jtv"
