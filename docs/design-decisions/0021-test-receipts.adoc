@@ -1,0 +1,308 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// Copyright (c) 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+
+= ADR-0021: Test Receipts
+Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+:revdate: 2026-12-25
+:revnumber: 0.1
+:toc: left
+:sectnums:
+
+[.lead]
+Record each run of `cargo test`, `cargo clippy` and `cargo fmt --check` as a
+receipt in the repository, as proof runs already are, and make the ledger
+gate fail when a receipt is missing or stale. The evidence then lives with the
+code. It does not depend on one CI provider starting a workflow.
+
+== Status
+
+*Direction chosen by the owner, 2026-12-25*, with a design note before any
+build. This is that note. *Everything below is a proposal. Nothing is
+implemented.* Section 6 lists the experiments to run before building, and
+section 7 the two decisions that are the owner's.
+
+Most of this design is already estate doctrine (section 3). What is new is
+small, and part of it belongs in `standards`, not here (section 8).
+
+== The incident
+
+`Rust CI` has not started on GitHub since 2026-11-26. Every run since then
+ends as `startup_failure` with no job, no log and no check run. Its last
+successful run was on 2026-11-18. `Coverage` fails the same way.
+
+Three pull requests from this line of work merged in that time (#128, #137,
+#138). For each of them
+`cargo test`, `cargo clippy`, `cargo fmt --check` and
+`jtv-proof-ledger check` were run by the author on the author's machine and
+by nothing else. Two things made that easy to miss:
+
+* A workflow that cannot start leaves no red check on the pull request. The
+  check is absent, and absence looked like success.
+* The proof-ledger gate (`jtv-proof-ledger check --require-current`) runs only
+  inside `rust-ci.yml`. It has not run on GitHub since 2026-11-26 either,
+  including the day `--require-current` was added to it.
+
+What is known about the cause, so nobody repeats the work:
+
+[cols="3,2",options="header"]
+|===
+| Checked | Result
+
+| `rust-ci.yml` parses, has no duplicate key, passes actionlint 1.7.12
+  (`standards/scripts/check-workflow-totality.sh`, run 2026-12-25)
+| Passes. The file is not at fault on these counts.
+
+| Every `uses:` is covered by the canonical allow-list
+  (`standards/scripts/check-allowed-actions.sh`)
+| `dtolnay/rust-toolchain` and `Swatinem/rust-cache` are covered. The script
+  cannot see the live policy of the organisation.
+
+| The commits `actions.lock` pins for those two actions still exist upstream
+| Both exist.
+
+| The workflow file changed between the last success and the first failure
+| It did not.
+|===
+
+Two leads are left, neither confirmed. `Rust CI` and `Coverage` are the only
+workflows that use those two actions. `actions.lock` names the second as
+`swatinem/rust-cache` where the workflows write `Swatinem/rust-cache`. And the
+tag `v1` of `dtolnay/rust-toolchain` has moved since the lock was written.
+The failure reason itself is not readable through the API this was checked
+with.
+
+This ADR does not fix that failure. It makes the next one visible.
+
+== What the estate already says
+
+`standards` already holds most of the rule. Read at commit `f568b4c`.
+
+* *Absence is not success.* `check-workflow-totality.sh` states it as law G3:
+  a required check that a dead workflow would have produced is absent, "and
+  absence must not read as success".
+* *A gate that stops reporting is a trigger.* ADVANCED-TESTING-POLICY §3 lists
+  "a gate stops reporting" among the events that reopen a conformance cycle,
+  and §4.4 asks for a gate profile that "lists exact jobs that actually
+  report".
+* *A CI job is not a receipt.* ZIGZAG-TESTING §5: "A passing CI job, a route
+  count, or a self-assigned grade is not a receipt." A receipt must let an
+  independent reader replay the run.
+* *A test is `TESTED`, never `PROVEN`.* PROOF-POLICY §5: `tested-only`,
+  "checked on a bounded or sampled domain", with its bounds stated.
+* *Proof Witness Grades are for theory.* PROOF-POLICY §8.1. A test receipt
+  carries a §5 token and no grade.
+* *Negative controls.* PROOF-POLICY §8.5.4 and ADVANCED-TESTING-POLICY §4.2:
+  "a check that accepts everything proves nothing".
+* *Receipts are deeds.* PROOF-POLICY §8.5.1 defines the proof receipt as a
+  praxis deed with `:profile proof-receipt`. ADVANCED-TESTING-POLICY §4.7 asks
+  for "Receipts (`.deed` where applicable) sufficient to replay claims".
+
+What `standards` does not have is a receipt form for an ordinary test run.
+Its deed profiles are `proof-receipt`, `claims`, `rsr-criteria` and
+`rsr-scorecard`. The zigzag receipt schema is for zigzag routes.
+
+Where this repository stands against that:
+
+* Its proof receipts are JSON (`verification/receipts/agda.json`,
+  `lean.json`, schema 1), written by `jtv-proof-ledger`. They are not in the
+  praxis-deed form of §8.5.1.
+* It has no receipt for any test, lint or format run.
+* It pins no Rust toolchain. `mise.toml` asks for `rust = "latest"` and there
+  is no `rust-toolchain.toml`.
+
+== Decision
+
+=== D1 — One receipt per run of an engineering check
+
+A test receipt records one run of one command over one state of the
+repository:
+
+* the command, exactly as run;
+* the commit it ran on and whether the work tree was clean;
+* the digest of its inputs (D2);
+* the tool versions (`rustc`, `cargo`, `clippy`, `rustfmt`) and the platform
+  triple;
+* the result: for tests, each test binary with its passed, failed and ignored
+  counts and the digest of its sorted test names; for clippy, the warning
+  count; for fmt, whether a file would change;
+* the time of the run and who re-derived it (D4).
+
+A receipt carries the §5 token `tested-only` with its bound: these tests, on
+this platform, with this toolchain. It is never `proven` and has no grade.
+
+A receipt records no host name, user name or absolute path.
+
+=== D2 — A receipt is current when its inputs have not changed
+
+The inputs of a `cargo` run are hard to list exactly: tests read files across
+the repository at run time. Two input sets are possible.
+
+Whole tree:: Every tracked file except the receipts and the ledger's own
+output. It cannot miss an input. Any commit makes the receipt stale.
+
+Declared set:: `Cargo.toml`, `Cargo.lock`, `crates/`, and the directories the
+tests read. It can miss an input that nobody declared.
+
+*Proposal: whole tree.* A missed input is a false green, which is the fault
+this ADR exists to remove. The cost is a re-run on every commit (section 5).
+
+=== D3 — The gate runs where something reports
+
+`jtv-proof-ledger check --require-current` also requires a current test
+receipt for each of the three commands. The check moves out of `rust-ci.yml`
+into a workflow that is seen to report and uses no third-party action, so that
+one action's fate cannot silence it. `agda-proof-policy.yml` is such a
+workflow today. The same command runs locally as part of `just check`.
+
+A missing or stale receipt fails the gate. It is never skipped.
+
+=== D4 — A receipt its author wrote is the author's claim
+
+A receipt committed by the author says that the author ran the command. It is
+attributable, because commits are signed. It is not independent evidence.
+
+A runner makes it independent by re-deriving it: run the same command on the
+same commit, and compare the result with the receipt. The comparison is on
+the counts and the test-name digests, not on times. The receipt records each
+re-derivation by runner and platform. Where nothing has re-derived a receipt
+the ledger says so in words. It does not print a pass.
+
+This changes what CI is for. It no longer produces the evidence. It checks
+evidence that already exists, and any runner can do that: GitHub, another
+forge's mirror, or a second machine.
+
+=== D5 — At least one check must be seen to fail
+
+The gate's own tests include a receipt that must be refused: one whose inputs
+digest is wrong, and one that records a failed test. Without them a gate that
+accepts everything would pass.
+
+=== D6 — The form of the receipt
+
+Two arms. This is the owner's decision (section 7).
+
+Deed first:: Move the two proof receipts to the praxis-deed form of §8.5.1,
+then add test receipts as deeds once `standards` defines a profile for them.
+This is the form the canon names and the one Mathesis reads. It waits on a
+change in `standards`.
+
+JSON now:: Add `verification/receipts/cargo.json` beside the two proof
+receipts in the existing schema, and move all three to deeds together later.
+It can be built in this repository alone. It adds a third file in a form the
+canon has already left.
+
+== What was measured
+
+On this repository at `592600c`, on one Linux machine, 2026-12-25.
+
+[cols="3,1",options="header"]
+|===
+| Measure | Value
+
+| Tracked files outside the receipts directory
+| 502
+
+| Time to digest all of them
+| 0.015 s
+
+| Tests listed by `cargo test --workspace -- --list`
+| 645
+
+| The sorted list of test names, digested on two runs
+| identical
+
+| `cargo test --workspace --all-targets`, build already warm
+| 41 s
+
+| Of the last 61 commits on `main`, those that touch `crates/`, `Cargo.*` or
+  a directory the tests read
+| 15
+
+| Of the same 61, those that would make a whole-tree receipt stale
+| 61
+|===
+
+What this says: the receipt itself is cheap, the list of tests is stable
+enough to digest, and the price of the whole-tree rule is one 41-second run
+per commit, where a declared set would have asked for one on 15 of the last
+61 commits.
+
+What it does not say: nothing was measured on macOS or Windows, from a cold
+build, or on a second machine. Whether two machines produce the same counts is
+experiment E1.
+
+== Experiments before building
+
+E1 — Re-derivation:: Prototype `jtv-proof-ledger receipt cargo`. Produce a
+receipt on one machine and re-derive it on a second and in one CI job. Expect
+the same counts and digests. If they differ, find out which fields vary
+before fixing the schema.
+
+E2 — Toolchain drift:: Run clippy with two Rust releases on the same commit.
+Clippy gains lints between releases, so the verdict can change with no change
+in the code. If it does, the receipt needs a pinned toolchain
+(`rust-toolchain.toml`, and Guix as the estate prefers) before it means
+anything.
+
+E3 — Negative controls:: Break one test and confirm that no passing receipt
+can be written. Change one source file after a receipt is written and confirm
+the gate fails. Delete the receipt and confirm the gate fails.
+
+E4 — Friction:: Use the whole-tree rule for two weeks of real commits and
+count the re-runs and the times the gate caught a stale receipt. If the cost
+is too high, measure a declared set against the same commits and count what
+it would have missed.
+
+E5 — Absent platforms:: `rust-ci.yml` names Linux, macOS and Windows. A local
+receipt covers one. Confirm the ledger shows the other two as absent.
+
+== For the owner
+
+. *D6: deed first, or JSON now.* Deed first is the more correct arm in the
+  long term: it follows the canon at its source and Mathesis can read the
+  result. JSON now is faster and can be built here alone. *This ADR recommends
+  deed first for the two proof receipts and no test receipt in any form until
+  the profile exists*, with E1–E3 run on a throwaway prototype meanwhile. The
+  reason is that a third JSON receipt would be a new thing to migrate.
+. *D2: whole tree, or a declared set.* Whole tree is the proposal and the
+  more dependable arm. E4 measures its cost.
+
+== Beyond this repository
+
+Not acted on here. Listed for the owner.
+
+* `standards`: a deed profile for a test receipt, beside `proof-receipt`.
+  PROOF-POLICY §8.5.1 and ZIGZAG-TESTING §5.1 are the two forms it would sit
+  between. Without it, no repository can hold a test receipt in the canon's
+  form.
+* `standards`: `check-workflow-totality.sh` sees a workflow that does not
+  parse. It does not see one that parses and still fails to start, which is
+  this incident. Whether that belongs in the same law is the canon's to say.
+* `proven-cicd-and-workflows` and `cicd-squabbler`: a gate profile that lists
+  the jobs that must report would have caught the absence of `Rust CI`. This
+  repository has no such profile.
+* Mathesis: a test receipt in deed form is something it could catalogue beside
+  proof receipts, as ADVANCED-TESTING-POLICY §4.7 expects.
+* Every estate repository with a Rust workflow that uses the same two actions
+  may have the same silent absence. Nobody has looked.
+
+== Consequences
+
+* A commit that changes code without a fresh receipt fails the gate, on any
+  machine and on any forge.
+* The author runs the checks before every commit that reaches the gate. With
+  the whole-tree rule that is every commit.
+* CI stops being the only place the checks run. If it is absent, the gate
+  still has a receipt to read and the ledger says that nothing re-derived it.
+* The repository needs a pinned Rust toolchain. It has none today.
+* The proof-ledger gate no longer shares the fate of `rust-ci.yml`.
+
+== References
+
+* `.github/workflows/rust-ci.yml`, `.github/workflows/actions.lock`
+* `crates/jtv-proof-ledger/`, `verification/receipts/`,
+  `verification/ledger/PWG.adoc`
+* `hyperpolymath/standards` at `f568b4c`: `3-practice/PROOF-POLICY.adoc` §5,
+  §8.1, §8.5; `3-practice/ZIGZAG-TESTING.adoc` §5;
+  `3-practice/testing-and-benchmarking/ADVANCED-TESTING-POLICY.adoc` §3, §4;
+  `scripts/check-workflow-totality.sh`; `scripts/check-allowed-actions.sh`
