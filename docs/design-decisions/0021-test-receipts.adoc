@@ -31,7 +31,13 @@ toolchain is pinned (section 7). The two proof receipts are still JSON.
 *Dry run of the deed form, 2026-12-25.* The owner chose to try the estate's
 shared receipt generator on a throwaway copy before adopting it. Section 8
 reports that run. It works and derives today's grades, and it shows three
-things to settle first. Nothing in the repository has changed.
+things to settle first.
+
+*Decided by the owner after the dry run, 2026-12-25.* Remove the two Lean
+axioms from the proofs, the five `Quot.sound` theorems first. And raise the
+generator's gaps in `standards` before adopting it here, then adopt it beside
+the JSON receipts. Section 8 ends with what has been done on each. The two
+proof receipts are still JSON.
 
 Most of this design is already estate doctrine (section 3). What is new is
 small, and part of it belongs in `standards`, not here (section 10).
@@ -478,9 +484,14 @@ Three findings change how the move should be made.
   with its Agda statement. With the legs marked reconciled, for the test only:
   class `c` gives 35 claims at `PWG-2i`, 9 at `PWG-3` and 10 `ungraded`;
   `b` or `debt` leaves 44 at `PWG-3`.
-. *The deed's check is looser than today's gate.* As the dry run reported it,
-  `--check` passes with a stale Lean leg. `jtv-proof-ledger check
-  --require-current` refuses one. Adopting the deed must keep that refusal.
+. *The deed's check lets a stale receipt be committed.* It does not miss a
+  change: when a proof file changes and the receipt still says `current`,
+  `--check` fails, because the receipt it regenerates differs. But the
+  receipt can then be rewritten to say `stale`, and `--check` passes on
+  that. `jtv-proof-ledger check --require-current` refuses a stale receipt.
+  Adopting the deed must keep that refusal. (Corrected 2026-12-25: this item
+  first said only that the check is looser. The generator's own tests show
+  both behaviours.)
 
 Smaller findings:
 
@@ -499,15 +510,31 @@ Smaller findings:
 What the dry run does not show: nothing was run in CI, the rows that gave
 `PWG-2i` were hypothetical, and `PWG-1` and the Idris2 job were not tried.
 
+=== After the owner's two decisions
+
+*The five `Quot.sound` theorems rest on no axiom now.* The axioms did not
+come from the reasoning of those proofs. Lean 4.12 proves most of its own
+core lemmas through `simp`, which closes goals with `propext`:
+`Int.add_assoc`, `Int.add_sub_cancel`, `List.mem_append` and even
+`Nat.succ_ne_zero` report it, and `omega` and `funext` add `Quot.sound`.
+`jtv_proofs/JtvGround.lean` proves the little arithmetic the project needs
+by cases and induction, and the five proofs are rewritten on it. No
+statement changed. Cost: one new file of about 150 lines, and the five
+proofs are shorter than before. Nine theorems still rest on `propext`;
+none rests on `Quot.sound`. The nine are not yet done.
+
+*The generator's gaps are proposed in `standards`* as pull request 1899,
+with tests: axioms listed per claim through a new `receipt_axiom_scope`
+hook, a Lean input set refused without `lake-manifest.json`, a class `c`
+axiom refused unless the proof-debt index names it, and
+`RECEIPT_REQUIRE_CURRENT` to refuse a stale receipt. It is a proposal until
+the owner merges it. Adoption here waits for that, because the home script
+pins the generator at one `standards` commit.
+
 == For the owner
 
-. *After the dry run, two choices.* How `propext` and `Quot.sound` are
-  handled: removed from the 14 proofs (this note's recommendation, since the
-  Lean run would then report no axiom and the first finding above would not
-  arise), recorded as class `c`, split into a second Lean run, or recorded as
-  debt. And what comes next: the prerequisites alone (commit the Lean
-  manifest, refresh the receipt), adoption with both receipts for a while, the
-  generator's gaps raised in `standards` first, or nothing more.
+. *The other nine Lean theorems.* The same base should serve them. Not
+  started: the owner asked for the report on the first five before the rest.
 . *D6: deed first, or JSON now.* Deed first is the more correct arm in the
   long term: it follows the canon at its source and Mathesis can read the
   result. JSON now is faster and can be built here alone. *This ADR recommends
