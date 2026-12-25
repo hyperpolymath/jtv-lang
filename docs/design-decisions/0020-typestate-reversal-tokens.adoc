@@ -26,9 +26,9 @@ lives in one test file.
 
 *Where the proof goes, decided by the owner, 2026-12-25*: the discipline is
 stated once in `echo-types`, and JtV's tokens are to be an instance of it. See
-"Proof obligations". The module is proposed in
-https://github.com/hyperpolymath/echo-types/pull/402[echo-types#402]; it is not
-merged, and this repository does not depend on it yet.
+"Proof obligations". The module was merged on 2026-12-25 by
+https://github.com/hyperpolymath/echo-types/pull/402[echo-types#402]. This
+repository does not depend on it yet: the JtV instance is not written.
 
 == Context
 
@@ -177,7 +177,8 @@ What it does not say: the families have one token name, one variable and one
 loop, with no nested loop and no `for`. Zero, one and two turns were run, and
 no more. It is a measurement, not a proof.
 
-The meet rule is the more elegant arm and my recommendation: it adds no rule
+The meet rule is proved upstream, for a loop without a condition (see
+"Proof obligations"). It is the more elegant arm and my recommendation: it adds no rule
 of its own, since a loop becomes one more place where paths meet. The cost is
 that the checker checks a loop body more than once. Here it never needed more
 than two passes; the prototype stops at 16.
@@ -313,9 +314,13 @@ with the trivial claim. The dry run is in no repository.
 
 What the upstream module does not give JtV:
 
-* *Loops and functions.* Its language has sequence and choice only. D5 and D6
-  are not covered. D5 is now measured here (see D5) and is not proved
-  anywhere.
+* *Functions.* D6 is not covered.
+* *Loops with conditions.* The module now has a loop (echo-types#402, merged
+  on 2026-12-25 as `91581cb`): a body repeated a number of times the program
+  does not choose, typed by an invariant that the entry and the end of the body both
+  weaken to. That is the meet rule of D5, and the equality rule is the case
+  with no weakening, so the proof serves either choice. JtV's `while` has a
+  condition and its body changes variable types; neither is modelled there.
 * *Reversal by the inverse operation.* The module's replay returns the stored
   input. JtV undoes a same-type step by applying the inverse operation to the
   current value. The module relates the two only at the recorded output
