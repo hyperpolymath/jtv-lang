@@ -19,10 +19,15 @@ code. It does not depend on one CI provider starting a workflow.
 *Direction chosen by the owner, 2026-12-25*, with a design note before any
 build. This is that note. *Everything below is a proposal. Nothing is
 implemented.* Section 6 lists the experiments to run before building, and
-section 7 the two decisions that are the owner's.
+section 8 the decisions that are the owner's.
+
+*The owner then chose to prototype and measure first (2026-12-25).* E1, E2 and
+E3 were run the same day on a throwaway prototype that is in no repository.
+Section 7 reports them. They change D1 and D2 in three places and leave D6
+open.
 
 Most of this design is already estate doctrine (section 3). What is new is
-small, and part of it belongs in `standards`, not here (section 8).
+small, and part of it belongs in `standards`, not here (section 9).
 
 == The incident
 
@@ -68,25 +73,39 @@ What is known about the cause, so nobody repeats the work:
 | In sync. The script does not ask upstream where a tag points now.
 |===
 
-One lead is left, and it is not confirmed. `Rust CI` and `Coverage` are the
-only workflows that use `dtolnay/rust-toolchain@v1`. `actions.lock` pins that
-tag at commit `02cb101` of 2026-09-11. The tag now points at the head of the
-upstream main branch, `d915a31` of 2026-12-09, and that branch took commits on
-five days in between. `standards/scripts/check-lock-sync.sh` records
-the same shape of failure in another repository: a lock entry "stale by a whole
-SHA" that "died at startup with jobs=0". Against the lead: four of those five days are before 2026-11-18, the day of
-the last good run of `Rust CI`. So if this is the cause, GitHub began to
-enforce the lock at start-up after that date. The test
-is cheap: write the lock again with `gh actions-lock`, or pin the two actions
-by commit as the reusable Rust workflow in `standards` does, and see whether
-the workflow starts.
+The first lead was a stale lock entry: `actions.lock` pins
+`dtolnay/rust-toolchain@v1` at commit `02cb101` of 2026-09-11, and the tag now
+points at `d915a31`. *That lead does not hold.* In `januskey`, `e2e.yml` pins the
+same action by the current commit `d915a31`, with a matching lock entry, and
+it has ended as `startup_failure` on every run since the same day, 2026-11-26
+(checked 2026-12-25; its last good run was on 2026-11-21).
 
-A smaller mismatch is also unexplained. The lock names `swatinem/rust-cache`
-where the workflows write `Swatinem/rust-cache`. `check-lock-sync.sh` accepts
-it.
+What the failing workflows share, as far as was checked:
+
+* In this repository, `rust-ci.yml` and `coverage.yml` are the only two
+  workflows that use `Swatinem/rust-cache`. Both fail to start.
+* In `januskey`, `e2e.yml` is the only workflow that names
+  `Swatinem/rust-cache`. It fails to start, from the same day.
+* The lock entries for that action agree with upstream: tag `v2.9.3` is commit
+  `d1527c8` in both locks and at the source.
+
+That is a correlation over three workflows. It is not a cause. `januskey`'s
+`CI` and `Rust CI` workflows also have start-up failures in December, and what
+they share with these three was not established.
+
+Start-up failures are also not new or local. The run history of four
+repositories (`jtv-lang`, `januskey`, `absolute-zero`, `secret-types`) shows
+them in other workflows over months, for example `CodeQL`, `Governance`,
+`Mirror` and `Scorecard`, each ending on a different date. So the cause may
+lie outside any one repository's files.
+
+The lock could not be written again from a cloud session: installing the
+`gh actions-lock` extension was refused, because its repository is outside the
+session's reach. That test is still the owner's to run, and after the
+`januskey` finding it is less likely to settle the matter.
 
 The failure reason itself is not readable through the API this was checked
-with.
+with. A failed run opened in the GitHub web page usually states it.
 
 This ADR does not fix that failure. It makes the next one visible.
 
@@ -196,7 +215,7 @@ accepts everything would pass.
 
 === D6 — The form of the receipt
 
-Two arms. This is the owner's decision (section 7).
+Two arms. This is the owner's decision (section 8).
 
 Deed first:: Move the two proof receipts to the praxis-deed form of §8.5.1,
 then add test receipts as deeds once `standards` defines a profile for them.
@@ -244,9 +263,10 @@ enough to digest, and the price of the whole-tree rule is one 41-second run
 per commit, where a declared set would have asked for one on 15 of the last
 61 commits.
 
-What it does not say: nothing was measured on macOS or Windows, from a cold
-build, or on a second machine. Whether two machines produce the same counts is
-experiment E1.
+What it does not say: nothing was measured on macOS or Windows. The cold build
+and the second machine are in section 7. The 645 here counts two ignored
+documentation tests; `--all-targets` does not run documentation tests, so the
+receipts of section 7 count 643.
 
 == Experiments before building
 
@@ -273,6 +293,128 @@ it would have missed.
 E5 — Absent platforms:: `rust-ci.yml` names Linux, macOS and Windows. A local
 receipt covers one. Confirm the ledger shows the other two as absent.
 
+== Results of E1–E3
+
+Run on 2026-12-25 at `ee5a482` with a throwaway script of about forty lines.
+It runs `cargo fmt --check`, `cargo clippy -- -D warnings` and
+`cargo test --workspace --all-targets`, and writes a receipt only if all three
+pass. The script and its output are in no repository.
+
+=== E1 — Re-derivation
+
+[cols="3,2,3",options="header"]
+|===
+| Where | Rust | Result
+
+| Machine 1, clean checkout, cold build
+| 1.97.0
+| Receipt written in 1 min 54 s: 24 test binaries, 643 passed, 0 failed,
+  0 ignored
+
+| Machine 1, a second clone at another path, cold build
+| 1.97.0
+| Byte-identical receipt
+
+| Machine 1, the first checkout again, warm build
+| 1.97.0
+| Byte-identical receipt
+
+| Machine 2, a separate cloud session, clean checkout
+| 1.100.1
+| Same input digest, same digest of test names, same counts. The tool
+  versions differ, so the receipt as a whole differs.
+
+| One CI job
+| —
+| Not run. It needs a workflow in the repository, and `Rust CI` does not
+  start.
+|===
+
+The figures for machine 2 are as that session reported them.
+
+What this says: the counts and the two digests are a comparable core that two
+machines agree on. The tool versions are a fact about the machine that
+re-derived, not about the repository. So a receipt has two parts, and only the
+first is compared.
+
+=== E2 — Toolchain drift
+
+`cargo clippy --workspace --all-targets -- -D warnings` on the same commit:
+
+[cols="2,1,4",options="header"]
+|===
+| Rust | Exit | Diagnostics
+
+| 1.85.0
+| 101
+| Does not build: three dependencies need Rust 1.86 or 1.88.
+
+| 1.92.0
+| 0
+| None.
+
+| 1.97.0
+| 0
+| None.
+
+| 1.102.0-beta.2
+| 0
+| Six warnings from Cargo about unused dependencies in two manifests.
+  `-D warnings` does not turn them into errors.
+|===
+
+What this says: the verdict changes with the toolchain and no change in the
+code, at the old end. At the new end the exit code holds and the warning count
+does not. This repository names no toolchain (`rust-toolchain.toml`) and no
+minimum (`rust-version`), and the two machines of E1 already had different
+releases. *A receipt means little until the toolchain is pinned.*
+
+=== E3 — Negative controls
+
+[cols="4,3",options="header"]
+|===
+| Control | Result
+
+| One test broken
+| No receipt written. The refused record shows one failed test.
+
+| Receipt deleted
+| The check fails.
+
+| A source file changed after the receipt
+| The check fails.
+
+| A document changed after the receipt
+| The check fails. This is the whole-tree rule at work.
+
+| The change undone
+| The check passes again.
+
+| A tracked symbolic link pointed somewhere else
+| *The check passes. This is a false green.*
+|===
+
+The last row is a fault in the prototype, and it bears on D2. Three tracked
+paths (`verification/conformance`, `verification/fuzzing`,
+`verification/proofs`) are symbolic links to directories. A digest made by
+reading file contents skips them. A digest of the Git index (`git ls-files -s`:
+mode, object id and path of every entry) does change when a link is
+retargeted and staged. It was checked on the same case.
+
+=== What the results change
+
+. *D1:* a receipt has a comparable core (commit, input digest, counts, digest
+  of test names) and a part that describes the machine that re-derived it
+  (tool versions, platform, time). Only the core is compared between machines.
+. *D1:* drop "the warning count" for clippy. Record the exit code under
+  `-D warnings`, and Cargo's own manifest warnings apart from it or not at all.
+. *D2:* the input digest is taken from the Git index of a clean tree, not from
+  file contents, and a dirty tree gets no receipt.
+. *New precondition:* pin the toolchain before the first receipt is written.
+
+The results do not choose between a deed and JSON (D6). They fix what either
+form must hold.
+
 == For the owner
 
 . *D6: deed first, or JSON now.* Deed first is the more correct arm in the
@@ -283,6 +425,9 @@ receipt covers one. Confirm the ledger shows the other two as absent.
   reason is that a third JSON receipt would be a new thing to migrate.
 . *D2: whole tree, or a declared set.* Whole tree is the proposal and the
   more dependable arm. E4 measures its cost.
+. *Pin the Rust toolchain* (`rust-toolchain.toml`, and `rust-version` in the
+  manifest), which E2 shows is a precondition. Which release, and whether Guix
+  provides it as the estate prefers, is the owner's choice.
 
 == Beyond this repository
 

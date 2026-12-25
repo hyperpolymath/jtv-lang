@@ -24,6 +24,12 @@ rules are this ADR's *proposal* and await owner review. *Nothing here is
 implemented in the checker.* The experiment in section 4 is a prototype that
 lives in one test file.
 
+*Where the proof goes, decided by the owner, 2026-12-25*: the discipline is
+stated once in `echo-types`, and JtV's tokens are to be an instance of it. See
+"Proof obligations". The module is proposed in
+https://github.com/hyperpolymath/echo-types/pull/402[echo-types#402]; it is not
+merged, and this repository does not depend on it yet.
+
 == Context
 
 A `reversible { } -> tok` block records what it does; `reverse tok` undoes it
@@ -237,7 +243,46 @@ What the experiment does not show:
 
 == Proof obligations
 
-Written before the checker changes, as for H26 and H29:
+=== Upstream: the discipline in echo-types
+
+`echo-types` already has the cell that a token is: `EchoResidueCell`, which is
+either holding a residue or spent, with the law that a consumed cell does not
+replay. It says that enforced single use needs a usage discipline. The proposed
+module `EchoResidueTypestate` (echo-types#402) is that discipline:
+
+* a cell is statically `dead`, or `live P` for a predicate `P` on what it may
+  hold;
+* where two branches meet, a cell stays live only if it is live on both, and
+  then carries the union of the two predicates. That is D4 with a choice;
+* `sound`: a well-typed usage program never replays a cell that is spent or
+  was never armed, and never recovers an input that fails the claim made of
+  it;
+* `progress`: such a program has a run that completes.
+
+A dry run of the JtV instance type-checks against that branch. In it a record
+`x: A => B` is a step from typed values of `A` to typed values of `B`, the token
+type `Tok[r1 | r2]` is `live` with the predicate "the record is `r1` or `r2`",
+and `reverse tok` at type `T` is a replay with the claim "the restored value
+has type `T`", well typed when both records have before-type `T`. The two
+obligations below are then one theorem, `no-fault`. `abandon tok` is a replay
+with the trivial claim. The dry run is in no repository.
+
+What the upstream module does not give JtV:
+
+* *Loops and functions.* Its language has sequence and choice only. D5 and D6
+  are not covered, and D5 is still untested here.
+* *Reversal by the inverse operation.* The module's replay returns the stored
+  input. JtV undoes a same-type step by applying the inverse operation to the
+  current value. The module relates the two only at the recorded output
+  (`replay-is-left-inverse`). If the target was changed between the block and
+  the reversal, the two differ in value, and only the type claim carries over.
+* *The checker.* Nothing relates the Rust checker to either model.
+
+=== In this repository
+
+Written before the checker changes, as for H26 and H29. With the upstream
+module merged, the first two become an instance of it, in a module that
+imports `echo-types` at a pinned commit:
 
 * *Type restoration.* In an Agda model extending `Jtv.ReturnType` with token
   types: if a program is typed under D1–D5 and `reverse tok` runs, each
