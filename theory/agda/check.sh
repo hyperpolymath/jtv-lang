@@ -106,6 +106,23 @@ for m in "${MODULES[@]}"; do
   fi
 done
 
+# Negative controls: mutants/ must FAIL to typecheck. They live outside
+# src/ so recursive discovery does not compile them as modules; here
+# each is run expecting failure. A mutant that typechecks means the
+# claim it negates has become provable, and the receipt is void.
+if [ -d mutants ]; then
+  for mf in mutants/*.agda; do
+    [ -e "$mf" ] || continue
+    printf '%-14s ' "mutant:$(basename "$mf" .agda)"
+    if "$AGDA" "${FLAGS[@]}" ${LIBFLAGS[@]+"${LIBFLAGS[@]}"} -i src -i mutants "$mf" >/dev/null 2>&1; then
+      echo "TYPECHECKED (BAD: negative control passed)"
+      fail=1
+    else
+      echo "REJECTED (as required)"
+    fi
+  done
+fi
+
 echo
 if [ $fail -eq 0 ]; then
   echo "result: all modules typecheck (no holes: see the grep below)"
