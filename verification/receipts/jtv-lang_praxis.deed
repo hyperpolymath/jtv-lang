@@ -20,25 +20,15 @@
     (primitive :prover agda :module "Agda.Primitive" :name "lzero" :binding "BUILTIN LEVELZERO")
     (primitive :prover agda :module "Agda.Primitive" :name "lsuc" :binding "BUILTIN LEVELSUC")
     (primitive :prover agda :module "Agda.Primitive" :name "_⊔_" :binding "BUILTIN LEVELMAX"))
-  (claim :id "eval-ext" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "eval-ext" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -63,25 +53,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "eval-independent" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "eval-independent" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -106,25 +86,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "rev-forward-backward-add" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "rev-forward-backward-add" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -149,25 +119,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "rev-forward-backward-sub" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "rev-forward-backward-sub" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -192,25 +152,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "rev-forward-backward-with-token" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "rev-forward-backward-with-token" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -235,25 +185,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "rev-forward-backward-with-token-sub" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "rev-forward-backward-with-token-sub" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -278,25 +218,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "naive-backward-fails-self-ref" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "naive-backward-fails-self-ref" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -321,25 +251,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "join-idem" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "join-idem" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -364,25 +284,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "join-comm" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "join-comm" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -407,25 +317,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "join-assoc" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "join-assoc" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -450,25 +350,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "join-unit" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "join-unit" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -493,25 +383,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "join-absorbing" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "join-absorbing" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -536,25 +416,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "order-is-join-order" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "order-is-join-order" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -579,25 +449,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "admissibleWithResidue-iff" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "admissibleWithResidue-iff" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -622,25 +482,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "admissible-implies-residue" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "admissible-implies-residue" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -665,25 +515,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "token-buys-neutral" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "token-buys-neutral" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -708,25 +548,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "join-admissible" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "join-admissible" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -751,25 +581,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "join-admissibleWithResidue" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "join-admissibleWithResidue" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -794,25 +614,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "blockEcho-admissible" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "blockEcho-admissible" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -837,25 +647,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "blockEcho-admissibleWithResidue" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "blockEcho-admissibleWithResidue" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -880,25 +680,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "fibre-inputs-agree" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "fibre-inputs-agree" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -923,25 +713,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "loss-is-real" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "loss-is-real" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -966,25 +746,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "tokenless-conditional-not-identity" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "tokenless-conditional-not-identity" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -1009,25 +779,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "reversible-if-with-residue" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "reversible-if-with-residue" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -1052,25 +812,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "promote-absorb" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "promote-absorb" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -1095,25 +845,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "target-bounds-grade" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "target-bounds-grade" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -1138,25 +878,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "result-bounds-grade" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "result-bounds-grade" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -1181,25 +911,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "safe-grade-sound" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "safe-grade-sound" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -1224,25 +944,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "promoting-step-not-safe" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "promoting-step-not-safe" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -1267,25 +977,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "promoting-step-at-least-neutral" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "promoting-step-at-least-neutral" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -1310,25 +1010,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "promoted-add-not-restored" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "promoted-add-not-restored" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -1353,25 +1043,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "promoted-sub-not-restored" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "promoted-sub-not-restored" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -1396,25 +1076,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "safe-step-keeps-carrier" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "safe-step-keeps-carrier" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -1439,25 +1109,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "int-plus-float-not-restored" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "int-plus-float-not-restored" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -1482,25 +1142,15 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "int-plus-rational-not-restored" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "int-plus-rational-not-restored" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route re-proved :token proven :state BRIDGE-PENDING
       ; the run reported: lake build completes; 45 of 45 recorded theorems report no axioms (#print axioms)
@@ -1525,193 +1175,103 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
-  (claim :id "sum-table-agrees" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "sum-table-agrees" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
-  (claim :id "returning-body-never-falls" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "returning-body-never-falls" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
-  (claim :id "eval-sound" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "eval-sound" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
-  (claim :id "exec-sound" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "exec-sound" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
-  (claim :id "return-sound" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "return-sound" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
-  (claim :id "body-sound" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "body-sound" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
-  (claim :id "body-returns" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "body-returns" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
-  (claim :id "half-float-accepted" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "half-float-accepted" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
-  (claim :id "half-int-refused" :pwg PWG-3 :foundation-diverse #f
+  (claim :id "half-int-refused" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
       (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
                :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
-               :inputs-sha256 "0565413bc48a1ef3409316631d8e8f61cc3b897580dd9cb94e53ce29e889dd72"
-               :state current
-               (inputs-manifest
-                 (file :path "theory/agda/check.sh" :sha256 "ad044d3e3322e296e81c3807d9f9675647edc6844c3ff1074ea38d73276628c5")
-                 (file :path "theory/agda/jtv-theory.agda-lib" :sha256 "cc746f90129c22e658bff5086b75dfde98abc48988da830ad0596088191735c1")
-                 (file :path "theory/agda/src/Jtv/Conditional.agda" :sha256 "8663f856c73cff89efdc841ca5d6af2ff2ef229eb943ec54a1a338f49c4faea2")
-                 (file :path "theory/agda/src/Jtv/Core.agda" :sha256 "7acc7e25c0cdfcba87c7129faa06a4c32f20ea4815bc4b0c98981aa727bc6165")
-                 (file :path "theory/agda/src/Jtv/Echo.agda" :sha256 "05e194b9e07f9a5703ffc05b1c04bbafeb38b2c1c1fd0f3df06ddf0a73733e58")
-                 (file :path "theory/agda/src/Jtv/Promotion.agda" :sha256 "ce8f0c2c8da83ab31cf024adf690130b4dfcc9172f4ec12ddfaac646bf3a741a")
-                 (file :path "theory/agda/src/Jtv/ReturnType.agda" :sha256 "377bdc548c6190cfb6da4bfb0d1a9a664ecf6da9dca307bb47a841fa960ef6f9")
-                 (file :path "theory/agda/src/Jtv/Reversal.agda" :sha256 "ff0c73d631e3a0aa65a5b6ebe962cbf1094df93e83bdc3998eddd2fe54de2351"))
-               (axioms)))
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
   (claim :id "data-totality" :pwg ungraded :foundation-diverse #f
@@ -1974,4 +1534,37 @@
                  (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
                  (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
                (axioms))))
+  (claim :id "reverse-add-not-subtract" :pwg ungraded :foundation-diverse #f
+    (leg :prover agda :route source :token proven :state AGDA-VERIFIED
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
+               :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
+    (leg :prover rocq :route unavailable :reason "no Rocq development exists")
+    (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
+  (claim :id "no-decoder-square" :pwg ungraded :foundation-diverse #f
+    (leg :prover agda :route source :token proven :state AGDA-VERIFIED
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
+               :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
+    (leg :prover rocq :route unavailable :reason "no Rocq development exists")
+    (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
+  (claim :id "no-decoder-mul-zero" :pwg ungraded :foundation-diverse #f
+    (leg :prover agda :route source :token proven :state AGDA-VERIFIED
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
+               :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state stale
+               :reason "the agda leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
+    (leg :prover rocq :route unavailable :reason "no Rocq development exists")
+    (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
 )
