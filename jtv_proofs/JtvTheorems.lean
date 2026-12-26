@@ -100,51 +100,51 @@ theorem functional_determinism (e : DataExpr) (σ : State) (n₁ n₂ : Int)
   **Theorem (Addition Commutativity)**: For terms, t₁ + t₂ = t₂ + t₁
 -/
 theorem add_comm_terms (t₁ t₂ : Term) (σ : State) :
-    evalExpr (Expr.add t₁ t₂) σ = evalExpr (Expr.add t₂ t₁) σ := by
-  simp [evalExpr, evalTerm, Int.add_comm]
+    evalExpr (Expr.add t₁ t₂) σ = evalExpr (Expr.add t₂ t₁) σ :=
+  Jtv.Ground.add_comm (evalTerm t₁ σ) (evalTerm t₂ σ)
 
 /--
   **Theorem (DataExpr Addition Commutativity)**: e₁ + e₂ = e₂ + e₁
 -/
 theorem dataExpr_add_comm (e₁ e₂ : DataExpr) (σ : State) :
-    evalDataExpr (DataExpr.add e₁ e₂) σ = evalDataExpr (DataExpr.add e₂ e₁) σ := by
-  simp [evalDataExpr, Int.add_comm]
+    evalDataExpr (DataExpr.add e₁ e₂) σ = evalDataExpr (DataExpr.add e₂ e₁) σ :=
+  Jtv.Ground.add_comm (evalDataExpr e₁ σ) (evalDataExpr e₂ σ)
 
 /--
   **Theorem (Addition Associativity)**: (e₁ + e₂) + e₃ = e₁ + (e₂ + e₃)
 -/
 theorem dataExpr_add_assoc (e₁ e₂ e₃ : DataExpr) (σ : State) :
     evalDataExpr (DataExpr.add (DataExpr.add e₁ e₂) e₃) σ =
-    evalDataExpr (DataExpr.add e₁ (DataExpr.add e₂ e₃)) σ := by
-  simp [evalDataExpr, Int.add_assoc]
+    evalDataExpr (DataExpr.add e₁ (DataExpr.add e₂ e₃)) σ :=
+  Jtv.Ground.add_assoc (evalDataExpr e₁ σ) (evalDataExpr e₂ σ) (evalDataExpr e₃ σ)
 
 /--
   **Theorem (Zero Identity)**: e + 0 = e
 -/
 theorem dataExpr_add_zero (e : DataExpr) (σ : State) :
-    evalDataExpr (DataExpr.add e DataExpr.zero) σ = evalDataExpr e σ := by
-  simp [evalDataExpr, DataExpr.zero, Int.add_zero]
+    evalDataExpr (DataExpr.add e DataExpr.zero) σ = evalDataExpr e σ :=
+  Int.add_zero (evalDataExpr e σ)
 
 /--
   **Theorem (Zero Left Identity)**: 0 + e = e
 -/
 theorem dataExpr_zero_add (e : DataExpr) (σ : State) :
-    evalDataExpr (DataExpr.add DataExpr.zero e) σ = evalDataExpr e σ := by
-  simp [evalDataExpr, DataExpr.zero, Int.zero_add]
+    evalDataExpr (DataExpr.add DataExpr.zero e) σ = evalDataExpr e σ :=
+  Jtv.Ground.zero_add (evalDataExpr e σ)
 
 /--
   **Theorem (Negation Inverse)**: e + (-e) = 0
 -/
 theorem dataExpr_add_neg (e : DataExpr) (σ : State) :
-    evalDataExpr (DataExpr.add e (DataExpr.neg e)) σ = 0 := by
-  simp [evalDataExpr, Int.add_right_neg]
+    evalDataExpr (DataExpr.add e (DataExpr.neg e)) σ = 0 :=
+  Jtv.Ground.add_right_neg (evalDataExpr e σ)
 
 /--
   **Theorem (Double Negation)**: -(-e) = e
 -/
 theorem dataExpr_neg_neg (e : DataExpr) (σ : State) :
-    evalDataExpr (DataExpr.neg (DataExpr.neg e)) σ = evalDataExpr e σ := by
-  simp [evalDataExpr, Int.neg_neg]
+    evalDataExpr (DataExpr.neg (DataExpr.neg e)) σ = evalDataExpr e σ :=
+  Int.neg_neg (evalDataExpr e σ)
 
 -- ============================================================================
 -- SECTION 4: STATE INDEPENDENCE
@@ -154,8 +154,7 @@ theorem dataExpr_neg_neg (e : DataExpr) (σ : State) :
   **Theorem (Literal State Independence)**: Literals do not depend on state.
 -/
 theorem literal_state_independent (n : Int) (σ₁ σ₂ : State) :
-    evalDataExpr (DataExpr.lit n) σ₁ = evalDataExpr (DataExpr.lit n) σ₂ := by
-  simp [evalDataExpr]
+    evalDataExpr (DataExpr.lit n) σ₁ = evalDataExpr (DataExpr.lit n) σ₂ := rfl
 
 /--
   **Theorem (Free Variable Sufficiency)**: Expression evaluation depends only
@@ -199,12 +198,16 @@ theorem subst_correct (e : DataExpr) (x : String) (v : Int) (σ : State) :
   induction e with
   | lit n => rfl
   | var y =>
-    simp only [DataExpr.subst, State.update]
-    split <;> rename_i hyx <;> simp [evalDataExpr, State.update, hyx]
+    show evalDataExpr (if (y == x) = true then DataExpr.lit v else DataExpr.var y) σ
+        = (if (y == x) = true then v else σ y)
+    cases (y == x) <;> rfl
   | add e₁ e₂ ih₁ ih₂ =>
-    simp [DataExpr.subst, evalDataExpr, ih₁, ih₂]
+    show evalDataExpr (e₁.subst x v) σ + evalDataExpr (e₂.subst x v) σ
+        = evalDataExpr e₁ (σ[x ↦ v]) + evalDataExpr e₂ (σ[x ↦ v])
+    rw [ih₁, ih₂]
   | neg e ih =>
-    simp [DataExpr.subst, evalDataExpr, ih]
+    show -(evalDataExpr (e.subst x v) σ) = -(evalDataExpr e (σ[x ↦ v]))
+    rw [ih]
 
 /--
   **Theorem (Compositional Evaluation)**: Evaluation distributes over addition.
@@ -240,24 +243,33 @@ theorem constFold_correct (e : DataExpr) (σ : State) :
   | lit n => rfl
   | var x => rfl
   | add e₁ e₂ ih₁ ih₂ =>
-    simp only [DataExpr.constFold]
-    split
-    · rename_i n₁ n₂ heq₁ heq₂
-      simp only [evalDataExpr, ← ih₁, ← ih₂, heq₁, heq₂]
-    · simp only [evalDataExpr, ← ih₁, ← ih₂]
+    -- Folding a sum of two folded parts gives their sum, whatever the parts.
+    have key : ∀ c₁ c₂ : DataExpr,
+        evalDataExpr (match c₁, c₂ with
+          | .lit n₁, .lit n₂ => .lit (n₁ + n₂)
+          | a, b => .add a b) σ = evalDataExpr c₁ σ + evalDataExpr c₂ σ := by
+      intro c₁ c₂
+      cases c₁ <;> cases c₂ <;> rfl
+    have h := key e₁.constFold e₂.constFold
+    rw [ih₁, ih₂] at h
+    exact h
   | neg e ih =>
-    simp only [DataExpr.constFold]
-    split
-    · rename_i n heq
-      simp only [evalDataExpr, ← ih, heq]
-    · simp only [evalDataExpr, ← ih]
+    have key : ∀ c : DataExpr,
+        evalDataExpr (match c with
+          | .lit n => .lit (-n)
+          | a => .neg a) σ = -(evalDataExpr c σ) := by
+      intro c
+      cases c <;> rfl
+    have h := key e.constFold
+    rw [ih] at h
+    exact h
 
 /--
   **Theorem (Zero Elimination)**: Adding zero can be safely eliminated.
 -/
 theorem zero_elimination (e : DataExpr) (σ : State) :
-    evalDataExpr e σ = evalDataExpr (DataExpr.add e DataExpr.zero) σ := by
-  simp [evalDataExpr, DataExpr.zero]
+    evalDataExpr e σ = evalDataExpr (DataExpr.add e DataExpr.zero) σ :=
+  (Int.add_zero (evalDataExpr e σ)).symm
 
 -- ============================================================================
 -- SECTION 7: COMPLEXITY BOUNDS
@@ -268,11 +280,16 @@ theorem zero_elimination (e : DataExpr) (σ : State) :
   computable in constant time per node.
 -/
 theorem size_positive (e : DataExpr) : e.size > 0 := by
-  induction e with
-  | lit _ => simp [DataExpr.size]
-  | var _ => simp [DataExpr.size]
-  | add _ _ _ _ => simp [DataExpr.size]; omega
-  | neg _ _ => simp [DataExpr.size]; omega
+  cases e with
+  | lit _ => exact Nat.zero_lt_one
+  | var _ => exact Nat.zero_lt_one
+  | add e₁ e₂ =>
+    show 0 < 1 + e₁.size + e₂.size
+    exact Nat.lt_of_lt_of_le Nat.zero_lt_one
+      (Nat.le_trans (Nat.le_add_right 1 e₁.size) (Nat.le_add_right (1 + e₁.size) e₂.size))
+  | neg e =>
+    show 0 < 1 + e.size
+    exact Nat.lt_of_lt_of_le Nat.zero_lt_one (Nat.le_add_right 1 e.size)
 
 /-
   The evaluation time is O(size(e)) since each node is visited exactly once.
@@ -338,16 +355,16 @@ theorem occurs_in_data_is_data (m : SyntaxNode) (e : DataExpr)
   | inside hc _ ih =>
     subst hn
     cases e with
-    | lit _ => simp [SyntaxNode.children] at hc
-    | var _ => simp [SyntaxNode.children] at hc
+    | lit _ => exact nomatch (hc : _ ∈ ([] : List SyntaxNode))
+    | var _ => exact nomatch (hc : _ ∈ ([] : List SyntaxNode))
     | add e₁ e₂ =>
-      simp [SyntaxNode.children] at hc
-      cases hc with
-      | inl h => exact ih e₁ h.symm
-      | inr h => exact ih e₂ h.symm
+      have hc' : _ ∈ [SyntaxNode.data e₁, SyntaxNode.data e₂] := hc
+      cases hc' with
+      | head => exact ih e₁ rfl
+      | tail _ ht => exact ih e₂ (Jtv.Ground.eq_of_mem_singleton ht).symm
     | neg e₁ =>
-      simp [SyntaxNode.children] at hc
-      exact ih e₁ hc.symm
+      have hc' : _ ∈ [SyntaxNode.data e₁] := hc
+      exact ih e₁ (Jtv.Ground.eq_of_mem_singleton hc').symm
 
 /-- **Separation**: no Control statement occurs, at any depth, inside a Data
     expression. -/
@@ -361,7 +378,7 @@ theorem dataExpr_no_control (e : DataExpr) (s : ControlStmt) :
     Data does occur inside Control. -/
 theorem data_occurs_in_control (x : String) (e : DataExpr) :
     Occurs (.data e) (.ctrl (.assign x e)) :=
-  .inside (by simp [SyntaxNode.children]) .here
+  .inside (c := .data e) (n := .ctrl (.assign x e)) (List.Mem.head _) .here
 
 /-- Replace every Data expression in a Control statement, as an attacker who
     chooses all the Data could. -/
@@ -436,11 +453,11 @@ theorem rev_forward_backward (op : RevOp) (σ : State) (x : String) (e : DataExp
     (hop : op = RevOp.addAssign x e) (hfree : x ∉ e.freeVars) :
     RevOp.execBackward op (RevOp.execForward op σ) x = σ x := by
   subst hop
-  simp [RevOp.execForward, RevOp.execBackward, State.update]
-  have h : evalDataExpr e (σ[x ↦ σ x + evalDataExpr e σ]) = evalDataExpr e σ := by
-    apply update_non_free_var
-    exact hfree
-  simp [h]
+  have h : evalDataExpr e (σ[x ↦ σ x + evalDataExpr e σ]) = evalDataExpr e σ :=
+    update_non_free_var e σ x _ hfree
+  show ((σ[x ↦ σ x + evalDataExpr e σ])[x ↦ (σ[x ↦ σ x + evalDataExpr e σ]) x
+          - evalDataExpr e (σ[x ↦ σ x + evalDataExpr e σ])]) x = σ x
+  rw [h, Jtv.Ground.update_same, Jtv.Ground.update_same, Jtv.Ground.add_sub_cancel]
 
 /-- Execute a reversible operation backward using a *retained token* — the value
     of the overwritten variable saved *before* the forward step. This is the
@@ -553,7 +570,7 @@ instance : DecidableEq DataExpr := inferInstance
   **Theorem (Well-Founded Recursion)**: All recursive definitions on DataExpr
   are well-founded due to structural recursion on finite trees.
 -/
-theorem dataExpr_finite (e : DataExpr) : e.size < e.size + 1 := by omega
+theorem dataExpr_finite (e : DataExpr) : e.size < e.size + 1 := Nat.lt_succ_self e.size
 
 /--
   **Theorem (No Infinite Expressions)**: DataExpr forms a well-founded

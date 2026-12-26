@@ -46,23 +46,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "eval-independent" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -89,23 +74,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "rev-forward-backward-add" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -132,23 +102,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "rev-forward-backward-sub" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -175,23 +130,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "rev-forward-backward-with-token" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -218,23 +158,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "rev-forward-backward-with-token-sub" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -261,23 +186,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "naive-backward-fails-self-ref" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -304,23 +214,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "join-idem" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -347,23 +242,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "join-comm" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -390,23 +270,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "join-assoc" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -433,23 +298,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "join-unit" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -476,23 +326,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "join-absorbing" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -519,23 +354,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "order-is-join-order" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -562,23 +382,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "admissibleWithResidue-iff" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -605,23 +410,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "admissible-implies-residue" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -648,23 +438,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "token-buys-neutral" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -691,23 +466,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "join-admissible" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -734,23 +494,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "join-admissibleWithResidue" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -777,23 +522,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "blockEcho-admissible" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -820,23 +550,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "blockEcho-admissibleWithResidue" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -863,23 +578,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "fibre-inputs-agree" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -906,23 +606,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "loss-is-real" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -949,23 +634,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "tokenless-conditional-not-identity" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -992,23 +662,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "reversible-if-with-residue" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -1035,23 +690,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "promote-absorb" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -1078,23 +718,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "target-bounds-grade" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -1121,23 +746,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "result-bounds-grade" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -1164,23 +774,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "safe-grade-sound" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -1207,23 +802,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "promoting-step-not-safe" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -1250,23 +830,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "promoting-step-at-least-neutral" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -1293,23 +858,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "promoted-add-not-restored" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -1336,23 +886,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "promoted-sub-not-restored" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -1379,23 +914,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "safe-step-keeps-carrier" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -1422,23 +942,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "int-plus-float-not-restored" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -1465,23 +970,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "int-plus-rational-not-restored" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -1508,23 +998,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "sum-table-agrees" :pwg PWG-3 :foundation-diverse #f
     (leg :prover agda :route source :token proven :state AGDA-VERIFIED
       ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
@@ -1723,23 +1198,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "data-determinism" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token open :state AGDA-PENDING)
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
@@ -1749,23 +1209,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "data-terminates" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token open :state AGDA-PENDING)
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
@@ -1775,23 +1220,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "data-is-pure" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token open :state AGDA-PENDING)
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
@@ -1801,23 +1231,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "no-control-to-data-flow" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token open :state AGDA-PENDING)
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
@@ -1827,23 +1242,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "no-reverse-joinpoints" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token open :state AGDA-PENDING)
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
@@ -1853,23 +1253,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "no-vulnerable-constructs" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token open :state AGDA-PENDING)
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
@@ -1879,23 +1264,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "string-not-executable" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token open :state AGDA-PENDING)
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
@@ -1905,23 +1275,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "type-preservation" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token open :state AGDA-PENDING)
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
@@ -1931,23 +1286,8 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
   (claim :id "type-preservation-int" :pwg ungraded :foundation-diverse #f
     (leg :prover agda :route source :token open :state AGDA-PENDING)
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
@@ -1957,21 +1297,6 @@
                :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
                :checker "Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) (toolchain leanprover/lean4:v4.12.0, installed at run time by elan on ubuntu-latest)"
                :invocation "lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)"
-               :inputs-sha256 "5f4138e53e7df22428017b24485a803b13b26b518caa991d2093ed7b771acbeb"
-               :state current
-               (inputs-manifest
-                 (file :path "jtv_proofs/JtvConditional.lean" :sha256 "5ee06caafe441cb79d2048996c00216b2de0d0a8ec2c2fc1821daf2682d60581")
-                 (file :path "jtv_proofs/JtvCore.lean" :sha256 "218362499c9c372253663101ff9700bb8f18798b2b43f58b9c39416f3cabbb22")
-                 (file :path "jtv_proofs/JtvEcho.lean" :sha256 "fdb2e5364c48a49b3ee261cec78c2c30f3482cdb3f792afa62fe3fe52a05db48")
-                 (file :path "jtv_proofs/JtvExtended.lean" :sha256 "e11dc00e104f47a42fcfd29ffa0e96319e05f012af4651986da7b9d1da0b51b0")
-                 (file :path "jtv_proofs/JtvGround.lean" :sha256 "3f6451477eaf8ce60cc09d530e0fb8d1fac8b9d9b3a32b768370053579f1deb3")
-                 (file :path "jtv_proofs/JtvOperational.lean" :sha256 "467c4920c937b4d06f9cbe0a0254b987189aa37ececdcbbf4ab53b5e1c33f918")
-                 (file :path "jtv_proofs/JtvPromotion.lean" :sha256 "6806573cb57a13cbda0b2ebaaa380cc7ed9400669c8bbdf6e834ec9d5c3edcc1")
-                 (file :path "jtv_proofs/JtvSecurity.lean" :sha256 "7d055a7f459e306d0ca98b7dcd4698e5818caab3f87beffa1fd9c3da34a98674")
-                 (file :path "jtv_proofs/JtvTheorems.lean" :sha256 "eaf70eff30e989e0ab49f696b64641a64b3838aca319140898b37488cd4c9460")
-                 (file :path "jtv_proofs/JtvTypes.lean" :sha256 "af41f18886fd44a019e98a2eacc973937c14815456e0f30af0264a19c8761224")
-                 (file :path "jtv_proofs/lake-manifest.json" :sha256 "fc2d4e0d0c4e2687132e5a9604621c6ba273df87227acbe150dda0c88d74ef56")
-                 (file :path "jtv_proofs/lakefile.lean" :sha256 "a77b2b2d3a2e144046793e97b5297411ba76795060dd6451148d17933c2f8fef")
-                 (file :path "jtv_proofs/lean-toolchain" :sha256 "e6930c662006db4d6dc76c651d60a608e4f6a18bcfd53e6b0167d70a125285d5"))
-               (axioms))))
+               :state stale
+               :reason "the lean leg's inputs changed after commit be69b220798b, so this run no longer describes the tree; no run of the new inputs is recorded yet")))
 )

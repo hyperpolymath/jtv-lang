@@ -302,8 +302,8 @@ theorem aold_complete :
     jtvAOLDGuarantee.aspectsSeparated = true ∧
     jtvAOLDGuarantee.joinPointControlled = true ∧
     jtvAOLDGuarantee.flowUnidirectional = true ∧
-    jtvAOLDGuarantee.grammarEnforced = true := by
-  simp [jtvAOLDGuarantee]
+    jtvAOLDGuarantee.grammarEnforced = true :=
+  ⟨rfl, rfl, rfl, rfl⟩
 
 -- ============================================================================
 -- SECTION 5: COMPARISON WITH VULNERABLE LANGUAGES
@@ -397,8 +397,8 @@ theorem data_language_sandboxed :
     dataLanguageSandbox.noIO = true ∧
     dataLanguageSandbox.noSyscalls = true ∧
     dataLanguageSandbox.terminates = true ∧
-    dataLanguageSandbox.pure = true := by
-  simp [dataLanguageSandbox]
+    dataLanguageSandbox.pure = true :=
+  ⟨rfl, rfl, rfl, rfl⟩
 
 -- ============================================================================
 -- SECTION 7: ATTACK SURFACE ANALYSIS
