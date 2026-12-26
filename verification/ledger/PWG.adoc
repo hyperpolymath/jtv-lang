@@ -3,7 +3,7 @@
 // change verification/ledger/theorems.json or re-run a receipt, then re-render.
 // CI runs `jtv-proof-ledger check`, which fails if this file differs from a fresh render.
 
-*PWG census* (54 theory theorems): PWG-1 0 · PWG-2ii 0 · PWG-2i 0 · PWG-3 44 · ungraded 10.
+*PWG census* (57 theory theorems): PWG-1 0 · PWG-2ii 0 · PWG-2i 0 · PWG-3 47 · ungraded 10.
 PWG-1 is never derived here: it needs per-commit receipts from a headless, isolated checker for every witness.
 
 .Receipts
@@ -13,7 +13,7 @@ PWG-1 is never derived here: it needs per-commit receipts from a headless, isola
 
 |Agda |Agda version 2.7.0.1 |standard-library-2.4@2a5a0dec0a3cb5c87468ce101388a513d39dbf10 +
 --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch |`d7265b73a9cfedccb8b8ed41eeaf476246314f9a` (with the uncommitted changes the digests record) +
-2026-12-24T21:17:59Z |current (every input digest matches)
+2026-12-26T02:18:32Z |current (every input digest matches)
 
 |Lean |Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) |Lean core only (no Mathlib; empty lake-manifest packages) +
 autoImplicit=false |`f419efef1d171a2e3025c8fd558d4c6446b5c4e9` (with the uncommitted changes the digests record) +
@@ -328,6 +328,24 @@ re-proved · `proven` · AGDA-PENDING · counts: no |— |ungraded
 |*type-preservation-int* +
 Type preservation at Int. |— (no Agda source) |`open` |`type_preservation_int` +
 re-proved · `proven` · AGDA-PENDING · counts: no |— |ungraded
+
+|*reverse-add-not-subtract* +
+Reverse of self-referential x += x at 3 restores 3 via snapshot receipt (fibre point); naive subtract of current addend gives 0. Reverse-of-add is not subtract. |`Jtv.ReverseEcho` +
+`reverse-add-not-subtract` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*no-decoder-square* +
+Hypothetical squaring on signed values: no function of 9 alone recovers both -3 and 3; snapshot receipt restores -3. |`Jtv.ReverseEcho` +
+`no-decoder-square` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*no-decoder-mul-zero* +
+Hypothetical x *= 0: no function of forward value 0 alone recovers old value; only snapshot receipt does. |`Jtv.ReverseEcho` +
+`no-decoder-mulZero` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 |===
 
 .Correspondence notes and residual assumptions (§2.2)
@@ -471,3 +489,9 @@ re-proved · `proven` · AGDA-PENDING · counts: no |— |ungraded
 `type-preservation`:: Lean only; guarded by isIntRepr.
 
 `type-preservation-int`:: Lean only.
+
+`reverse-add-not-subtract`:: No Lean development of Jtv.ReverseEcho exists; the Lean leg is open.
+
+`no-decoder-square`:: No Lean development of Jtv.ReverseEcho exists; the Lean leg is open. Squaring section is a labelled hypothetical extension: JtV has no x *= e today.
+
+`no-decoder-mul-zero`:: No Lean development of Jtv.ReverseEcho exists; the Lean leg is open. Multiply section is a labelled hypothetical extension: JtV has no x *= e today.

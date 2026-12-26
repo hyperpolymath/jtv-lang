@@ -48,6 +48,21 @@ assignable at all.
   and a witness that loss is real.
 | `jtv_proofs/JtvEcho.lean`
 
+| `Jtv.ReverseEcho`
+| Reverse as receipt-pinned fibre recovery: the snapshot token is a
+  receipt, an inhabitant of `Jtv.Echo`'s fibre `Echo-of f y` over the
+  current value, and reverse reads the pinned point (`proj₁`) rather
+  than recomputing an inverse. Proves reverse-of-add is not subtract
+  (`reverse-add-not-subtract`: `x += x` at 3 restores 3, naive
+  subtract of the current addend gives 0; exact independent case
+  coincides in value). Multiply/divide and squaring sections are a
+  labelled hypothetical extension (JtV has no `x *= e` today):
+  self-multiply naive divide gives 1 ≠ 3, zero and squaring collapse
+  the fibre with no decoder from the forward value alone.
+  Negative controls in `mutants/` are run by `check.sh` expecting
+  rejection. No refinement to the Rust interpreter is claimed.
+| None yet
+
 | `Jtv.Conditional`
 | The reversible `if` (Agda first; Lean counterpart added 2026-11-09). Proves that the tokenless
   strategy — re-evaluating the guard on the reversed state — is *not* an
