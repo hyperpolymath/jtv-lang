@@ -369,9 +369,9 @@ theorem data_is_total (e : DataExpr) : e.purity = Purity.total := by
   | lit _ => rfl
   | var _ => rfl
   | add e₁ e₂ ih₁ ih₂ =>
-    simp [DataExpr.purity, ih₁, ih₂, DataExpr.purity.max]
-  | neg e ih =>
-    simp [DataExpr.purity, ih]
+    show DataExpr.purity.max e₁.purity e₂.purity = Purity.total
+    rw [ih₁, ih₂]; rfl
+  | neg _ ih => exact ih
 
 -- ============================================================================
 -- SECTION 5: PURITY ENFORCEMENT FOR FUNCTIONS
@@ -411,10 +411,8 @@ def ControlStmt.respectsPurity : ControlStmt → Purity → Bool
 theorem total_no_loops (s : ControlStmt) (h : s.respectsPurity Purity.total = true) :
     ∀ e body, s ≠ ControlStmt.whileLoop e body := by
   intro e body heq
-  cases s with
-  | whileLoop e' body' =>
-    simp [ControlStmt.respectsPurity] at h
-  | _ => simp_all
+  subst heq
+  cases h
 
 -- ============================================================================
 -- SECTION 6: TYPE SOUNDNESS
@@ -553,6 +551,56 @@ def inferType (Γ : TypeEnv) (e : DataExpr) : Option JtvType :=
     | some JtvType.complex => some JtvType.complex
     | _ => none
 
+/-- What a successful inference of a sum says about its two parts: both have
+    the type of the sum, and that type is one of the five with an addition
+    rule. By cases on the two inferred types. -/
+private theorem inferType_add_some (o₁ o₂ : Option JtvType) (τ : JtvType) :
+    (match o₁, o₂ with
+      | some JtvType.int, some JtvType.int => some JtvType.int
+      | some JtvType.float, some JtvType.float => some JtvType.float
+      | some JtvType.rational, some JtvType.rational => some JtvType.rational
+      | some JtvType.complex, some JtvType.complex => some JtvType.complex
+      | some JtvType.symbolic, some JtvType.symbolic => some JtvType.symbolic
+      | _, _ => none) = some τ →
+    o₁ = some τ ∧ o₂ = some τ ∧
+      (τ = JtvType.int ∨ τ = JtvType.float ∨ τ = JtvType.rational
+        ∨ τ = JtvType.complex ∨ τ = JtvType.symbolic) := by
+  intro h
+  cases o₁ with
+  | none => cases h
+  | some t₁ =>
+    cases o₂ with
+    | none => cases t₁ <;> cases h
+    | some t₂ =>
+      cases t₁ <;> cases t₂ <;> first
+        | (cases h; exact ⟨rfl, rfl, .inl rfl⟩)
+        | (cases h; exact ⟨rfl, rfl, .inr (.inl rfl)⟩)
+        | (cases h; exact ⟨rfl, rfl, .inr (.inr (.inl rfl))⟩)
+        | (cases h; exact ⟨rfl, rfl, .inr (.inr (.inr (.inl rfl)))⟩)
+        | (cases h; exact ⟨rfl, rfl, .inr (.inr (.inr (.inr rfl)))⟩)
+        | cases h
+
+/-- The same for a negation: four types have a negation rule. -/
+private theorem inferType_neg_some (o : Option JtvType) (τ : JtvType) :
+    (match o with
+      | some JtvType.int => some JtvType.int
+      | some JtvType.float => some JtvType.float
+      | some JtvType.rational => some JtvType.rational
+      | some JtvType.complex => some JtvType.complex
+      | _ => none) = some τ →
+    o = some τ ∧
+      (τ = JtvType.int ∨ τ = JtvType.float ∨ τ = JtvType.rational ∨ τ = JtvType.complex) := by
+  intro h
+  cases o with
+  | none => cases h
+  | some t =>
+    cases t <;> first
+      | (cases h; exact ⟨rfl, .inl rfl⟩)
+      | (cases h; exact ⟨rfl, .inr (.inl rfl)⟩)
+      | (cases h; exact ⟨rfl, .inr (.inr (.inl rfl))⟩)
+      | (cases h; exact ⟨rfl, .inr (.inr (.inr rfl))⟩)
+      | cases h
+
 /--
   **Theorem (Type Inference Soundness)**:
   If inferType Γ e = some τ, then Γ ⊢ e : τ
@@ -562,35 +610,38 @@ theorem infer_sound (Γ : TypeEnv) (e : DataExpr) (τ : JtvType) :
   intro h
   induction e generalizing τ with
   | lit n =>
-    simp [inferType] at h
-    subst h
+    have h' : some JtvType.int = some τ := h
+    cases h'
     exact DataTyping.litInt Γ n
-  | var x =>
-    simp [inferType] at h
-    exact DataTyping.var Γ x τ h
+  | var x => exact DataTyping.var Γ x τ h
   | add e₁ e₂ ih₁ ih₂ =>
-    simp only [inferType] at h
-    split at h <;> (
-      first
-      | (injection h with h; subst h
-         first
-         | exact DataTyping.addInt Γ e₁ e₂ (ih₁ _ ‹_›) (ih₂ _ ‹_›)
-         | exact DataTyping.addFloat Γ e₁ e₂ (ih₁ _ ‹_›) (ih₂ _ ‹_›)
-         | exact DataTyping.addRational Γ e₁ e₂ (ih₁ _ ‹_›) (ih₂ _ ‹_›)
-         | exact DataTyping.addComplex Γ e₁ e₂ (ih₁ _ ‹_›) (ih₂ _ ‹_›)
-         | exact DataTyping.addSymbolic Γ e₁ e₂ (ih₁ _ ‹_›) (ih₂ _ ‹_›))
-      | exact absurd h (by simp))
+    obtain ⟨h₁, h₂, hτ⟩ := inferType_add_some (inferType Γ e₁) (inferType Γ e₂) τ h
+    have t₁ := ih₁ τ h₁
+    have t₂ := ih₂ τ h₂
+    cases hτ with
+    | inl hτ => subst hτ; exact DataTyping.addInt Γ e₁ e₂ t₁ t₂
+    | inr hτ =>
+      cases hτ with
+      | inl hτ => subst hτ; exact DataTyping.addFloat Γ e₁ e₂ t₁ t₂
+      | inr hτ =>
+        cases hτ with
+        | inl hτ => subst hτ; exact DataTyping.addRational Γ e₁ e₂ t₁ t₂
+        | inr hτ =>
+          cases hτ with
+          | inl hτ => subst hτ; exact DataTyping.addComplex Γ e₁ e₂ t₁ t₂
+          | inr hτ => subst hτ; exact DataTyping.addSymbolic Γ e₁ e₂ t₁ t₂
   | neg e ih =>
-    simp only [inferType] at h
-    split at h <;> (
-      first
-      | (injection h with h; subst h
-         first
-         | exact DataTyping.negInt Γ e (ih _ ‹_›)
-         | exact DataTyping.negFloat Γ e (ih _ ‹_›)
-         | exact DataTyping.negRational Γ e (ih _ ‹_›)
-         | exact DataTyping.negComplex Γ e (ih _ ‹_›))
-      | exact absurd h (by simp))
+    obtain ⟨h₁, hτ⟩ := inferType_neg_some (inferType Γ e) τ h
+    have t := ih τ h₁
+    cases hτ with
+    | inl hτ => subst hτ; exact DataTyping.negInt Γ e t
+    | inr hτ =>
+      cases hτ with
+      | inl hτ => subst hτ; exact DataTyping.negFloat Γ e t
+      | inr hτ =>
+        cases hτ with
+        | inl hτ => subst hτ; exact DataTyping.negRational Γ e t
+        | inr hτ => subst hτ; exact DataTyping.negComplex Γ e t
 
 -- ============================================================================
 -- SECTION 9: PURITY CHECKING ALGORITHM

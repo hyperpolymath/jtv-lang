@@ -363,9 +363,12 @@ the 2026-11-01 receipt is superseded. Each row's grade is in §4, not here.
   rests on are in `verification/receipts/lean.json`: none of the 45 rests on an
   axiom since 2026-12-25 (see `jtv_proofs/JtvGround.lean`). That is a statement
   about the 45 theorems the ledger pairs with Agda claims, which are the only ones
-  the receipt probes. Measured the same day over every theorem in `jtv_proofs`,
-  50 others written in these files still rest on `propext`, 12 of them also on
-  `Quot.sound`; they are not in the ledger and carry no grade.
+  the receipt probes. The other theorems written in `jtv_proofs` are not in the
+  ledger and carry no grade, and since 2026-12-26 none of them rests on an axiom
+  either: `scripts/lean-axiom-audit.sh` asks Lean for the axioms of every theorem
+  the project declares and fails on one, in CI. The 31 `injEq` lemmas that Lean
+  generates for the project's inductive types report `propext`; no proof here
+  controls those and nothing cites them.
   A leg resting on axioms counts only once the owner rules them admissible under
   TRUSTED-BASE-REDUCTION-POLICY disposition (c).
 

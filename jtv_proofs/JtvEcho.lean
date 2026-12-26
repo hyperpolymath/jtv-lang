@@ -106,8 +106,11 @@ theorem le_iff_join (a b : Echo) : a ≤ b ↔ a ⊔ b = b := Iff.rfl
 theorem le_refl (a : Echo) : a ≤ a := join_idem a
 
 theorem le_trans (a b c : Echo) : a ≤ b → b ≤ c → a ≤ c := by
-  cases a <;> cases b <;> cases c <;> intro hab hbc <;>
-    simp_all [LE.le, Echo.le, Echo.join]
+  intro hab hbc
+  have hab' : a ⊔ b = b := hab
+  have hbc' : b ⊔ c = c := hbc
+  show a ⊔ c = c
+  rw [← hbc', ← join_assoc, hab']
 
 /-- `safe` is below everything, `breaking` above everything. -/
 theorem safe_le (a : Echo) : Echo.safe ≤ a := by
@@ -130,7 +133,7 @@ def Echo.admissible : Echo → Bool
   | _     => false
 
 theorem admissible_iff (e : Echo) : e.admissible = true ↔ e = Echo.safe := by
-  cases e <;> simp [Echo.admissible]
+  cases e <;> decide
 
 /-- **Key compositional law.** The echo of a composite operation `a ⊔ b` is
     admissible iff *both* parts are. A single `breaking` sub-operation makes
@@ -143,8 +146,8 @@ theorem join_admissible (a b : Echo) :
     loss class of an admissible operation keeps it admissible. -/
 theorem admissible_downward_closed (a b : Echo) :
     a ≤ b → b.admissible = true → a.admissible = true := by
-  cases a <;> cases b <;> intro hle hb <;>
-    simp_all [LE.le, Echo.le, Echo.join, Echo.admissible]
+  show a ⊔ b = b → b.admissible = true → a.admissible = true
+  cases a <;> cases b <;> decide
 
 -- ============================================================================
 -- SECTION 2b: RESIDUE-RETAINING ADMISSIBILITY (the reversible{}->tok contract)
@@ -313,9 +316,9 @@ theorem neg_injective : Injective (fun n : Int => -n) := by
   -- `h : (fun n => -n) a = (fun n => -n) b`; the lambda applications are
   -- definitionally `-a` / `-b`, so re-state `h` in beta-reduced form (the
   -- defeq coercion does the beta step `rw` could not see) and finish with
-  -- linear integer reasoning.
+  -- core's `Int.neg_inj`, which rests on no axioms.
   have h' : -a = -b := h
-  omega
+  exact Int.neg_inj.mp h'
 
 -- ============================================================================
 -- SECTION 5: FUNCTION EFFECTS — Echo × Epistemic (ADR-0009 D1+D3)
@@ -375,18 +378,22 @@ def FunctionEffect.join (x y : FunctionEffect) : FunctionEffect :=
     a composite is the join of its parts', and these three laws make that fold
     independent of the order and repetition of calls — so `g ∘ f` carries
     `effect f ⊔ effect g` however the calls are arranged. -/
-theorem feffect_join_comm (a b : FunctionEffect) : a.join b = b.join a := by
-  cases a; cases b
-  simp [FunctionEffect.join, join_comm, epi_join_comm]
+theorem feffect_join_comm (a b : FunctionEffect) : a.join b = b.join a :=
+  show FunctionEffect.mk (a.echo ⊔ b.echo) (a.epi.join b.epi)
+      = FunctionEffect.mk (b.echo ⊔ a.echo) (b.epi.join a.epi) from
+  congr (congrArg FunctionEffect.mk (join_comm a.echo b.echo)) (epi_join_comm a.epi b.epi)
 
 theorem feffect_join_assoc (a b c : FunctionEffect) :
-    (a.join b).join c = a.join (b.join c) := by
-  cases a; cases b; cases c
-  simp [FunctionEffect.join, join_assoc, epi_join_assoc]
+    (a.join b).join c = a.join (b.join c) :=
+  show FunctionEffect.mk (a.echo ⊔ b.echo ⊔ c.echo) ((a.epi.join b.epi).join c.epi)
+      = FunctionEffect.mk (a.echo ⊔ (b.echo ⊔ c.echo)) (a.epi.join (b.epi.join c.epi)) from
+  congr (congrArg FunctionEffect.mk (join_assoc a.echo b.echo c.echo))
+    (epi_join_assoc a.epi b.epi c.epi)
 
-theorem feffect_join_idem (a : FunctionEffect) : a.join a = a := by
-  cases a
-  simp [FunctionEffect.join, join_idem, epi_join_idem]
+theorem feffect_join_idem (a : FunctionEffect) : a.join a = a :=
+  show FunctionEffect.mk (a.echo ⊔ a.echo) (a.epi.join a.epi)
+      = FunctionEffect.mk a.echo a.epi from
+  congr (congrArg FunctionEffect.mk (join_idem a.echo)) (epi_join_idem a.epi)
 
 -- ============================================================================
 -- SECTION 6: NUMBER-SYSTEM STRATIFICATION BY ADDITIVE ALGEBRA
