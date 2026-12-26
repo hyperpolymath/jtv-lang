@@ -289,24 +289,6 @@ The same program declared to return Int, the reported case, does not pass the ru
 unavailable · `open` · BRIDGE-PENDING · counts: no |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 
-|*reverse-add-not-subtract* +
-Reverse of self-referential x += x at 3 restores 3 via snapshot receipt (fibre point); naive subtract of current addend gives 0. Reverse-of-add is not subtract. |`Jtv.ReverseEcho` +
-`reverse-add-not-subtract` |`proven` |— +
-unavailable · `open` · BRIDGE-PENDING · counts: no |— +
-unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
-
-|*no-decoder-square* +
-Hypothetical squaring on signed values: no function of 9 alone recovers both -3 and 3; snapshot receipt restores -3. |`Jtv.ReverseEcho` +
-`no-decoder-square` |`proven` |— +
-unavailable · `open` · BRIDGE-PENDING · counts: no |— +
-unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
-
-|*no-decoder-mul-zero* +
-Hypothetical x *= 0: no function of forward value 0 alone recovers old value; only snapshot receipt does. |`Jtv.ReverseEcho` +
-`no-decoder-mulZero` |`proven` |— +
-unavailable · `open` · BRIDGE-PENDING · counts: no |— +
-unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
-
 |*data-totality* +
 Evaluating a Data expression always yields a value. |— (no Agda source) |`open` |`dataExpr_totality` +
 re-proved · `proven` · AGDA-PENDING · counts: no |— |ungraded
@@ -346,6 +328,24 @@ re-proved · `proven` · AGDA-PENDING · counts: no |— |ungraded
 |*type-preservation-int* +
 Type preservation at Int. |— (no Agda source) |`open` |`type_preservation_int` +
 re-proved · `proven` · AGDA-PENDING · counts: no |— |ungraded
+
+|*reverse-add-not-subtract* +
+Reverse of self-referential x += x at 3 restores 3 via snapshot receipt (fibre point); naive subtract of current addend gives 0. Reverse-of-add is not subtract. |`Jtv.ReverseEcho` +
+`reverse-add-not-subtract` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*no-decoder-square* +
+Hypothetical squaring on signed values: no function of 9 alone recovers both -3 and 3; snapshot receipt restores -3. |`Jtv.ReverseEcho` +
+`no-decoder-square` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*no-decoder-mul-zero* +
+Hypothetical x *= 0: no function of forward value 0 alone recovers old value; only snapshot receipt does. |`Jtv.ReverseEcho` +
+`no-decoder-mulZero` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 |===
 
 .Correspondence notes and residual assumptions (§2.2)
@@ -470,12 +470,6 @@ re-proved · `proven` · AGDA-PENDING · counts: no |— |ungraded
 
 `half-int-refused`:: No Lean development of Jtv.ReturnType exists; the Lean leg is open.
 
-`reverse-add-not-subtract`:: No Lean development of Jtv.ReverseEcho exists; the Lean leg is open.
-
-`no-decoder-square`:: No Lean development of Jtv.ReverseEcho exists; the Lean leg is open. Squaring section is a labelled hypothetical extension: JtV has no x *= e today.
-
-`no-decoder-mul-zero`:: No Lean development of Jtv.ReverseEcho exists; the Lean leg is open. Multiply section is a labelled hypothetical extension: JtV has no x *= e today.
-
 `data-totality`:: Lean only. A structural-recursion statement; no Agda source yet.
 
 `data-determinism`:: Lean only.
@@ -495,3 +489,9 @@ re-proved · `proven` · AGDA-PENDING · counts: no |— |ungraded
 `type-preservation`:: Lean only; guarded by isIntRepr.
 
 `type-preservation-int`:: Lean only.
+
+`reverse-add-not-subtract`:: No Lean development of Jtv.ReverseEcho exists; the Lean leg is open.
+
+`no-decoder-square`:: No Lean development of Jtv.ReverseEcho exists; the Lean leg is open. Squaring section is a labelled hypothetical extension: JtV has no x *= e today.
+
+`no-decoder-mul-zero`:: No Lean development of Jtv.ReverseEcho exists; the Lean leg is open. Multiply section is a labelled hypothetical extension: JtV has no x *= e today.
