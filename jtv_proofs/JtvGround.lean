@@ -9,11 +9,13 @@
   `propext` under `#print axioms`, and every proof that cites them inherits it.
   `omega` and `funext` add `Quot.sound`.
 
-  The theorems of this project need very little arithmetic: that adding and
-  then subtracting the same integer is the identity, and how `State.update`
-  reads back. This file proves exactly that by case analysis and induction,
-  using only `rw`, `show`, `cases`, `induction` and `exact`, so that the
-  theorems built on it report no axioms at all.
+  The theorems of this project need little arithmetic: the laws of integer
+  addition (commutative, associative, zero, inverse, cancellation, negation
+  of a sum), how `State.update` reads back, and two facts about list
+  membership. This file proves exactly that by case analysis and induction,
+  using only `rw`, `show`, `cases`, `induction`, `calc` and `exact`, so that
+  the theorems built on it report no axioms at all.
+  A script in CI checks that of every theorem in the project (`audit/`).
 
   Nothing here is a claim of the proof ledger. It is groundwork.
 -/
@@ -112,6 +114,143 @@ theorem sub_add_cancel (a b : Int) : a - b + b = a := by
   have h := add_neg_cancel a (-b)
   rw [Int.neg_neg] at h
   exact h
+
+-- The ring laws of integer addition, by cases on the two constructors of
+-- `Int`. Core's `Int.add_comm`, `Int.add_assoc`, `Int.zero_add` and
+-- `Int.add_right_neg` are proved through `simp` and rest on `propext`.
+
+theorem add_comm (a b : Int) : a + b = b + a := by
+  cases a with
+  | ofNat m =>
+    cases b with
+    | ofNat n => show Int.ofNat (m + n) = Int.ofNat (n + m); rw [Nat.add_comm]
+    | negSucc n => rfl
+  | negSucc m =>
+    cases b with
+    | ofNat n => rfl
+    | negSucc n =>
+      show Int.negSucc (Nat.succ (m + n)) = Int.negSucc (Nat.succ (n + m))
+      rw [Nat.add_comm]
+
+theorem zero_add (a : Int) : 0 + a = a := by
+  cases a with
+  | ofNat n => show Int.ofNat (0 + n) = Int.ofNat n; rw [Nat.zero_add]
+  | negSucc n => rfl
+
+theorem subNatNat_self (n : Nat) : subNatNat n n = 0 := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [subNatNat_succ_succ]; exact ih
+
+theorem add_right_neg (a : Int) : a + -a = 0 := by
+  cases a with
+  | ofNat n =>
+    cases n with
+    | zero => rfl
+    | succ n => exact subNatNat_self (Nat.succ n)
+  | negSucc n => exact subNatNat_self (Nat.succ n)
+
+theorem add_left_neg (a : Int) : -a + a = 0 := by
+  rw [add_comm]; exact add_right_neg a
+
+/-- `(m + n) - k = m + (n - k)` as integers. -/
+theorem subNatNat_add (m n k : Nat) :
+    subNatNat (m + n) k = Int.ofNat m + subNatNat n k := by
+  induction k generalizing n with
+  | zero => rw [subNatNat_zero, subNatNat_zero]; rfl
+  | succ k ih =>
+    cases n with
+    | zero => rfl
+    | succ n =>
+      show subNatNat (Nat.succ (m + n)) (Nat.succ k) = Int.ofNat m + subNatNat (Nat.succ n) (Nat.succ k)
+      rw [subNatNat_succ_succ, subNatNat_succ_succ]; exact ih n
+
+/-- `(m - n) - (k + 1) = m - (n + (k + 1))` as integers. -/
+theorem subNatNat_add_negSucc_right (m n k : Nat) :
+    subNatNat m n + Int.negSucc k = subNatNat m (n + Nat.succ k) := by
+  induction m generalizing n with
+  | zero =>
+    cases n with
+    | zero => rw [Nat.zero_add]; rfl
+    | succ n => rw [Nat.succ_add]; rfl
+  | succ m ih =>
+    cases n with
+    | zero => rw [subNatNat_zero, Nat.zero_add]; rfl
+    | succ n => rw [subNatNat_succ_succ, Nat.succ_add, subNatNat_succ_succ]; exact ih n
+
+private theorem add_assoc_nat (m n : Nat) (c : Int) :
+    Int.ofNat m + Int.ofNat n + c = Int.ofNat m + (Int.ofNat n + c) := by
+  cases c with
+  | ofNat k => show Int.ofNat (m + n + k) = Int.ofNat (m + (n + k)); rw [Nat.add_assoc]
+  | negSucc k => exact subNatNat_add m n (Nat.succ k)
+
+private theorem add_assoc_neg (m n : Nat) (c : Int) :
+    Int.negSucc m + Int.negSucc n + c = Int.negSucc m + (Int.negSucc n + c) := by
+  cases c with
+  | ofNat k =>
+    show subNatNat k (Nat.succ (Nat.succ (m + n))) = Int.negSucc m + subNatNat k (Nat.succ n)
+    rw [add_comm (Int.negSucc m), subNatNat_add_negSucc_right, Nat.succ_add]
+    show _ = subNatNat k (Nat.succ (Nat.succ (n + m)))
+    rw [Nat.add_comm n m]
+  | negSucc k =>
+    show Int.negSucc (Nat.succ (Nat.succ (m + n) + k)) = Int.negSucc (Nat.succ (m + Nat.succ (n + k)))
+    rw [Nat.succ_add, Nat.add_assoc]; rfl
+
+/-- The two outer summands share a constructor: move the middle one out. -/
+private theorem add_assoc_outer {a c : Int}
+    (h : ∀ b : Int, a + c + b = a + (c + b)) (hc : ∀ b : Int, c + a + b = c + (a + b))
+    (b : Int) : a + b + c = a + (b + c) :=
+  calc a + b + c = c + (a + b) := add_comm _ _
+    _ = c + a + b := (hc b).symm
+    _ = a + c + b := by rw [add_comm c a]
+    _ = a + (c + b) := h b
+    _ = a + (b + c) := by rw [add_comm c b]
+
+/-- The last two summands share a constructor. -/
+private theorem add_assoc_tail {b c : Int}
+    (h : ∀ a : Int, c + b + a = c + (b + a)) (a : Int) : a + b + c = a + (b + c) :=
+  calc a + b + c = c + (a + b) := add_comm _ _
+    _ = c + (b + a) := by rw [add_comm a b]
+    _ = c + b + a := (h a).symm
+    _ = a + (c + b) := add_comm _ _
+    _ = a + (b + c) := by rw [add_comm c b]
+
+theorem add_assoc (a b c : Int) : a + b + c = a + (b + c) := by
+  cases a with
+  | ofNat m =>
+    cases b with
+    | ofNat n => exact add_assoc_nat m n c
+    | negSucc n =>
+      cases c with
+      | ofNat k => exact add_assoc_outer (add_assoc_nat m k) (add_assoc_nat k m) _
+      | negSucc k => exact add_assoc_tail (add_assoc_neg k n) _
+  | negSucc m =>
+    cases b with
+    | negSucc n => exact add_assoc_neg m n c
+    | ofNat n =>
+      cases c with
+      | ofNat k => exact add_assoc_tail (add_assoc_nat k n) _
+      | negSucc k => exact add_assoc_outer (add_assoc_neg m k) (add_assoc_neg k m) _
+
+theorem add_right_cancel {a b c : Int} (h : a + c = b + c) : a = b :=
+  calc a = a + c + -c := (add_neg_cancel a c).symm
+    _ = b + c + -c := by rw [h]
+    _ = b := add_neg_cancel b c
+
+theorem add_left_cancel {a b c : Int} (h : a + b = a + c) : b = c := by
+  rw [add_comm a b, add_comm a c] at h
+  exact add_right_cancel h
+
+/-- `-(a + b) = -a + -b`: both sides cancel `a + b`. -/
+theorem neg_add (a b : Int) : -(a + b) = -a + -b := by
+  have h : -a + -b + (a + b) = 0 :=
+    calc -a + -b + (a + b) = -a + (-b + (a + b)) := add_assoc _ _ _
+      _ = -a + (-b + (b + a)) := by rw [add_comm a b]
+      _ = -a + (-b + b + a) := by rw [add_assoc (-b) b a]
+      _ = -a + (0 + a) := by rw [add_left_neg b]
+      _ = -a + a := by rw [zero_add]
+      _ = 0 := add_left_neg a
+  exact add_right_cancel ((add_left_neg (a + b)).trans h.symm)
 
 theorem update_same (σ : State) (x : String) (v : Int) : (σ[x ↦ v]) x = v := by
   show (if x == x then v else σ x) = v

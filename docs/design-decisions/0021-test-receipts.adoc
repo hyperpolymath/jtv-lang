@@ -530,13 +530,32 @@ and `update_other`, the second is two new lemmas there (`mem_append_elim`,
 So `#print axioms` reports nothing for any of the 45 theorems the ledger
 tracks, and the deed needs no axiom scope and no proof-debt entry.
 
-*What that does not cover.* The receipt probes only those 45. A probe of
+*What that did not cover.* The receipt probes only those 45. A probe of
 every theorem in `jtv_proofs`, run once by hand, found 50 others written
-in these files that still rest on `propext`, 12 of them also on
+in these files that still rested on `propext`, 12 of them also on
 `Quot.sound`, mostly in `JtvTheorems` (17) and `JtvExtended` (17). They
 have no Agda statement, are not in the ledger and carry no grade. Lean
 also generates 31 lemmas of its own that report `propext`
 (`injEq` and the like); no proof here controls those.
+
+*The other 50 rest on no axiom now* (owner decision 2026-12-26: probe every
+theorem, refuse a new axiom, re-prove the 50). The 17 in `JtvTheorems` were
+done first as the experiment and the rest followed the same way: `simp`,
+`simp_all`, `omega` and `split` replaced by `show`, `rw`, `cases`, `rfl`
+and `decide`. `JtvGround` gained the laws of integer addition the project
+uses, proved by cases on the constructors of `Int`: commutativity,
+associativity, the zero and inverse laws, cancellation and negation of a
+sum. No statement changed: the printed statement of each of the 926 theorems
+present before and after is identical. The proofs carry no grade and none
+is claimed; what changed is that the Lean project as a whole now depends on
+no axiom in anything it writes.
+
+`scripts/lean-axiom-audit.sh` keeps it so. It runs
+`jtv_proofs/audit/AllAxioms.lean`, which asks Lean for the axioms of every
+theorem the project's modules declare, and fails if one written here has
+any. It is a step of the Lean job. Tried against a proof put back on
+`simp`: the script names the theorem and fails. The 31 generated `injEq`
+lemmas are counted and printed, not refused.
 
 *The generator's gaps are proposed in `standards`* as pull request 1899,
 with tests: axioms listed per claim through a new `receipt_axiom_scope`
@@ -613,9 +632,6 @@ It is not automated: a commit must be signed, and no bot here may sign.
 
 == For the owner
 
-. *The 50 untracked Lean theorems that still rest on an axiom.* Whether
-  to re-prove them too, to leave them, or to have the receipt probe every
-  theorem so that a new axiom anywhere is seen. Not started.
 . *D6: deed first, or JSON now.* Deed first is the more correct arm in the
   long term: it follows the canon at its source and Mathesis can read the
   result. JSON now is faster and can be built here alone. *This ADR recommends

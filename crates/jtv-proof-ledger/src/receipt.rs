@@ -116,6 +116,13 @@ pub fn agda(root: &Path) -> Result<Receipt> {
         let mut parts = line.split_whitespace();
         if let (Some(m), Some("TYPECHECKED"), None) = (parts.next(), parts.next(), parts.next()) {
             results.insert(m.replace('/', "."), "typechecked".to_string());
+        } else {
+            let mut parts = line.split_whitespace();
+            if let (Some(m), Some("REJECTED"), None) = (parts.next(), parts.next(), parts.next()) {
+                if m.starts_with("mutant:") {
+                    results.insert(m.to_string(), "rejected".to_string());
+                }
+            }
         }
     }
     if results.is_empty() {

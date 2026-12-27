@@ -160,33 +160,28 @@ theorem bigstep_denotational_equiv (e : DataExpr) (σ : State) (n : Int) :
   constructor
   · intro h
     induction h with
-    | lit n' _σ' => simp [evalDataExpr]
-    | var x σ' => simp [evalDataExpr]
+    | lit n' _σ' => rfl
+    | var x σ' => rfl
     | add e₁ e₂ σ' n₁ n₂ _ _ ih₁ ih₂ =>
-      simp [evalDataExpr, ih₁, ih₂]
+      show evalDataExpr e₁ σ' + evalDataExpr e₂ σ' = n₁ + n₂
+      rw [ih₁, ih₂]
     | neg e' σ' n' _ ih =>
-      simp [evalDataExpr, ih]
+      show -(evalDataExpr e' σ') = -n'
+      rw [ih]
   · intro h
     induction e generalizing n with
     | lit m =>
-      simp [evalDataExpr] at h
       subst h
       exact DataBigStep.lit m σ
     | var x =>
-      simp [evalDataExpr] at h
       subst h
       exact DataBigStep.var x σ
     | add e₁ e₂ ih₁ ih₂ =>
-      simp [evalDataExpr] at h
-      have h₁ := ih₁ (evalDataExpr e₁ σ) rfl
-      have h₂ := ih₂ (evalDataExpr e₂ σ) rfl
-      rw [← h]
-      exact DataBigStep.add e₁ e₂ σ _ _ h₁ h₂
+      subst h
+      exact DataBigStep.add e₁ e₂ σ _ _ (ih₁ _ rfl) (ih₂ _ rfl)
     | neg e' ih =>
-      simp [evalDataExpr] at h
-      have h' := ih (evalDataExpr e' σ) rfl
-      rw [← h]
-      exact DataBigStep.neg e' σ _ h'
+      subst h
+      exact DataBigStep.neg e' σ _ (ih _ rfl)
 
 /--
   **Theorem (Small-Step Determinism for Data)**:
@@ -211,22 +206,25 @@ theorem data_step_deterministic (c c₁ c₂ : DataConfig) :
   | addLeft e₁ e₁' e₂ σ hs ih =>
     cases h₂ with
     | addLeft _ _ _ _ hs' =>
-      have := ih _ hs'
-      simp_all
+      have h := ih _ hs'
+      cases h
+      rfl
     | addRight _ _ _ _ hs' => cases hs
     | addEval => cases hs
   | addRight n₁ e₂ e₂' σ hs ih =>
     cases h₂ with
     | addLeft _ _ _ _ hs' => cases hs'
     | addRight _ _ _ _ hs' =>
-      have := ih _ hs'
-      simp_all
+      have h := ih _ hs'
+      cases h
+      rfl
     | addEval => cases hs
   | negStep e e' σ hs ih =>
     cases h₂ with
     | negStep _ _ _ hs' =>
-      have := ih _ hs'
-      simp_all
+      have h := ih _ hs'
+      cases h
+      rfl
     | negEval => cases hs
 
 -- ============================================================================
@@ -240,7 +238,7 @@ theorem data_step_deterministic (c c₁ c₂ : DataConfig) :
 theorem data_progress (e : DataExpr) (σ : State) :
     e.isValue = true ∨ ∃ e', DataStep ⟨e, σ⟩ ⟨e', σ⟩ := by
   induction e with
-  | lit n => left; simp [DataExpr.isValue]
+  | lit n => exact Or.inl rfl
   | var x => right; exact ⟨DataExpr.lit (σ x), DataStep.varLookup x σ⟩
   | add e₁ e₂ ih₁ ih₂ =>
     right
@@ -252,11 +250,11 @@ theorem data_progress (e : DataExpr) (σ : State) :
         | inl hv₂ =>
           cases e₂ with
           | lit n₂ => exact ⟨DataExpr.lit (n₁ + n₂), DataStep.addEval n₁ n₂ σ⟩
-          | _ => simp [DataExpr.isValue] at hv₂
+          | _ => cases hv₂
         | inr h₂ =>
           obtain ⟨e₂', hs₂⟩ := h₂
           exact ⟨DataExpr.add (DataExpr.lit n₁) e₂', DataStep.addRight n₁ e₂ e₂' σ hs₂⟩
-      | _ => simp [DataExpr.isValue] at hv₁
+      | _ => cases hv₁
     | inr h₁ =>
       obtain ⟨e₁', hs₁⟩ := h₁
       exact ⟨DataExpr.add e₁' e₂, DataStep.addLeft e₁ e₁' e₂ σ hs₁⟩
@@ -266,7 +264,7 @@ theorem data_progress (e : DataExpr) (σ : State) :
     | inl hv =>
       cases e' with
       | lit n => exact ⟨DataExpr.lit (-n), DataStep.negEval n σ⟩
-      | _ => simp [DataExpr.isValue] at hv
+      | _ => cases hv
     | inr h =>
       obtain ⟨e'', hs⟩ := h
       exact ⟨DataExpr.neg e'', DataStep.negStep e' e'' σ hs⟩

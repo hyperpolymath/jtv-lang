@@ -25,6 +25,7 @@ on:
       - 'crates/jtv-core/src/reversible.rs'
       - 'crates/jtv-core/src/grammar.pest'
       - 'scripts/grade-receipt.sh'
+      - 'scripts/lean-axiom-audit.sh'
       - 'verification/ledger/**'
       - 'verification/receipts/**'
       - 'crates/jtv-proof-ledger/**'
@@ -39,6 +40,7 @@ on:
       - 'crates/jtv-core/src/reversible.rs'
       - 'crates/jtv-core/src/grammar.pest'
       - 'scripts/grade-receipt.sh'
+      - 'scripts/lean-axiom-audit.sh'
       - 'verification/ledger/**'
       - 'verification/receipts/**'
       - 'crates/jtv-proof-ledger/**'
@@ -125,6 +127,15 @@ jobs:
           test "$total" -gt 0
           echo "LEAN_AXIOM_FREE=${total}" >> "$GITHUB_ENV"
           echo "${total} of ${total} recorded theorems report no axioms"
+
+      # The step above asks about the theorems the ledger records. This one
+      # asks about every theorem the project's modules declare, so an axiom
+      # cannot enter through a theorem nobody tracks (owner decision
+      # 2026-12-26). Lean's own generated `injEq` lemmas are printed, not
+      # refused. It needs the finished `lake build` from the step above.
+      - name: No theorem written in jtv_proofs rests on an axiom
+        if: steps.detect.outputs.present == 'true'
+        run: bash scripts/lean-axiom-audit.sh
 
       # A ledger row for the estate proof receipt (scripts/grade-receipt.sh,
       # ADR-0021). Printed on main only: a row names its commit, and a pull

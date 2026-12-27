@@ -8,6 +8,7 @@
 -/
 
 import JtvCore
+import JtvGround
 import JtvTypes
 import JtvSecurity
 import JtvTheorems
@@ -23,9 +24,8 @@ import JtvOperational
 -/
 theorem add_left_cancel (a b c : DataExpr) (σ : State)
     (h : evalDataExpr (DataExpr.add a b) σ = evalDataExpr (DataExpr.add a c) σ) :
-    evalDataExpr b σ = evalDataExpr c σ := by
-  simp [evalDataExpr] at h
-  omega
+    evalDataExpr b σ = evalDataExpr c σ :=
+  Jtv.Ground.add_left_cancel (a := evalDataExpr a σ) h
 
 /--
   **Theorem (Right Cancellation)**:
@@ -33,9 +33,8 @@ theorem add_left_cancel (a b c : DataExpr) (σ : State)
 -/
 theorem add_right_cancel (a b c : DataExpr) (σ : State)
     (h : evalDataExpr (DataExpr.add a c) σ = evalDataExpr (DataExpr.add b c) σ) :
-    evalDataExpr a σ = evalDataExpr b σ := by
-  simp [evalDataExpr] at h
-  omega
+    evalDataExpr a σ = evalDataExpr b σ :=
+  Jtv.Ground.add_right_cancel (c := evalDataExpr c σ) h
 
 /--
   **Theorem (Negation of Sum)**:
@@ -43,9 +42,8 @@ theorem add_right_cancel (a b c : DataExpr) (σ : State)
 -/
 theorem neg_add_distrib (a b : DataExpr) (σ : State) :
     evalDataExpr (DataExpr.neg (DataExpr.add a b)) σ =
-    evalDataExpr (DataExpr.add (DataExpr.neg a) (DataExpr.neg b)) σ := by
-  simp only [evalDataExpr]
-  omega
+    evalDataExpr (DataExpr.add (DataExpr.neg a) (DataExpr.neg b)) σ :=
+  Jtv.Ground.neg_add (evalDataExpr a σ) (evalDataExpr b σ)
 
 /--
   **Theorem (Subtraction via Addition)**:
@@ -53,9 +51,8 @@ theorem neg_add_distrib (a b : DataExpr) (σ : State) :
 -/
 theorem sub_eq_add_neg (a b : DataExpr) (σ : State) :
     evalDataExpr a σ - evalDataExpr b σ =
-    evalDataExpr (DataExpr.add a (DataExpr.neg b)) σ := by
-  simp only [evalDataExpr]
-  omega
+    evalDataExpr (DataExpr.add a (DataExpr.neg b)) σ :=
+  Int.sub_eq_add_neg
 
 -- ============================================================================
 -- SECTION 2: EXPRESSION SIZE AND COMPLEXITY
@@ -65,12 +62,7 @@ theorem sub_eq_add_neg (a b : DataExpr) (σ : State) :
   **Theorem (Size is Positive)**:
   All expressions have positive size.
 -/
-theorem size_pos (e : DataExpr) : 0 < e.size := by
-  cases e with
-  | lit _ => simp [DataExpr.size]
-  | var _ => simp [DataExpr.size]
-  | add e₁ e₂ => simp [DataExpr.size]; omega
-  | neg e => simp [DataExpr.size]; omega
+theorem size_pos (e : DataExpr) : 0 < e.size := size_positive e
 
 /--
   **Theorem (Subexpression Size)**:
@@ -79,13 +71,19 @@ theorem size_pos (e : DataExpr) : 0 < e.size := by
 theorem subexpr_size_lt (e₁ e₂ : DataExpr) :
     e₁.size < (DataExpr.add e₁ e₂).size ∧
     e₂.size < (DataExpr.add e₁ e₂).size := by
-  simp [DataExpr.size]
-  constructor <;> omega
+  have lt_one_add : ∀ n : Nat, n < 1 + n := fun n => by
+    rw [Nat.add_comm]; exact Nat.lt_succ_self n
+  constructor
+  · show e₁.size < 1 + e₁.size + e₂.size
+    exact Nat.lt_of_lt_of_le (lt_one_add _) (Nat.le_add_right _ _)
+  · show e₂.size < 1 + e₁.size + e₂.size
+    rw [Nat.add_assoc, Nat.add_comm e₁.size e₂.size, ← Nat.add_assoc]
+    exact Nat.lt_of_lt_of_le (lt_one_add _) (Nat.le_add_right _ _)
 
 theorem neg_subexpr_size_lt (e : DataExpr) :
     e.size < (DataExpr.neg e).size := by
-  simp only [DataExpr.size]
-  omega
+  show e.size < 1 + e.size
+  rw [Nat.add_comm]; exact Nat.lt_succ_self _
 
 /-
   **Theorem (Evaluation Steps Bounded by Size)**:
@@ -121,7 +119,8 @@ theorem closed_context_independent (e : DataExpr) (σ₁ σ₂ : State)
     evalDataExpr e σ₁ = evalDataExpr e σ₂ := by
   apply free_vars_sufficient
   intro x hx
-  simp [hclosed] at hx
+  rw [hclosed] at hx
+  cases hx
 
 -- ============================================================================
 -- SECTION 4: EQUIVALENCE RELATIONS
@@ -155,7 +154,8 @@ theorem semEquiv_add_cong (a₁ a₂ b₁ b₂ : DataExpr)
     (ha : a₁ ≃ a₂) (hb : b₁ ≃ b₂) :
     DataExpr.add a₁ b₁ ≃ DataExpr.add a₂ b₂ := by
   intro σ
-  simp [evalDataExpr, ha σ, hb σ]
+  show evalDataExpr a₁ σ + evalDataExpr b₁ σ = evalDataExpr a₂ σ + evalDataExpr b₂ σ
+  rw [ha σ, hb σ]
 
 /--
   **Theorem (Congruence for Negation)**:
@@ -163,7 +163,8 @@ theorem semEquiv_add_cong (a₁ a₂ b₁ b₂ : DataExpr)
 theorem semEquiv_neg_cong (e₁ e₂ : DataExpr) (h : e₁ ≃ e₂) :
     DataExpr.neg e₁ ≃ DataExpr.neg e₂ := by
   intro σ
-  simp [evalDataExpr, h σ]
+  show -(evalDataExpr e₁ σ) = -(evalDataExpr e₂ σ)
+  rw [h σ]
 
 -- ============================================================================
 -- SECTION 5: OPTIMIZATION CORRECTNESS (EXTENDED)
@@ -186,34 +187,29 @@ theorem dead_code_elim (context : DataExpr → DataExpr) (e e' : DataExpr)
   **Theorem (Algebraic Simplification: x + 0 = x)**:
 -/
 theorem simplify_add_zero (e : DataExpr) :
-    DataExpr.add e DataExpr.zero ≃ e := by
-  intro σ
-  simp [evalDataExpr, DataExpr.zero]
+    DataExpr.add e DataExpr.zero ≃ e :=
+  fun σ => Int.add_zero (evalDataExpr e σ)
 
 /--
   **Theorem (Algebraic Simplification: 0 + x = x)**:
 -/
 theorem simplify_zero_add (e : DataExpr) :
-    DataExpr.add DataExpr.zero e ≃ e := by
-  intro σ
-  simp [evalDataExpr, DataExpr.zero]
+    DataExpr.add DataExpr.zero e ≃ e :=
+  fun σ => Jtv.Ground.zero_add (evalDataExpr e σ)
 
 /--
   **Theorem (Algebraic Simplification: x + (-x) = 0)**:
 -/
 theorem simplify_add_neg_self (e : DataExpr) :
-    DataExpr.add e (DataExpr.neg e) ≃ DataExpr.zero := by
-  intro σ
-  simp only [evalDataExpr, DataExpr.zero]
-  omega
+    DataExpr.add e (DataExpr.neg e) ≃ DataExpr.zero :=
+  fun σ => Jtv.Ground.add_right_neg (evalDataExpr e σ)
 
 /--
   **Theorem (Algebraic Simplification: -(-x) = x)**:
 -/
 theorem simplify_neg_neg (e : DataExpr) :
-    DataExpr.neg (DataExpr.neg e) ≃ e := by
-  intro σ
-  simp [evalDataExpr]
+    DataExpr.neg (DataExpr.neg e) ≃ e :=
+  fun σ => Int.neg_neg (evalDataExpr e σ)
 
 -- ============================================================================
 -- SECTION 6: INFORMATION FLOW (EXTENDED)
@@ -295,7 +291,7 @@ theorem strong_normalization (e : DataExpr) (σ : State) :
 
 theorem confluence (e : DataExpr) (σ : State) (v₁ v₂ : Int)
     (h₁ : evalDataExpr e σ = v₁) (h₂ : evalDataExpr e σ = v₂) : v₁ = v₂ := by
-  omega
+  rw [← h₁, ← h₂]
 
 -- ============================================================================
 -- SECTION 9: SECURITY METATHEOREMS (EXTENDED)
