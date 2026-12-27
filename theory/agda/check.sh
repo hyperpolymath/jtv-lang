@@ -66,7 +66,7 @@ module_path() {
 # --safe is the checker's safe mode; --without-K and --cubical-compatible
 # are the policy's flags; the warning switch silences the cubical
 # indexed-match note the stdlib itself sets in its .agda-lib.
-FLAGS=(--safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch)
+FLAGS=(--safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check)
 
 # Wire AGDA_STDLIB into Agda for real. NOTE: Agda's --library-file takes a
 # file that *lists* .agda-lib paths (the same shape as ~/.agda/libraries),
@@ -105,6 +105,33 @@ for m in "${MODULES[@]}"; do
     fail=1
   fi
 done
+
+# Negative controls are required, independently of the proof modules.
+# An unavailable checker, bad import, or unrelated failure is NOT
+# evidence for a counterexample; require a type error at the equality.
+for required in mutants/MutantReverseIsSubtract.agda mutants/MutantReverseMulIsDivide.agda; do
+  if [ ! -f "$required" ]; then
+    printf 'MISSING required negative control: %s\n' "$required"
+    fail=1
+  fi
+done
+if [ -d mutants ]; then
+  while IFS= read -r -d '' mf; do
+    printf '%-14s ' "mutant:$(basename "$mf" .agda)"
+    out=$("$AGDA" "${FLAGS[@]}" ${LIBFLAGS[@]+"${LIBFLAGS[@]}"} -i src -i mutants "$mf" 2>&1)
+    rc=$?
+    if [ "$rc" -eq 42 ] &&
+       grep -Fq 'when checking that the expression refl has type' <<< "$out" &&
+       grep -Fq "$mf:" <<< "$out"; then
+      echo "REJECTED"
+      printf '%s\n' "$out"
+    else
+      printf 'FAILED: unexpected mutant result (exit %s)\n' "$rc"
+      printf '%s\n' "$out"
+      fail=1
+    fi
+  done < <(find mutants -name '*.agda' -print0 | sort -z)
+fi
 
 echo
 if [ $fail -eq 0 ]; then

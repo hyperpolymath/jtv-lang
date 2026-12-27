@@ -146,21 +146,21 @@ TB
 }
 receipt_invocation() {
   case "$1" in
-    agda) printf '%s\n' 'agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)' ;;
+    agda) printf '%s\n' 'agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)' ;;
     lean) printf '%s\n' 'lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)' ;;
     *) receipt_die "no $1 leg" ;;
   esac
 }
 # §8.5.1 input sets, from the tree.
 #  agda: the modules of theory/agda/src, the library file that names the
-#        standard-library dependency, and check.sh, the gate that holds the
+#        standard-library dependency, negative controls, and check.sh, the gate that holds the
 #        flags and the hole and postulate scans.
 #  lean: the .lean files of jtv_proofs (the lakefile among them), the
 #        toolchain file and the Lake manifest, which §8.5.1 makes a pinned
 #        input.  The same set as jtv-proof-ledger's Lean receipt.
 receipt_inputs() {
   case "$1" in
-    agda) git ls-files -- 'theory/agda/src/*.agda'
+    agda) git ls-files -- 'theory/agda/src/*.agda' 'theory/agda/mutants/*.agda'
           printf '%s\n' theory/agda/jtv-theory.agda-lib theory/agda/check.sh ;;
     lean) git ls-files -- ':(glob)jtv_proofs/*.lean' jtv_proofs/lean-toolchain jtv_proofs/lake-manifest.json ;;
     rocq) : ;;

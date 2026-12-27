@@ -172,7 +172,7 @@ fn hex(bytes: &[u8]) -> String {
 /// The input files a prover's receipt must cover, found on disk now.
 ///
 /// Returns repository-relative paths mapped to sha256 digests. Agda inputs
-/// include the `.agda` sources, library file and check script; Lean inputs
+/// include the `.agda` sources, negative controls, library file and check script; Lean inputs
 /// include the `.lean` sources, the toolchain file and the Lake manifest. Hidden directories and
 /// `_build` directories are skipped when collecting sources. Directory and
 /// file read errors are returned to the caller.
@@ -181,6 +181,10 @@ pub fn current_inputs(root: &Path, prover: Prover) -> std::io::Result<BTreeMap<S
     match prover {
         Prover::Agda => {
             collect(&root.join("theory/agda/src"), "agda", &mut files)?;
+            let mutants = root.join("theory/agda/mutants");
+            if mutants.exists() {
+                collect(&mutants, "agda", &mut files)?;
+            }
             files.push(root.join("theory/agda/jtv-theory.agda-lib"));
             files.push(root.join("theory/agda/check.sh"));
         }
@@ -468,6 +472,41 @@ mod tests {
             lean: Some(l),
             lean_current: lc,
         }
+    }
+
+    #[test]
+    fn mutant_edits_and_deletion_invalidate_agda_receipt() {
+        let root = std::env::temp_dir().join(format!(
+            "jtv-ledger-mutants-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let dir = root.join("theory/agda");
+        std::fs::create_dir_all(dir.join("src")).unwrap();
+        std::fs::create_dir_all(dir.join("mutants")).unwrap();
+        for p in ["check.sh", "jtv-theory.agda-lib", "src/P.agda"] {
+            std::fs::write(dir.join(p), "fixture").unwrap();
+        }
+        let mutant = dir.join("mutants/M.agda");
+        std::fs::write(&mutant, "false proof").unwrap();
+        let mut r = receipt(Prover::Agda);
+        r.inputs = current_inputs(&root, Prover::Agda).unwrap();
+        assert!(r.inputs.contains_key("theory/agda/mutants/M.agda"));
+        assert_eq!(currency(Some(&r), &r.inputs), Currency::Current);
+        std::fs::write(&mutant, "changed proof").unwrap();
+        assert!(matches!(
+            currency(Some(&r), &current_inputs(&root, Prover::Agda).unwrap()),
+            Currency::Stale(_)
+        ));
+        std::fs::remove_file(&mutant).unwrap();
+        assert!(matches!(
+            currency(Some(&r), &current_inputs(&root, Prover::Agda).unwrap()),
+            Currency::Stale(_)
+        ));
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
