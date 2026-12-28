@@ -149,14 +149,14 @@ in that table — the two vocabularies are deliberately not mixed.
 | `Jtv.Conditional` | `typechecks` | Tokenless-`if` counterexample, plus the additive recorded-branch repair proved by `reversible-if-with-residue`; overwriting branches remain out of scope.
 | `Jtv.Promotion` | `typechecks` | Grade of a reversible step by the carrier it produces: the grade bounds the promoted result's tier, a `Safe` step keeps its carrier, and arithmetic inversion cannot undo a promotion. The carrier tier map is a parameter; the promotion table's agreement with `Value::add` is tested, not proved.
 | `Jtv.ReturnType` | `typechecks` | Return-type soundness (hole H29): in a program whose functions all pass the return-type rules, a call to a function declared to return a carrier returns, if it returns at all, a number of that carrier. Partial correctness only; the model is lexical (ADR-0017 D1–D3) while the interpreter still scopes dynamically; at top level the agreement of store and context is an assumption (hole H28); values are abstract; correspondence with the Rust checker is by inspection and test; no Lean or Rocq development. It is not the Lean `JtvTypes` type preservation.
-| `Jtv.Token` | `typechecks` | Reversal tokens with a type (ADR-0020 D1–D5), as an instance of `EchoResidueTypestate` from `echo-types`, imported at a pinned commit: a typed program never reaches a `reverse` or an `abandon` whose token is absent or used, and a typed `reverse` restores the types its block changed. Types only, not values; partial correctness; top level only; no Lean or Rocq development. The Rust checker does not implement these rules yet, and nothing relates it to them.
+| `Jtv.Typestate` | `typechecks` | Reversal tokens with a type (ADR-0020 D1–D5), as an instance of `EchoResidueTypestate` from `echo-types`, imported at a pinned commit: a typed program never reaches a `reverse` or an `abandon` whose token is absent or used, and a typed `reverse` restores the types its block changed. Types only, not values; partial correctness; top level only; no Lean or Rocq development. The Rust checker does not implement these rules yet, and nothing relates it to them.
 |===
 
 `typechecks` here means: the module builds under `agda --safe --without-K
 --cubical-compatible` with the receipt's toolchain, with a clean hole/postulate
 scan. Proof Witness Grades are derived in `verification/ledger/PWG.adoc`
 (`PWG-3` for these modules; for the first five, `PWG-2i` waits on the owner's
-review of the Lean comparisons, and `Jtv.ReturnType` and `Jtv.Token` have no recheck leg). Receipt: `verification/receipts/agda.json`.
+review of the Lean comparisons, and `Jtv.ReturnType` and `Jtv.Typestate` have no recheck leg). Receipt: `verification/receipts/agda.json`.
 
 == Key theorems
 

@@ -174,14 +174,14 @@ receipt_inputs() {
 # nothing before that file existed.  The generator wants a clone checked out
 # at the pin, which fetch-imports.sh makes.
 receipt_imports() {
-  [ "$1" = agda ] || return 0
-  git cat-file -e "$2:theory/agda/imports.pin" 2>/dev/null || return 0
-  local repo commit path dir
+  local prover="$1" pin="$2:theory/agda/imports.pin" repo commit path dir
+  [[ "$prover" == agda ]] || return 0
+  git cat-file -e "$pin" 2>/dev/null || return 0
   while read -r repo commit path; do
-    case "$repo" in ''|'#'*) continue ;; esac
+    [[ -n "$repo" && "$repo" != '#'* ]] || continue
     dir="$(bash theory/agda/fetch-imports.sh --clone "$repo" "$commit")" || return 1
     printf '%s|%s|%s|%s\n' "$repo" "$commit" "$dir" "$path"
-  done < <(git show "$2:theory/agda/imports.pin")
+  done < <(git show "$pin")
 }
 # The claim ids the derived ledger grades (verification/ledger/PWG.adoc).
 receipt_status_ids() { sed -n 's/^|\*\([A-Za-z0-9_-]*\)\* +$/\1/p' verification/ledger/PWG.adoc; }

@@ -117,7 +117,7 @@ assignable at all.
   about the Rust interpreter.
 | None yet; no Rocq counterpart either
 
-| `Jtv.Token`
+| `Jtv.Typestate`
 | Reversal tokens with a type (ADR-0020, added 2026-12-28), over `Jtv.ReturnType`
   and as an instance of `EchoResidueTypestate.Discipline` from `echo-types`
   (§2.1). States rules D1–D5 for blocks, `reverse`, `abandon`, branches and
@@ -155,7 +155,7 @@ commit and proof result (§2.1). This is the pin the receipts in
 
 === 2.1 Files imported from echo-types
 
-`Jtv.Token` imports three modules of `hyperpolymath/echo-types`. `imports.pin`
+`Jtv.Typestate` imports three modules of `hyperpolymath/echo-types`. `imports.pin`
 lists them with the commit they come from, and `fetch-imports.sh`, which
 `check.sh` runs, copies those files and no others to `_build/imports`. So an
 import that is not pinned does not compile. The files are checked here, by the
@@ -167,7 +167,7 @@ _checked, not assumed_:
 |===
 | Field | Value
 
-| Root module | `Jtv.Token`
+| Root module | `Jtv.Typestate`
 | Library, version, pin | `hyperpolymath/echo-types` at the commit in `imports.pin`
 | Files | `Echo`, `EchoResidueCell`, `EchoResidueTypestate`; the rest of the cone is this directory and the standard library
 | Flags | `--safe --without-K --cubical-compatible`
@@ -323,7 +323,7 @@ Per §2.2 the transport route would be preferable and is open work.
   the same fibre (`Σ x, f x ≡ y`) and the same "Safe ⇒ no branching"
   reading. No statement comparison against the `echo-types` Agda library
   has been recorded, so under §2.2 that row stays `argued` and the
-  cross-project side is `open` here. `Jtv.Token` imports `echo-types` since
+  cross-project side is `open` here. `Jtv.Typestate` imports `echo-types` since
   2026-12-28, but `Jtv.Echo` does not, and this row is unchanged by that.
 
 | `tokenless-conditional-not-identity` (`Jtv.Conditional`), `reversible-if-with-residue`
@@ -356,7 +356,7 @@ Per §2.2 the transport route would be preferable and is open work.
 | Both the Lean and Rocq legs are open (`BRIDGE-PENDING`). The route stated above
   for every row does not apply here: there is nothing to compare.
 
-| The fifteen theorems of `Jtv.Token` listed in `theorems.json` (added 2026-12-28)
+| The fifteen theorems of `Jtv.Typestate` listed in `theorems.json` (added 2026-12-28)
 | None: no Lean development exists
 | `unavailable`
 | Both the Lean and Rocq legs are open (`BRIDGE-PENDING`), as for
@@ -369,7 +369,7 @@ Stated so no reader infers more coverage than exists:
 
 * the multi-operation reversal **log** (`Vec<RecordedOp>`,
   `apply_inverse_ops`) as a statement about *values*. The token of
-  `Jtv.Reversal` is one saved value. `Jtv.Token` does model the log, and proves
+  `Jtv.Reversal` is one saved value. `Jtv.Typestate` does model the log, and proves
   what undoing it does to *types* only;
 * the **Rust interpreter** (`crates/jtv-core`): parser, `Value`, effect
   order, overflow behaviour. `gap-001` stays open;
@@ -406,7 +406,7 @@ except `loss-is-real` and those of the four modules named below has a Lean state
 strength (Lean's
 `residue_lossy` is a weaker existential), each recorded `BRIDGE-PENDING` until the
 owner reviews the comparison, so `PWG-2i` waits on that review.
-`Jtv.ReturnType`, `Jtv.ReverseEcho`, `Jtv.SquareFibre` and `Jtv.Token` have
+`Jtv.ReturnType`, `Jtv.ReverseEcho`, `Jtv.SquareFibre` and `Jtv.Typestate` have
 neither a Lean nor a Rocq leg. `PWG-2ii` needs
 the Rocq leg as well; Isabelle/HOL would be the tag `+foundation-diverse`, not a
 grade. The grades themselves are derived, in `verification/ledger/PWG.adoc`.

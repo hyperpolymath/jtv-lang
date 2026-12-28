@@ -187,7 +187,7 @@ Two rules with teeth for this repo:
   stays `open`. JtV now has an Agda layer for **part** of the model
   (`theory/agda/`: `Jtv.Core`, `Jtv.Reversal`, `Jtv.Echo`, `Jtv.Conditional`,
   `Jtv.Promotion`, `Jtv.ReturnType`, `Jtv.ReverseEcho`, `Jtv.SquareFibre`,
-  `Jtv.Token`, `PWG-3`, derived from `verification/receipts/*.json` into
+  `Jtv.Typestate`, `PWG-3`, derived from `verification/receipts/*.json` into
   `verification/ledger/PWG.adoc`). The *remaining* Lean
   theorems — Control-plane, `JtvExtended`, **all of `JtvTypes` type preservation
   including the `isIntRepr` family**, `JtvSecurity`'s AOLD bundle — are still

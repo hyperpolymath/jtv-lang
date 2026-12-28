@@ -1,7 +1,7 @@
 {-# OPTIONS --cubical-compatible --safe #-}
 
 ------------------------------------------------------------------------
--- Jtv.Token — reversal tokens with a type (ADR-0020), as an instance of
+-- Jtv.Typestate — reversal tokens with a type (ADR-0020), as an instance of
 -- the residue-cell discipline of echo-types.
 --
 -- `reversible { b } -> k` runs `b` and keeps a log of it under the name
@@ -74,7 +74,7 @@
 --     implement ADR-0020 yet.
 ------------------------------------------------------------------------
 
-module Jtv.Token where
+module Jtv.Typestate where
 
 open import EchoResidueTypestate using (module Discipline)
 open import EchoResidueCell using (holding; takeForReverse)

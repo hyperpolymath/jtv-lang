@@ -29,7 +29,7 @@ lives in one test file.
 stated once in `echo-types`, and JtV's tokens are to be an instance of it. See
 "Proof obligations". The module was merged on 2026-12-25 by
 https://github.com/hyperpolymath/echo-types/pull/402[echo-types#402]. The JtV
-instance is `theory/agda/src/Jtv/Token.agda`, written on 2026-12-28. It proves
+instance is `theory/agda/src/Jtv/Typestate.agda`, written on 2026-12-28. It proves
 both obligations for rules D1–D5. The checker still implements none of them.
 
 == Context
@@ -359,7 +359,7 @@ What the upstream module does not give JtV:
 
 Written before the checker changes, as for H26 and H29. With the upstream
 module merged, the first two become an instance of it, in a module that
-imports `echo-types` at a pinned commit. That module is `Jtv.Token`:
+imports `echo-types` at a pinned commit. That module is `Jtv.Typestate`:
 
 * *Type restoration.* In an Agda model extending `Jtv.ReturnType` with token
   types: if a program is typed under D1–D5 and `reverse tok` runs, each

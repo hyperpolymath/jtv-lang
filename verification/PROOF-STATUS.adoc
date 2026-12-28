@@ -46,7 +46,7 @@ derivable at all. The current receipts are `verification/receipts/agda.json` and
 strength except
 `loss-is-real`, whose Lean counterpart `residue_lossy` is a weaker existential
 (recorded in `theorems.json`); the theorems of the modules added since 2026-12-24
-(`Jtv.ReturnType`, `Jtv.ReverseEcho`, `Jtv.SquareFibre`, `Jtv.Token`) have no Lean
+(`Jtv.ReturnType`, `Jtv.ReverseEcho`, `Jtv.SquareFibre`, `Jtv.Typestate`) have no Lean
 declaration. So the Lean development is a candidate *leg*; it counts only once the owner records each
 comparison as `RECONCILED` (PROOF-POLICY §2.2, §8.2).
 
@@ -57,13 +57,13 @@ comparison as `RECONCILED` (PROOF-POLICY §2.2, §8.2).
 | Theory — *Agda* source of truth (PROOF-POLICY §1, §2.1)
 | *Present for nine modules* (`Jtv.Core`, `Jtv.Reversal`, `Jtv.Echo`,
   `Jtv.Conditional`, `Jtv.Promotion`, `Jtv.ReturnType`, `Jtv.ReverseEcho`,
-  `Jtv.SquareFibre`, `Jtv.Token`), checked with the canonical invocation, no
+  `Jtv.SquareFibre`, `Jtv.Typestate`), checked with the canonical invocation, no
   holes or postulates, pinned Agda 2.7.0.1 + stdlib 2.4. Covers the
   Data-fragment model, the Safe/Neutral reversal theorems, the Echo lattice +
   fibre, the tokenless-`if` counterexample, and the promotion-aware grade of a
   reversible step, and return-type soundness of declared function return types
   over a small model of calls, branches and loops, the undoing of a square, and
-  the token rules of ADR-0020. `Jtv.Token` imports three modules of `echo-types`
+  the token rules of ADR-0020. `Jtv.Typestate` imports three modules of `echo-types`
   at a pinned commit; its cone is checked, not assumed (PROOF-POLICY §1.1,
   recorded in `theory/agda/README.adoc` §2.1). Does **not** yet cover the
   Control-plane Lean theorems, the number-system value models, or the
@@ -78,7 +78,7 @@ comparison as `RECONCILED` (PROOF-POLICY §2.2, §8.2).
   `loss-is-real`, where Lean's `residue_lossy` is a weaker existential and
   the comparison records the discrepancy, and the 33 theorems of
   `Jtv.ReturnType` (9), `Jtv.ReverseEcho` (3), `Jtv.SquareFibre` (6) and
-  `Jtv.Token` (15), which have no Lean development (`unavailable`). The
+  `Jtv.Typestate` (15), which have no Lean development (`unavailable`). The
   full-state `rev_forward_backward_add_full`, `rev_forward_backward_sub`,
   `rev_forward_backward_with_token_sub`, `Jtv.Echo.le_iff_join` and the
   `JtvConditional` module were added on 2026-11-09 for that purpose. The
@@ -331,7 +331,7 @@ the 2026-11-01 receipt is superseded. Each row's grade is in §4, not here.
 | No missing token: no run of a program typed under ADR-0020 D1–D5 reaches a
   `reverse` or an `abandon` whose token is absent or already used
 | `proven`
-| `Jtv/Token.agda:no-missing-token`, `sound`, `token-ready`; from
+| `Jtv/Typestate.agda:no-missing-token`, `sound`, `token-ready`; from
   `EchoResidueTypestate.Discipline` (`no-fault`, `sound`, `take-progress`) in
   `echo-types`
 | The model's rules, which the Rust checker does not implement yet. Top level only
@@ -342,7 +342,7 @@ the 2026-11-01 receipt is superseded. Each row's grade is in §4, not here.
   type describes what it did: each variable of the record that is set has its
   type from before the block, no other variable changed, and none was unset
 | `proven`
-| `Jtv/Token.agda:reverse-restores`, `block-sound`, `block-conforms`,
+| `Jtv/Typestate.agda:reverse-restores`, `block-sound`, `block-conforms`,
   `has-record`
 | Types, not values. Partial correctness: a run that fails for another reason, for
   example a sum the run time refuses, is not covered. Undoing a step is the inverse
@@ -353,8 +353,8 @@ the 2026-11-01 receipt is superseded. Each row's grade is in §4, not here.
   loops (D5) are admitted, a promotion is typed and undone, and five programs
   that a run shows to be wrong are refused
 | `proven`
-| `Jtv/Token.agda:if-choice`, `while-equal`, `Examples`; negative control
-  `mutants/MutantTokenRestoresRetyped.agda`
+| `Jtv/Typestate.agda:if-choice`, `while-equal`, `Examples`; negative control
+  `mutants/MutantTypestateRestoresRetyped.agda`
 | Examples over the carriers alone, not over JtV values
 |===
 
@@ -645,7 +645,7 @@ the same statement, so §4 now holds 35 Agda theorems, 34 with an equal-strength
 Lean statement. 2026-12-24: `Jtv.ReturnType` adds 9 theorems with no Lean or
 Rocq leg yet, so there are 44 Agda theorems, 34 with an equal-strength Lean
 statement. 2026-12-27 and 28: `Jtv.ReverseEcho` (3), `Jtv.SquareFibre` (6) and
-`Jtv.Token` (15) add 24 more without a Lean or Rocq leg, so there are 68.*
+`Jtv.Typestate` (15) add 24 more without a Lean or Rocq leg, so there are 68.*
 
 . *Keep the Lean and Idris2 gates exactly as they are.* ~Done~ — unchanged;
   `proof-regression.yml` still runs them.
@@ -714,7 +714,7 @@ recorded owner decision to adopt the backend at all.
 |===
 | Date | Change | By
 
-| 2026-12-28 | Added `Jtv.Token` (Agda): the token rules of ADR-0020 as an instance
+| 2026-12-28 | Added `Jtv.Typestate` (Agda): the token rules of ADR-0020 as an instance
   of `EchoResidueTypestate` in `echo-types`, with no missing token and type
   restoration proved; no Lean or Rocq leg. 15 records added to `theorems.json`,
   one negative control added. First import from another repository: pinned in
