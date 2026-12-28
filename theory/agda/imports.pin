@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MPL-2.0
+# Files of other repositories that the proofs in src/ import, one a line:
+#   OWNER/REPO COMMIT PATH
+# fetch-imports.sh copies these files, and no others, to where check.sh reads
+# them, so an import of anything not listed here fails to compile. One commit
+# per repository. scripts/grade-receipt.sh reads this list for the receipt.
+hyperpolymath/echo-types 91581cbea712e50dceb25bb5938d9fc6a8931bed proofs/agda/Echo.agda
+hyperpolymath/echo-types 91581cbea712e50dceb25bb5938d9fc6a8931bed proofs/agda/EchoResidueCell.agda
+hyperpolymath/echo-types 91581cbea712e50dceb25bb5938d9fc6a8931bed proofs/agda/EchoResidueTypestate.agda
