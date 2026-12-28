@@ -644,7 +644,7 @@ waiting on the owner's review of the drafted comparisons. Step 3 has not started
 the same statement, so §4 now holds 35 Agda theorems, 34 with an equal-strength
 Lean statement. 2026-12-24: `Jtv.ReturnType` adds 9 theorems with no Lean or
 Rocq leg yet, so there are 44 Agda theorems, 34 with an equal-strength Lean
-statement. 2026-12-28: `Jtv.ReverseEcho` (3), `Jtv.SquareFibre` (6) and
+statement. 2026-12-27 and 28: `Jtv.ReverseEcho` (3), `Jtv.SquareFibre` (6) and
 `Jtv.Token` (15) add 24 more without a Lean or Rocq leg, so there are 68.*
 
 . *Keep the Lean and Idris2 gates exactly as they are.* ~Done~ — unchanged;
