@@ -105,6 +105,17 @@ assignable at all.
   (`crates/jtv-core/tests/return_types.rs`). This is not the Lean `JtvTypes`
   type preservation and does not concern the `isIntRepr` family.
 | None yet; no Rocq counterpart either
+
+| `Jtv.SquareFibre`
+| Undoing a square, for every integer (ADR-0022). The root by reverse-adding
+  odd numbers, with its remainder, restores the input (`root-restores`) and is
+  exact on perfect squares (`root-exact`); the square and the sign give the
+  integer back (`undo-square`); the fibre of squaring has at most two members
+  (`fibre-two`); no function of the square alone undoes it (`no-undo-square`);
+  and `v += f o` is undone exactly for any `f` (`shear`). Unbounded integers
+  only. JtV has no squaring or root operation today, and nothing is claimed
+  about the Rust interpreter.
+| None yet; no Rocq counterpart either
 |===
 
 == 2. Toolchain, pinned
