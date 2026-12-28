@@ -1,0 +1,157 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// Copyright (c) 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+
+= ADR-0022: Powers, Roots, and Size plus Direction
+Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+:revdate: 2026-12-28
+:revnumber: 0.1
+:toc: left
+:sectnums:
+
+[.lead]
+How powers and roots should behave in JtV: a step that loses something keeps
+a receipt, and the receipt says which of the possible inputs was the real one.
+Squaring gives the size and keeps the direction.
+
+== Status
+
+*Draft.* The owner chose D1, D2 and the principle in D3 on 2026-12-28. The
+items in section 4 are proposals and are not decided. *Nothing here is
+implemented*: JtV still has no power, multiplication or root operation, and
+this change does not alter what any program does.
+
+== Context
+
+ADR-0007 keeps Data addition-only and makes subtraction reverse addition. That
+works because addition loses nothing. Squaring does: 3 and -3 both give 9. The
+question is what JtV must keep so that such a step can be undone, and so that a
+reader can tell which root or route a result came from.
+
+== Decisions
+
+=== D1 -- One rule: the receipt is a member of the fibre
+
+The _fibre_ over a result is the set of inputs that could have given it. It is
+already in the theory as `Jtv.Echo.Echo-of`. A receipt picks out one member.
+
+[cols="2,2,2",options="header"]
+|===
+| Step | Inputs that could give the result | Receipt
+
+| Square giving 9 | 3 and -3 | the sign
+| Square giving 0 | 0 | none
+| "Square" giving 7 | none | nothing to undo: a clear error
+| Odd power | at most one | none
+| Power 0 | every number | the whole original
+| `y += x squared`, keeping `x` | exactly one | none
+|===
+
+Squaring is wanted in both forms: added to another variable while `x` is kept,
+which needs no receipt, and replacing `x`, which needs its sign.
+
+A small receipt such as a sign needs a decoder, here an exact root. A full
+member of the fibre contains the original and needs none.
+
+The fibre says how much must be kept. It does not say how hard undoing is, so
+one-way steps such as hashing need a rule of their own.
+
+=== D2 -- Host values enter only by an explicit crossing
+
+A value from the host enters a reversible block only through a visible
+crossing, which freezes it and carries a receipt of what was lost. Anything
+else is to be a type error.
+
+The gap is real today. This program prints 98, with no warning:
+
+[source]
+----
+v = 5
+total = 100
+total = total + v
+v = 7
+reverse { total += v }
+print(total)
+----
+
+The safety claim (unmarked host data cannot affect a reversible result) is
+*not proved*. `secret-types` has a noninterference proof for a small
+addition-only language that may be a starting point; it has no crossing.
+
+=== D3 -- Size plus direction
+
+On a line, the numbers of size 3 are 3 and -3, and the receipt is the sign. In
+the plane, the points at distance 5 form a circle, and the receipt is the
+angle. A sign is the one-dimensional case of an angle. The principle is
+adopted; rotation (section 6) stays an experiment until it is accepted.
+
+An undoable result is not always an exact one. Rotation restores its inputs
+exactly but gives an approximate length, which must not pass as an exact Int.
+
+== Proposed, not decided
+
+. *Undo and subtract should differ.* `reverse { }` serves as both today, which
+  is how the program in D2 goes wrong. Undo would always need the token.
+. *An exact root returns the root, the remainder and the route taken.* One
+  route is to reverse-add 1, 3, 5, ... until the next does not fit. It takes as
+  many steps as the root is large. A negative input should be refused; the loop
+  as written returns root 0 and leaves the input as remainder.
+. *The power-of-two parts rotation needs come from a JtV loop*, not the host
+  (section 6). A host route could be added once D2 is built.
+. *Larger receipts are asked for by name.* Where the receipt is as large as the
+  original, the program must request it.
+
+== What is proved
+
+`theory/agda/src/Jtv/SquareFibre.agda`, over unbounded integers:
+
+[cols="1,3",options="header"]
+|===
+| Name | Statement
+
+| `root-restores` | the odd-number root squared, plus the remainder, is the input
+| `root-exact` | that root is exact on every perfect square
+| `undo-square` | the square and the sign give the integer back
+| `fibre-two` | integers with equal squares are equal or opposite
+| `no-undo-square` | no function of the square alone undoes squaring
+| `shear` | `v += f(o)` is undone exactly for any `f`, if `o` is unchanged
+|===
+
+Not proved: anything about the Rust interpreter or `i64` limits, a complete
+rotation, its accuracy, or D2.
+
+== Experiment: rotation from JtV's own steps
+
+A pair is turned until it lies flat; its distance along the line is the length.
+Each turn is three additions of the form `v += f(other)`. Undo used only the
+final values and the turn directions (for sine and cosine the leftover angle is
+kept as well).
+
+Run it with
+`cargo run --release -p jtv-core --example rotation_experiment`. The inputs are
+200 fixed pseudo-random pairs for length, and every whole degree from -90 to 90
+for sine and cosine. Times cover checking, running and undoing one length
+program, on one machine.
+
+[cols="1,2,2,1,1",options="header"]
+|===
+| Turns | Worst length error | Worst sine/cosine error | Loop | Host
+
+| 4 | 0.77% | 0.118 | 4.6 ms | 1.5 ms
+| 8 | 0.003% | 0.0075 | 6.8 ms | 2.5 ms
+| 16 | 0.00008% | 0.00003 | 9.2 ms | 4.6 ms
+|===
+
+* No undo failed in any row. Loop and host gave the same results.
+* When the host answered one call wrongly by 1, undo restored slightly wrong
+  values and reported nothing. This is the case D2 is meant to rule out.
+* The host here is a native function registered with the interpreter, not a
+  lowered coprocessor.
+* For comparison, "larger plus half the smaller" is off by up to 11.8%, and the
+  best such pair of weights by up to 4.0%.
+* Roots, exponentials and logarithms by the related hyperbolic method are
+  untested.
+
+== Found on the way
+
+`jtv check` accepts a function call inside a reversible block, and `jtv run`
+then refuses it. The experiment computes each amount just before the block.

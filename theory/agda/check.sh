@@ -109,7 +109,7 @@ done
 # Negative controls are required, independently of the proof modules.
 # An unavailable checker, bad import, or unrelated failure is NOT
 # evidence for a counterexample; require a type error at the equality.
-for required in mutants/MutantReverseIsSubtract.agda mutants/MutantReverseMulIsDivide.agda; do
+for required in mutants/MutantReverseIsSubtract.agda mutants/MutantReverseMulIsDivide.agda mutants/MutantSquareWrongSign.agda; do
   if [ ! -f "$required" ]; then
     printf 'MISSING required negative control: %s\n' "$required"
     fail=1
