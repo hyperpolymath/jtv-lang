@@ -3,8 +3,8 @@
 
 = ADR-0020: Typestate Reversal Tokens
 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
-:revdate: 2026-12-25
-:revnumber: 0.3
+:revdate: 2026-12-28
+:revnumber: 0.4
 :toc: left
 :sectnums:
 
@@ -28,8 +28,9 @@ lives in one test file.
 *Where the proof goes, decided by the owner, 2026-12-25*: the discipline is
 stated once in `echo-types`, and JtV's tokens are to be an instance of it. See
 "Proof obligations". The module was merged on 2026-12-25 by
-https://github.com/hyperpolymath/echo-types/pull/402[echo-types#402]. This
-repository does not depend on it yet: the JtV instance is not written.
+https://github.com/hyperpolymath/echo-types/pull/402[echo-types#402]. The JtV
+instance is `theory/agda/src/Jtv/Typestate.agda`, written on 2026-12-28. It proves
+both obligations for rules D1–D5. The checker still implements none of them.
 
 == Context
 
@@ -72,10 +73,11 @@ The block is checked statement by statement. For a recorded step `x += e` or
 of the sum. The token's type pairs, for each recorded target, the type before
 the block with the type after it.
 
-Statements in an `if` branch inside the block run but are not recorded (hole
-H21), so `reverse tok` does not undo them. Such a statement may not change the
-type of a recorded target. Otherwise the type the reversal leaves would depend
-on which path ran.
+A statement in an `if` branch inside the block is an assignment, and may not
+change the type of its variable. Otherwise the type after the block would depend
+on which path ran. When this ADR was written such assignments were not recorded
+(hole H21); since 2026-12-25 they are, as snapshots, so `reverse tok` undoes them
+and their variables belong to the record.
 
 === D3 — `reverse tok` and `abandon tok` use the token up
 
@@ -323,13 +325,18 @@ module `EchoResidueTypestate` (echo-types#402) is that discipline:
   it;
 * `progress`: such a program has a run that completes.
 
-A dry run of the JtV instance type-checks against that branch. In it a record
-`x: A => B` is a step from typed values of `A` to typed values of `B`, the token
-type `Tok[r1 | r2]` is `live` with the predicate "the record is `r1` or `r2`",
-and `reverse tok` at type `T` is a replay with the claim "the restored value
+A dry run of the JtV instance came first and is in no repository. In it a record
+`x: A => B` was a step from typed values of `A` to typed values of `B`, the token
+type `Tok[r1 | r2]` was `live` with the predicate "the record is `r1` or `r2`",
+and `reverse tok` at type `T` was a replay with the claim "the restored value
 has type `T`", well typed when both records have before-type `T`. The two
-obligations below are then one theorem, `no-fault`. `abandon tok` is a replay
-with the trivial claim. The dry run is in no repository.
+obligations below were then one theorem, `no-fault`.
+
+The instance that was written differs in one way. JtV does not put a stored value
+back in general: it undoes a log of inverse operations and snapshots. So the cell
+holds the log, and the predicate of `Tok[r1 | r2]` is "undoing this log does what
+`r1` or `r2` says". _No missing token_ still follows from `no-fault`. _Type
+restoration_ needs a proof about blocks and logs as well, which is JtV's own.
 
 What the upstream module does not give JtV:
 
@@ -339,7 +346,8 @@ What the upstream module does not give JtV:
   does not choose, typed by an invariant that the entry and the end of the body both
   weaken to. That is the meet rule of D5, and the equality rule is the case
   with no weakening, so the proof serves either choice. JtV's `while` has a
-  condition and its body changes variable types; neither is modelled there.
+  condition and its body changes variable types; neither is modelled there. The
+  instance adds the variable types; its conditions are not evaluated.
 * *Reversal by the inverse operation.* The module's replay returns the stored
   input. JtV undoes a same-type step by applying the inverse operation to the
   current value. The module relates the two only at the recorded output
@@ -351,15 +359,18 @@ What the upstream module does not give JtV:
 
 Written before the checker changes, as for H26 and H29. With the upstream
 module merged, the first two become an instance of it, in a module that
-imports `echo-types` at a pinned commit:
+imports `echo-types` at a pinned commit. That module is `Jtv.Typestate`:
 
 * *Type restoration.* In an Agda model extending `Jtv.ReturnType` with token
   types: if a program is typed under D1–D5 and `reverse tok` runs, each
   recorded target afterwards has the before-type of the record the token held.
   For a choice, the statement is over every record of the choice, and the
   typing gives the target the common before-type or no known type.
+  *Proved, 2026-12-28* (`reverse-restores`). The statement is about the one record
+  that describes the log the token held, and the typing covers every record.
 * *No missing token.* In the same model, a typed program never reaches
   `reverse tok` or `abandon tok` with the token absent or already used.
+  *Proved, 2026-12-28* (`no-missing-token`).
 * *The generated test stays at zero* failures and zero unsound admissions for
   the implemented rule, with the choice column of section 4 as the expected
   values.

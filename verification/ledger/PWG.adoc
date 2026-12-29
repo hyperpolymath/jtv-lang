@@ -3,7 +3,7 @@
 // change verification/ledger/theorems.json or re-run a receipt, then re-render.
 // CI runs `jtv-proof-ledger check`, which fails if this file differs from a fresh render.
 
-*PWG census* (63 theory theorems): PWG-1 0 · PWG-2ii 0 · PWG-2i 0 · PWG-3 53 · ungraded 10.
+*PWG census* (78 theory theorems): PWG-1 0 · PWG-2ii 0 · PWG-2i 0 · PWG-3 68 · ungraded 10.
 PWG-1 is never derived here: it needs per-commit receipts from a headless, isolated checker for every witness.
 
 .Receipts
@@ -11,9 +11,9 @@ PWG-1 is never derived here: it needs per-commit receipts from a headless, isola
 |===
 |Prover |Checker |Libraries and flags |Base commit, date |Currency
 
-|Agda |Agda version 2.7.0.1 |standard-library-2.4@2a5a0dec0a3cb5c87468ce101388a513d39dbf10 +
---safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check |`8c4f9fd7d956a4bdf82b88a2c7374f18d581693a` (with the uncommitted changes the digests record) +
-2026-12-28T15:53:07Z |current (every input digest matches)
+|Agda |Agda version 2.7.0.1 |standard-library-2.4@2a5a0dec0a3cb5c87468ce101388a513d39dbf10, hyperpolymath/echo-types@91581cbea712e50dceb25bb5938d9fc6a8931bed +
+--safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check |`f3aae0f63a6c6169308d6a6ba278fd2a6c16d5f8` +
+2026-12-29T00:02:27Z |current (every input digest matches)
 
 |Lean |Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) |Lean core only (no Mathlib; empty lake-manifest packages) +
 autoImplicit=false |`67a93306e3e1b9092fd09c3aa46839801125c094` (with the uncommitted changes the digests record) +
@@ -382,6 +382,96 @@ Adding any function of an unchanged value is undone exactly by reverse-adding th
 `shear` |`proven` |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*token-block-sound* +
+A typed reversible block, run from a store that agrees with its context, ends in a store that agrees with the context after it, and undoing its log gives every variable that has its type after the block its type before it. |`Jtv.Typestate` +
+`Reversal.block-sound` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*token-log-fits-record* +
+The log of a typed reversible block fits the block’s record: undone where the recorded variables have their types after the block, it gives them their types before it and changes no other variable. |`Jtv.Typestate` +
+`Reversal.block-conforms` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*token-block-has-record* +
+Every typed reversible block has a record: each variable it writes has a known type before the block and after it. |`Jtv.Typestate` +
+`Reversal.has-record` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*token-program-sound* +
+A program typed under the token rules of ADR-0020, run from a state that agrees with its contexts, ends in a state that agrees with its final contexts, and does not end at a missing token. |`Jtv.Typestate` +
+`Reversal.sound` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*no-missing-token* +
+No run of a program typed under the token rules of ADR-0020 reaches a reverse or an abandon whose token is absent or already used. |`Jtv.Typestate` +
+`Reversal.no-missing-token` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*reverse-token-restores-types* +
+When a typed reverse of a token has run, there is a record in the token’s type such that every variable of the record that is set has its type from before the block, no other variable has changed, and no variable has been unset. |`Jtv.Typestate` +
+`Reversal.reverse-restores` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*reverse-token-ready* +
+At a typed reverse of a token, in a state that agrees with the contexts, the token is there to be used. |`Jtv.Typestate` +
+`Reversal.token-ready` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*token-choice-admitted* +
+The decided rule for branches (ADR-0020 D4) is admitted: after an if, a token live on both branches is live with the records of both, and any other token is not live. |`Jtv.Typestate` +
+`Reversal.if-choice` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*token-loop-equality-admitted* +
+The decided rule for loops (ADR-0020 D5) is admitted: a body that ends with the tokens it started with may be repeated any number of times. |`Jtv.Typestate` +
+`Reversal.while-equal` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*token-promotion-typed* +
+A block that adds a float to an int variable, followed by the reverse of its token, is typed, and the variable is an int again. |`Jtv.Typestate` +
+`Examples.promoted-typed` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*token-used-twice-refused* +
+A program that reverses one token twice has no typing. |`Jtv.Typestate` +
+`Examples.twice-refused` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*token-on-one-branch-refused* +
+A program that binds a token on one branch only and then reverses it has no typing. |`Jtv.Typestate` +
+`Examples.one-sided-refused` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*token-retyped-target-refused* +
+If a target is given a float after its int block, no typing says that reversing the block’s token makes it an int again; a run ends with a float. |`Jtv.Typestate` +
+`Examples.retyped-refused` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*token-choice-type-not-overclaimed* +
+Reversing a token whose records disagree about a variable’s earlier type does not give the variable the type of one of them. |`Jtv.Typestate` +
+`Examples.chosen-not-int` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*token-used-in-loop-refused* +
+A loop whose body reverses a token bound before the loop has no typing. |`Jtv.Typestate` +
+`Examples.outer-refused` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 |===
 
 .Correspondence notes and residual assumptions (§2.2)
@@ -543,3 +633,33 @@ unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 `no-undo-square`:: No Lean development of Jtv.SquareFibre exists; the Lean leg is open. Squaring and roots are not JtV operations today.
 
 `shear-undo`:: No Lean development of Jtv.SquareFibre exists; the Lean leg is open. Squaring and roots are not JtV operations today.
+
+`token-block-sound`:: No Lean development of Jtv.Typestate exists; the Lean leg is open.
+
+`token-log-fits-record`:: No Lean development of Jtv.Typestate exists; the Lean leg is open.
+
+`token-block-has-record`:: No Lean development of Jtv.Typestate exists; the Lean leg is open.
+
+`token-program-sound`:: No Lean development of Jtv.Typestate exists; the Lean leg is open.
+
+`no-missing-token`:: No Lean development of Jtv.Typestate exists; the Lean leg is open.
+
+`reverse-token-restores-types`:: No Lean development of Jtv.Typestate exists; the Lean leg is open.
+
+`reverse-token-ready`:: No Lean development of Jtv.Typestate exists; the Lean leg is open.
+
+`token-choice-admitted`:: No Lean development of Jtv.Typestate exists; the Lean leg is open.
+
+`token-loop-equality-admitted`:: No Lean development of Jtv.Typestate exists; the Lean leg is open.
+
+`token-promotion-typed`:: No Lean development of Jtv.Typestate exists; the Lean leg is open.
+
+`token-used-twice-refused`:: No Lean development of Jtv.Typestate exists; the Lean leg is open.
+
+`token-on-one-branch-refused`:: No Lean development of Jtv.Typestate exists; the Lean leg is open.
+
+`token-retyped-target-refused`:: No Lean development of Jtv.Typestate exists; the Lean leg is open.
+
+`token-choice-type-not-overclaimed`:: No Lean development of Jtv.Typestate exists; the Lean leg is open.
+
+`token-used-in-loop-refused`:: No Lean development of Jtv.Typestate exists; the Lean leg is open.

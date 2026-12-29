@@ -79,6 +79,23 @@ fn stdlib_pin(lib_file: &Path) -> Result<String> {
     Ok(format!("{name}@{commit}"))
 }
 
+/// The repositories the run imported, as `OWNER/REPO@commit`, each once, from
+/// the `import:` lines `theory/agda/check.sh` prints (one a pinned file).
+fn imported(out: &str) -> Result<Vec<String>> {
+    let mut repos: Vec<String> = Vec::new();
+    for line in out.lines().filter_map(|l| l.strip_prefix("import:")) {
+        let source = line.split_whitespace().next().unwrap_or_default();
+        match source.rsplit_once('@') {
+            Some((_, commit)) if is_full_commit(commit) => {}
+            _ => return Err(format!("an import line names no full commit: {line}")),
+        }
+        if !repos.iter().any(|r| r == source) {
+            repos.push(source.to_string());
+        }
+    }
+    Ok(repos)
+}
+
 /// Run `theory/agda/check.sh` and return a receipt; the caller writes it.
 ///
 /// `AGDA_STDLIB` must name the standard library file. The check script may
@@ -136,12 +153,14 @@ pub fn agda(root: &Path) -> Result<Receipt> {
     } else {
         return Err("check.sh did not report a clean escape-hatch scan".into());
     };
+    let mut libraries = vec![stdlib];
+    libraries.extend(imported(&out)?);
     let (base_commit, worktree_clean) = commit_info(root)?;
     Ok(Receipt {
         schema: 1,
         prover: Prover::Agda,
         checker,
-        libraries: vec![stdlib],
+        libraries,
         invocation: "theory/agda/check.sh (agda <flags> <module>.agda per module)".into(),
         flags,
         base_commit,
@@ -285,7 +304,7 @@ pub fn lean(root: &Path, records: &Records) -> Result<Receipt> {
 
 #[cfg(test)]
 mod tests {
-    use super::{escape_hatches, is_full_commit, parse_axioms_line};
+    use super::{escape_hatches, imported, is_full_commit, parse_axioms_line};
     use std::collections::BTreeMap;
 
     #[test]
@@ -306,6 +325,19 @@ mod tests {
         assert!(is_full_commit("2a5a0dec0a3cb5c87468ce101388a513d39dbf10"));
         assert!(!is_full_commit("2a5a0dec"));
         assert!(!is_full_commit("zz5a0dec0a3cb5c87468ce101388a513d39dbf10"));
+    }
+
+    #[test]
+    fn imports_are_read_once_each_and_must_be_pinned() {
+        let commit = "91581cbea712e50dceb25bb5938d9fc6a8931bed";
+        let out = format!(
+            "stdlib:          x\nimport:          o/r@{commit} a.agda\n\
+             import:          o/r@{commit} b.agda\n"
+        );
+        assert_eq!(imported(&out).unwrap(), vec![format!("o/r@{commit}")]);
+        assert_eq!(imported("stdlib: x\n").unwrap(), Vec::<String>::new());
+        assert!(imported("import:          o/r@main a.agda").is_err());
+        assert!(imported("import:          o/r").is_err());
     }
 
     #[test]
