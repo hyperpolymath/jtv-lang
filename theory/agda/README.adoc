@@ -131,6 +131,17 @@ assignable at all.
   are declarative. The Rust checker follows them; no proof relates the two, and
   agreement is tested (`crates/jtv-core/tests/typestate_tokens.rs`).
 | None yet; no Rocq counterpart either
+
+| `Jtv.ReceiptBudget`
+| One shared purse for every receipt (ADR-0023). Joining receipts adds their
+  sizes (`size-++`); no run holds more than the checker's figure, and each token
+  holds only what was named (`within`); some run holds exactly that much
+  (`reached`); and a program that settles every token ends holding nothing
+  (`balanced`). Sizes are given numbers: values, functions, text and the
+  "unchanged, so free" rule are not modelled, and nothing says that a receipt is
+  enough to undo its block. JtV has no receipt budget today, and nothing is
+  claimed about the Rust checker, the interpreter or its memory use.
+| None yet; no Rocq counterpart either
 |===
 
 == 2. Toolchain, pinned
