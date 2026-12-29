@@ -12,8 +12,8 @@ PWG-1 is never derived here: it needs per-commit receipts from a headless, isola
 |Prover |Checker |Libraries and flags |Base commit, date |Currency
 
 |Agda |Agda version 2.7.0.1 |standard-library-2.4@2a5a0dec0a3cb5c87468ce101388a513d39dbf10, hyperpolymath/echo-types@91581cbea712e50dceb25bb5938d9fc6a8931bed +
---safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check |`f3aae0f63a6c6169308d6a6ba278fd2a6c16d5f8` +
-2026-12-29T00:02:27Z |current (every input digest matches)
+--safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check |`769a8068a4e34fcc02fff3db42cfb6c426ef6f21` +
+2026-12-29T01:46:57Z |current (every input digest matches)
 
 |Lean |Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) |Lean core only (no Mathlib; empty lake-manifest packages) +
 autoImplicit=false |`67a93306e3e1b9092fd09c3aa46839801125c094` (with the uncommitted changes the digests record) +
