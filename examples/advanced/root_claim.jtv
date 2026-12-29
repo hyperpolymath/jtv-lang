@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: MPL-2.0
+// Checking a claimed root without multiplying (ADR-0022, D5).
+//
+// r and m are a claimed root and remainder of n. They fit when
+// r squared + m = n and 0 <= m <= 2r, and only one pair can.
+// Prints 0 (numbers from 0 to 60 without exactly one accepted claim),
+// then 1, 0, 1, 1 for the four claims at the end.
+
+@pure fn square(r: Int): Int {
+  s = 0
+  a = r
+  left = r
+  while 0 < left {
+    p = 1
+    t = r
+    while p + p <= left {
+      p = p + p
+      t = t + t
+    }
+    s = s + t
+    left = left + -p
+  }
+  return s
+}
+@pure fn fits(n: Int, r: Int, m: Int): Int {
+  if r < 0 { return 0 }
+  if m < 0 { return 0 }
+  if r + r < m { return 0 }
+  if square(r) + m == n { return 1 }
+  return 0
+}
+bad = 0
+n = 0
+while n <= 60 {
+  hits = 0
+  r = -3
+  while r <= 9 {
+    m = -3
+    while m <= 63 {
+      hits = hits + fits(n, r, m)
+      m = m + 1
+    }
+    r = r + 1
+  }
+  if hits != 1 { bad = bad + 1 }
+  n = n + 1
+}
+print(bad)
+print(fits(10, 3, 1))
+print(fits(10, 2, 6))
+print(fits(9000000000000000000, 3000000000, 0))
+print(fits(9223372036854775807, 3037000499, 5928526806))
