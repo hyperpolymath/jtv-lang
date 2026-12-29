@@ -151,7 +151,7 @@ Phase 2 Echo mechanisation (Lean 4):
   (the Lean token is a single-op `Int` residue; the runtime token is a multi-op `Vec<RecordedOp>` log, and no refinement connects them)
 - Reversibility round-trip: no full `(forward ∘ reverse = id)` test at the integration level
 - Reversible `if`: `reverse tok` undoes assignments in a branch. A tokenless `reverse { }` refuses an `if`, because nothing records which branch ran
-- `irreversible { }` and the typed `ReversalToken<S>` are designed, not implemented; token linearity is enforced at runtime only
+- `irreversible { }` is designed, not implemented. The checker types reversal tokens (ADR-0020: at most one use, choice types at branches, equality at loops); a token may not cross a function boundary, and in a function body only the last token bound is usable (H15)
 - `typing_coercion` theorem weaker than documented — follow-up ADR needed
 - Coprocessor implementation gated on PataCL Phase 1
 - No mutation testing

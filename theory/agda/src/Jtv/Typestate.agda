@@ -70,8 +70,8 @@
 --     any point. They admit everything the decided rules admit
 --     (`if-choice` for D4, `while-equal` for D5) and also the meet rule
 --     for loops, which the owner did not choose. They are no algorithm.
---   * Nothing relates these rules to the Rust checker, which does not
---     implement ADR-0020 yet.
+--   * The Rust checker follows these rules (`typechecker.rs`). No proof
+--     relates the two: agreement is tested (`tests/typestate_tokens.rs`).
 ------------------------------------------------------------------------
 
 module Jtv.Typestate where

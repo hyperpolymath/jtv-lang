@@ -13,8 +13,9 @@
 // the checker now refusing it. The last test generates small programs and
 // checks every one the checker accepts against the interpreter.
 //
-// Scope. Top-level code is still checked with the last assignment seen on any
-// path (hole H28), so the generated programs call with literal arguments.
+// Scope. The generated programs call with literal arguments; variables as
+// arguments, with the types top-level code gives them, are in
+// `typestate_tokens.rs`.
 // The interpreter is run without the checker here, which is how the tests
 // can show what a refused program would have done.
 

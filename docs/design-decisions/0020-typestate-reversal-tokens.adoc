@@ -3,8 +3,8 @@
 
 = ADR-0020: Typestate Reversal Tokens
 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
-:revdate: 2026-12-28
-:revnumber: 0.4
+:revdate: 2026-12-29
+:revnumber: 0.5
 :toc: left
 :sectnums:
 
@@ -21,16 +21,19 @@ proving the present analysis and over rejecting conditional reversal outright).
 *D4 decided by the owner, 2026-12-25*: affine tokens whose type may be a choice
 of records, subject to an experiment, which section 4 now reports. *D5 decided
 by the owner, 2026-12-25*: the equality rule for loops. The other rules are
-this ADR's *proposal* and await owner review. *Nothing here is
-implemented in the checker.* The experiment in section 4 is a prototype that
-lives in one test file.
+this ADR's *proposal* and await owner review.
+
+*Implemented in the checker, 2026-12-29*, at the owner's request, for D1–D6. See
+"What the implementation settles" for points the decision left open. The checker
+is tested against the interpreter and against the prototype of section 4. It is not
+proved.
 
 *Where the proof goes, decided by the owner, 2026-12-25*: the discipline is
 stated once in `echo-types`, and JtV's tokens are to be an instance of it. See
 "Proof obligations". The module was merged on 2026-12-25 by
 https://github.com/hyperpolymath/echo-types/pull/402[echo-types#402]. The JtV
 instance is `theory/agda/src/Jtv/Typestate.agda`, written on 2026-12-28. It proves
-both obligations for rules D1–D5. The checker still implements none of them.
+both obligations for rules D1–D5.
 
 == Context
 
@@ -39,7 +42,9 @@ and `abandon tok` discards the record. When a block changes a variable's
 carrier (`x += 0.5` over an Int), reversing it changes the carrier back, so
 the checker has to know which tokens are live and what each would restore.
 
-The checker does this with a side table (`token_types`) and a may-analysis:
+This section describes the checker as it was before this ADR was implemented.
+
+The checker did this with a side table (`token_types`) and a may-analysis:
 each token name maps to the records that may be live, a conditional
 `reverse tok` or `abandon tok` leaves the record in place, and a reversal in a
 branch or a loop is refused when its block changed a type. The analysis was
@@ -202,7 +207,8 @@ One point the decision leaves open. The equality rule fixes the tokens of a
 loop. A variable's type can still differ between the start and the end of a
 body, and the prototype handles that by checking the body again with the type
 unknown. Whether the checker does the same or refuses such a body is part of
-hole H28, not of this rule.
+hole H28, not of this rule. (The checker does the same: hole H28 was fixed with this
+ADR.)
 
 === D6 — Tokens do not cross function boundaries yet
 
@@ -212,7 +218,33 @@ runs on the globals (hole H15), so the block's token type would describe the
 wrong variables. Until then the checker keeps what H29 introduced: after a
 block in a function body, no local type is known.
 
+=== What the implementation settles
+
+Points the rules above leave open, as the checker does them:
+
+* *One scope.* A token and a number share one name space, as at run time. Assigning
+  to a token's name ends the token, and a later `reverse tok` is refused.
+* *No copies.* `t = tok` moves the token. A token may not be put in a list or a
+  tuple, or passed to a function. A reversible block may not move or overwrite one,
+  because undoing the block would bring back a token that has been used since.
+* *Known types (D2).* At top level a recorded step over an unknown type is refused.
+  In a function body it is admitted as before, since no local type is known after
+  the block and none is claimed.
+* *Branches in a block (D2).* Each assignment has to keep the type of its variable,
+  not only the branch as a whole. Any other statement is refused, as at run time.
+* *Top-level `return`.* The interpreter goes on with the next statement after one.
+  So it is a path, and its state is joined in where the top-level statement ends.
+* *Function bodies (D6).* A block, or `reverse tok`, in a body copies every global
+  into the frame, which may replace a token there. So only the token the last block
+  bound is known to be live.
+
 == Experiment
+
+NOTE: "The shipped checker" in this section is the one before this ADR was
+implemented (last at `1e4c549`). The checker now gives the choice column's verdict on
+every program of this set, and the equality row's on every loop family, and the test
+requires it to. The figures that compare against the old checker are kept as measured
+and are no longer in the test.
 
 `crates/jtv-core/tests/typestate_tokens_experiment.rs` holds a prototype of
 D1–D4 in four variants: the decision (choice) and the three alternatives. It runs the 18,144 programs of the reverse-gate test,
@@ -373,15 +405,20 @@ imports `echo-types` at a pinned commit. That module is `Jtv.Typestate`:
   *Proved, 2026-12-28* (`no-missing-token`).
 * *The generated test stays at zero* failures and zero unsound admissions for
   the implemented rule, with the choice column of section 4 as the expected
-  values.
+  values. *Holds, 2026-12-29.* `typestate_tokens.rs` adds 16,000 random programs
+  with two variables, two token names, nesting, moves and `return`. The checker
+  accepts 760 of them. All run without a token failure under each of four settings
+  of their conditions, and every type it gives a variable is the one it has.
 
 == Consequences
 
 * A program that uses a token after one branch may have used it is refused.
   That is a source break, covered by the semver-0.x break (Q32).
 * `token_types`, the guarded-target list and the conditional-depth counter
-  leave the checker. Token scoping becomes variable scoping.
-* The check for a reversal in a branch or a loop that changed a type goes: D4
+  have left the checker. Token scoping is variable scoping.
+* Hole H28 is fixed, since D4 joins the types of variables too.
+* No file of the example, conformance and standard library corpus changes result.
+* The check for a reversal in a branch or a loop that changed a type is gone: D4
   subsumes it.
 * Holes H20–H22 are not closed by this ADR. They concern how a branch inside a
   block is graded and what the interpreter records for it, not which tokens
@@ -412,8 +449,11 @@ belongs upstream.
 
 == References
 
-* `crates/jtv-core/tests/typestate_tokens_experiment.rs` — the prototype and
-  the pinned counts.
+* `crates/jtv-core/src/typechecker.rs` — the implementation.
+* `crates/jtv-core/tests/typestate_tokens.rs` — a test for each rule, and the random
+  programs.
+* `crates/jtv-core/tests/typestate_tokens_experiment.rs` — the prototype, the
+  pinned counts, and its agreement with the checker.
 * `crates/jtv-core/tests/reverse_gate_soundness.rs`,
   `crates/jtv-core/tests/support/reverse_programs.rs` — the generated programs.
 * `docs/architecture/LANGUAGE-SYSTEM-ARCHITECTURE.adoc` — hole register, H15,

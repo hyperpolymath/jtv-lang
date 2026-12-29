@@ -273,8 +273,7 @@ fn a_token_in_a_function_body_does_not_disturb_an_outer_token() {
 }
 
 // An `if` branch that changes the type of a target the block also updates is
-// rejected: the branch assignment is not recorded, so the carrier `reverse tok`
-// leaves would depend on whether the branch ran.
+// rejected: the type after the block would depend on whether the branch ran.
 #[test]
 fn a_branch_may_not_change_the_type_of_a_recorded_target() {
     assert!(matches!(
@@ -292,53 +291,58 @@ fn a_branch_may_not_change_the_type_of_a_recorded_target() {
         .expect("same type in the branch");
 }
 
-// A `reverse tok` inside a branch may not run. If its block changed a
-// target's type, the checker cannot say which type the target has afterwards,
-// so it rejects the reversal. A block that changed no type is unaffected.
+// A `reverse tok` inside a branch may not run. If its block changed a target's
+// type, that type is unknown afterwards (ADR-0020 D4), so the reversal is
+// admitted and a tokenless step on the target is not.
 #[test]
-fn a_conditional_reverse_tok_is_rejected_when_its_block_changed_a_type() {
+fn a_conditional_reverse_tok_leaves_a_changed_type_unknown() {
+    let src = "c = 0\nx = 1\nreversible {\n  x += 0.5\n} -> tok\nif c == 1 {\n  reverse tok\n}\n";
+    check(src).expect("the token is used on one path and dropped on the other");
     assert!(matches!(
-        check("c = 0\nx = 1\nreversible {\n  x += 0.5\n} -> tok\nif c == 1 {\n  reverse tok\n}\n"),
-        Err(JtvError::TypeError(_))
+        check(&format!("{src}reverse {{\n  x += 1\n}}\n")),
+        Err(JtvError::EchoViolation(_))
     ));
-    check("c = 0\nx = 1\nreversible {\n  x += 1\n} -> tok\nif c == 1 {\n  reverse tok\n}\n")
-        .expect("no type change, so nothing to restore");
+    check(
+        "c = 0\nx = 1\nreversible {\n  x += 1\n} -> tok\nif c == 1 {\n  reverse tok\n}\n\
+         reverse {\n  x += 1\n}\n",
+    )
+    .expect("no type change, so `x` is an Int on both paths");
 }
 
-// With a token the promoting step is admitted (`Neutral`), and `reverse tok`
-// restores the original value and carrier from the snapshot.
+// A token used up on one path is not live after the join (ADR-0020 D4). Each of
+// these runs only because of the value `c` has, which the checker does not see.
 #[test]
-fn a_conditional_abandon_does_not_retire_the_token_record() {
-    // `c` is 0, so the `abandon` does not run and `reverse tok` brings the
-    // Int back. The tokenless step is then Int += Rational, which promotes.
+fn a_token_abandoned_on_one_path_is_not_live_afterwards() {
     let src = "c = 0\nx = 1\nreversible {\n  x += 1/2\n} -> tok\n\
                if c == 1 {\n  abandon tok\n}\nreverse tok\nreverse {\n  x += 1/2\n}\n";
-    assert!(matches!(check(src), Err(JtvError::EchoViolation(_))));
-    // Where the `abandon` is sure to run the record is retired, and `x`
-    // keeps the type the block left it with.
+    assert!(matches!(check(src), Err(JtvError::TypeError(_))));
+    // Where the `abandon` is sure to run, `x` keeps the type the block left it
+    // with.
     check("x = 1\nreversible {\n  x += 1/2\n} -> tok\nabandon tok\nreverse {\n  x += 1/2\n}\n")
         .expect("x is Rational after the block, and Rational += Rational is Safe");
 }
 
 #[test]
-fn a_conditional_reverse_tok_does_not_retire_the_token_record() {
-    // The conditional reversal does not run, so the token is still live when
-    // `x` becomes an Int. The Float step was recorded as a snapshot, so the
-    // unconditional `reverse tok` then brings a Float back.
+fn a_token_reversed_on_one_path_is_not_live_afterwards() {
     let src = "c = 0\nx = 0.5\nreversible {\n  x += 0.5\n} -> tok\n\
                if c == 1 {\n  reverse tok\n}\nx = 1\nreverse tok\n";
     assert!(matches!(check(src), Err(JtvError::TypeError(_))));
 }
 
 #[test]
-fn a_conditional_block_does_not_replace_a_live_token_record() {
-    // `c` is 0, so the second block does not run and `tok` is still the
-    // first token: `reverse tok` brings the Int back, and the tokenless step
-    // is Int += Rational. The checker cannot tell which token is live.
+fn a_conditional_block_adds_a_record_to_the_token() {
+    // `c` is 0, so the second block does not run and `tok` is still the first
+    // token: `reverse tok` brings the Int back, and the tokenless step is
+    // Int += Rational. The two records disagree about the type before (Int and
+    // Rational), so `x` has no known type and that step is refused.
     let src = "c = 0\nx = 1\nreversible {\n  x += 1/2\n} -> tok\n\
                if c == 1 {\n  reversible {\n    x += 1/2\n  } -> tok\n}\n\
-               reverse tok\nreverse {\n  x += 1/2\n}\n";
-    assert!(matches!(check(src), Err(JtvError::TypeError(_))));
+               reverse tok\n";
+    check(src).expect("either record can be reversed");
+    assert!(matches!(
+        check(&format!("{src}reverse {{\n  x += 1/2\n}}\n")),
+        Err(JtvError::EchoViolation(_))
+    ));
     // Reusing a token name across branches is fine while no block changes a
     // type: every path then leaves the same types.
     check(
@@ -356,12 +360,10 @@ fn a_conditional_block_does_not_replace_a_live_token_record() {
 }
 
 #[test]
-fn a_nested_token_bound_block_keeps_the_enclosing_guards() {
-    // The inner block has no `+=` or `-=` of its own, so it adds no guard;
-    // the outer block's guard on `x` must still apply inside it. The runtime
-    // rejects the nested block today, so this is a checker-only case.
+fn a_branch_of_a_reversible_block_holds_only_assignments() {
+    // The runtime rejects a nested block too, when its branch is taken.
     let src = "c = 0\nx = 1\nreversible {\n  x += 1\n  if c == 0 {\n    reversible {\n      \
-               if c == 0 {\n        x = 1/2\n      }\n    } -> t2\n  }\n} -> tok\n";
+               x += 1\n    } -> t2\n  }\n} -> tok\n";
     assert!(matches!(check(src), Err(JtvError::TypeError(_))));
 }
 
