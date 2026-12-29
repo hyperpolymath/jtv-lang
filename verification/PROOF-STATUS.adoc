@@ -310,8 +310,8 @@ the 2026-11-01 receipt is superseded. Each row's grade is in §4, not here.
   end. The model's semantics is lexical (ADR-0017 D1–D3) while the interpreter
   still scopes dynamically; agreement on accepted bodies is tested, not proved.
   The caller's store must agree with the caller's context: inside a function
-  body the rules establish that, at top level the checker is still
-  flow-insensitive (hole H28), so there it is an assumption. Values are abstract
+  body the rules establish that; at top level the checker follows the same rules
+  since hole H28 was fixed (2026-12-29), which is tested, not proved. Values are abstract
   (`add` follows the `Jtv.Promotion` table, `neg` keeps the carrier); strings,
   booleans, lists and reversal tokens are not modelled. Correspondence with
   `crates/jtv-core/src/typechecker.rs` is by inspection and by test
@@ -334,9 +334,13 @@ the 2026-11-01 receipt is superseded. Each row's grade is in §4, not here.
 | `Jtv/Typestate.agda:no-missing-token`, `sound`, `token-ready`; from
   `EchoResidueTypestate.Discipline` (`no-fault`, `sound`, `take-progress`) in
   `echo-types`
-| The model's rules, which the Rust checker does not implement yet. Top level only
+| The model's rules. The Rust checker follows them since 2026-12-29; no proof
+  relates the two, and agreement is tested (`tests/typestate_tokens.rs`: 16,000
+  generated programs, of which it accepts 760, each run under four settings of
+  its conditions). Top level only
   (D6); conditions are not evaluated; token names are separate from variable
-  names; copying a token and assigning over one are not modelled
+  names; moving a token and assigning over one, which the checker allows, are not
+  modelled
 
 | Type restoration: when a typed `reverse` has run, some record in the token's
   type describes what it did: each variable of the record that is set has its
@@ -714,6 +718,10 @@ recorded owner decision to adopt the backend at all.
 |===
 | Date | Change | By
 
+| 2026-12-29 | The Rust checker implements ADR-0020 D1–D6, and joins the types of
+  paths at top level (hole H28 fixed). No theorem changed: two comments in
+  `theory/agda/`, and the limits stated for `Jtv.Typestate` and `Jtv.ReturnType`.
+  | agent session, owner review pending
 | 2026-12-28 | Added `Jtv.Typestate` (Agda): the token rules of ADR-0020 as an instance
   of `EchoResidueTypestate` in `echo-types`, with no missing token and type
   restoration proved; no Lean or Rocq leg. 15 records added to `theorems.json`,

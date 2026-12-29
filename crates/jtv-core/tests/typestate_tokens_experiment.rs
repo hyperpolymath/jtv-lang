@@ -1,46 +1,38 @@
 // SPDX-License-Identifier: MPL-2.0
 //
-// Experiment for ADR-0020 (typestate reversal tokens). Not a feature test: the
-// rule below is a prototype that lives only in this file. The shipped checker
-// is unchanged.
+// Experiment for ADR-0020 (typestate reversal tokens): a small prototype of the
+// rules and of the alternatives that were measured and not chosen. The rules
+// that were chosen are now the shipped checker's (`typechecker.rs`), and this
+// file requires the two to agree on every program here. The prototype was
+// written first and shares no code with the checker, so it serves as a second
+// opinion on it.
 //
-// The shipped checker tracks reversal tokens in a side table and reasons about
-// which tokens *may* be live. ADR-0020 proposes to give a token a type instead:
-// `Tok[x: A => B]` says the block took `x` from type A to type B. `reverse tok`
-// needs `x` to have type B, gives it type A and uses the token up. Where two
-// paths meet, a token is live only if both paths leave it live.
+// A token has a type: `Tok[x: A => B]` says the block took `x` from type A to
+// type B. `reverse tok` needs `x` to have type B, gives it type A and uses the
+// token up. Where two paths meet, a token is live only if both paths leave it
+// live.
 //
-// This file runs the prototype over the 18,144 programs of
-// `reverse_gate_soundness.rs` in four variants and compares it with the shipped
-// checker and with what the interpreter does:
+// The first test runs the 18,144 programs of `reverse_gate_soundness.rs` in
+// four variants:
 //
 //   * affine: a token may be dropped (never reversed, or live on one path only);
 //   * linear: a token must be used exactly once on every path;
 //   * choice: affine, and a token live on both paths with different records
 //     keeps both, as `Tok[r1 | r2]` (the owner's choice for ADR-0020 D4,
-//     2026-12-25);
+//     2026-12-25, and what the shipped checker does);
 //   * paths: affine, and nothing is merged where paths meet. Measured for
 //     comparison only.
 //
-// The questions, and what the numbers pinned below answer:
+// No program any variant admits breaks the tokenless gate's promise or fails
+// at run time. The ADR also compares the variants with the checker as it was
+// before these rules, which cannot be repeated here.
 //
-//   1. Is the rule sound on these programs? Yes: no program any variant
-//      admits breaks the tokenless gate's promise.
-//   2. Does it rule out run-time token failures? Yes: every program any
-//      variant admits runs. The shipped checker admits programs that then
-//      fail with "token already consumed".
-//   3. What does it cost? The affine variant refuses programs the shipped
-//      checker admits and that run correctly; the counts are below.
-//   4. Does a choice of records win back the programs the affine variant
-//      loses for no run-time reason? Yes, all 96 of them.
-//   5. Does a checker that follows every path do better still? It admits 36
-//      more programs, all of which the shipped checker refuses too.
-//
-// A second test measures two rules for loops (ADR-0020 D5) over 504 families
+// The second test measures two rules for loops (ADR-0020 D5) over 504 families
 // of loop programs, each run for 0, 1 and 2 turns of the loop:
 //
 //   * equal: the tokens live at the end of the body are those live at its
-//     head (D5, the owner's choice of 2026-12-25);
+//     head (D5, the owner's choice of 2026-12-25, and what the shipped checker
+//     does);
 //   * meet: the head of a loop is treated like any place where paths meet.
 //
 // Both are sound on these programs. The meet rule admits 173 of the 193
@@ -238,8 +230,7 @@ impl Typestate {
     }
 
     /// `recorded` is set inside a token-bound block: the targets the block
-    /// records. An assignment there is run but not recorded, so `reverse tok`
-    /// does not undo it, and it may not change the type of a recorded target.
+    /// records with `+=` or `-=`. An assignment there may not change the type of a recorded target.
     fn stmt(
         &mut self,
         mut state: State,
@@ -254,7 +245,7 @@ impl Typestate {
                 };
                 if let Some(targets) = recorded {
                     if targets.contains(&a.target) && state.vars.get(&a.target) != Some(&ty) {
-                        return Err("an unrecorded assignment changes a recorded target's type");
+                        return Err("a branch assignment changes a recorded target's type");
                     }
                 }
                 state.vars.insert(a.target.clone(), ty);
@@ -461,62 +452,35 @@ fn run(prefix: &str, full: &str) -> Run {
     }
 }
 
-#[derive(Default, Debug, PartialEq)]
-struct Tally {
-    admitted: usize,
-    admitted_and_fails: usize,
-    admitted_and_unsound: usize,
-    /// Admitted by the shipped checker, refused here, and runs correctly.
-    lost_sound: usize,
-    /// Admitted by the shipped checker, refused here, and fails at run time.
-    lost_failing: usize,
-    /// Refused by the shipped checker, admitted here.
-    gained: usize,
-}
-
 #[test]
-fn typestate_tokens_against_the_shipped_checker_and_the_interpreter() {
+fn the_shipped_checker_is_the_choice_variant() {
     const MODES: [Mode; 4] = [Mode::Affine, Mode::Linear, Mode::Choice, Mode::Paths];
-    let mut shipped = Tally::default();
-    let mut tallies: [Tally; 4] = Default::default();
-    let mut reasons: [BTreeMap<&'static str, usize>; 4] = Default::default();
-    let mut lost_with_failing_twin = 0;
-    // The programs the affine variant loses for no run-time reason, and how
-    // many of them the choice and the paths variants admit.
-    let mut rebinding = (0, 0, 0);
-    let mut rebinding_reasons: BTreeMap<&'static str, usize> = BTreeMap::new();
+    let mut admitted = [0; 4];
     let mut widest = 1;
     // Admitted by the paths variant and refused by the choice variant, with
     // the choice variant's reason.
     let mut paths_only: BTreeMap<&'static str, usize> = BTreeMap::new();
     let programs = reverse_programs::programs();
-    let total = programs.len();
 
     for (prefix, full) in &programs {
         let program = parse_program(full).expect("parses");
-        let by_shipped = TypeChecker::new().check_program(&program).is_ok();
-        let outcome = run(prefix, full);
-        if by_shipped {
-            shipped.admitted += 1;
-            shipped.admitted_and_fails += usize::from(outcome == Run::Fails);
-            shipped.admitted_and_unsound += usize::from(outcome == Run::Unsound);
-        }
         let verdicts = MODES.map(|mode| typestate(&program, mode));
-        for ((verdict, tally), reasons) in verdicts.iter().zip(&mut tallies).zip(&mut reasons) {
-            match verdict {
-                Ok(states) => {
-                    widest = widest.max(*states);
-                    tally.admitted += 1;
-                    tally.admitted_and_fails += usize::from(outcome == Run::Fails);
-                    tally.admitted_and_unsound += usize::from(outcome == Run::Unsound);
-                    tally.gained += usize::from(!by_shipped);
-                }
-                Err(reason) if by_shipped && outcome == Run::Sound => {
-                    tally.lost_sound += 1;
-                    *reasons.entry(reason).or_default() += 1;
-                }
-                Err(_) => tally.lost_failing += usize::from(by_shipped),
+        let shipped = TypeChecker::new().check_program(&program);
+        assert_eq!(
+            shipped.is_ok(),
+            verdicts[2].is_ok(),
+            "the checker says {shipped:?}, the prototype {:?}:\n{full}",
+            verdicts[2]
+        );
+        for (verdict, admitted) in verdicts.iter().zip(&mut admitted) {
+            if let Ok(states) = verdict {
+                widest = widest.max(*states);
+                *admitted += 1;
             }
+        }
+        // Nothing any variant admits is unsound or fails.
+        if verdicts.iter().any(Result::is_ok) {
+            assert!(run(prefix, full) == Run::Sound, "{full}");
         }
         // Each variant after the affine one admits everything the one before
         // it admits (affine, choice, paths), leaving the linear one aside.
@@ -524,106 +488,16 @@ fn typestate_tokens_against_the_shipped_checker_and_the_interpreter() {
         assert!(verdicts[2].is_err() || verdicts[3].is_ok(), "{full}");
         if let (Err(reason), Ok(_)) = (verdicts[2], verdicts[3]) {
             *paths_only.entry(reason).or_default() += 1;
-            assert!(!by_shipped, "{full}");
-        }
-        if by_shipped && outcome == Run::Sound && verdicts[0].is_err() {
-            // The same program with the branch taken the other way.
-            let swap = |src: &str| {
-                src.replace("c == 0", "c == @")
-                    .replace("c == 1", "c == 0")
-                    .replace("c == @", "c == 1")
-            };
-            if run(&swap(prefix), &swap(full)) == Run::Fails {
-                lost_with_failing_twin += 1;
-            } else {
-                // A second block binds the token name again in one branch.
-                assert!(full.contains("{\n  reversible {\n    x += x"), "{full}");
-                rebinding.0 += 1;
-                rebinding.1 += usize::from(verdicts[2].is_ok());
-                rebinding.2 += usize::from(verdicts[3].is_ok());
-                if let Err(reason) = verdicts[2] {
-                    *rebinding_reasons.entry(reason).or_default() += 1;
-                }
-            }
         }
     }
-    let [affine, linear, choice, paths] = tallies;
-    let [affine_reasons, _, choice_reasons, paths_reasons] = reasons;
 
-    assert_eq!(total, 18_144);
-    // Questions 1 and 2: nothing any variant admits is unsound or fails.
-    for tally in [&affine, &linear, &choice, &paths] {
-        assert_eq!(
-            (tally.admitted_and_unsound, tally.admitted_and_fails),
-            (0, 0)
-        );
-    }
-    assert_eq!(shipped.admitted_and_unsound, 0);
-    // The shipped checker admits 336 programs that fail at run time with a
-    // consumed or missing token.
-    assert_eq!((shipped.admitted, shipped.admitted_and_fails), (2_092, 336));
-    // Question 3. Affine: refuses those 336, and 432 that run correctly here;
-    // admits 72 the shipped checker refuses.
-    assert_eq!(
-        (
-            affine.admitted,
-            affine.lost_failing,
-            affine.lost_sound,
-            affine.gained
-        ),
-        (1_396, 336, 432, 72)
-    );
-    // Every one of the 432 uses a token after a join the token did not
-    // survive. For 336, the same program with the branch taken the other way
-    // fails at run time: whether it runs depends on a value the checker cannot
-    // see. The other 96 run correctly either way: one branch binds the token
-    // name again, to a token of another type.
-    assert_eq!(
-        affine_reasons,
-        BTreeMap::from([("the token is not live", 432)])
-    );
-    assert_eq!(lost_with_failing_twin, 336);
-    // Linear: a token that is never used is refused, which is most programs.
-    assert_eq!(
-        (
-            linear.admitted,
-            linear.lost_failing,
-            linear.lost_sound,
-            linear.gained
-        ),
-        (204, 336, 1_552, 0)
-    );
-    // Question 4. Choice: admits all 96, and nothing else changes. What it
-    // still refuses of the shipped checker's sound programs is exactly the
-    // 336 that depend on a value the checker cannot see.
-    assert_eq!(rebinding, (96, 96, 96));
-    assert_eq!(
-        (
-            choice.admitted,
-            choice.lost_failing,
-            choice.lost_sound,
-            choice.gained
-        ),
-        (1_492, 336, 336, 72)
-    );
-    assert_eq!(
-        choice_reasons,
-        BTreeMap::from([("the token is not live", 336)])
-    );
-    // Question 5. Paths: admits 36 more, none of which the shipped checker
-    // admits. In each, the records of a choice disagree about the type before
-    // the block, so the choice variant no longer knows the target's type after
-    // `reverse tok`. It never carried more than two states here.
-    assert_eq!(
-        (
-            paths.admitted,
-            paths.lost_failing,
-            paths.lost_sound,
-            paths.gained
-        ),
-        (1_528, 336, 336, 108)
-    );
-    assert_eq!(paths_reasons, choice_reasons);
+    assert_eq!(programs.len(), 18_144);
+    // Affine, linear, choice, paths.
+    assert_eq!(admitted, [1_396, 204, 1_492, 1_528]);
+    // The 36 programs only the paths variant admits: the records of a choice
+    // disagree about the type before the block, so the choice variant no
+    // longer knows the target's type after `reverse tok`. It never carried
+    // more than two states here.
     assert_eq!(
         paths_only,
         BTreeMap::from([("the tokenless step is not over a known exact carrier", 36)])
@@ -690,27 +564,22 @@ fn loop_programs() -> Vec<(&'static str, [(String, String); 3])> {
     out
 }
 
-/// Per kind of loop body: families, families that are good, and for the shipped
-/// checker and each loop rule the families admitted and the admitted families
-/// that are not good.
+/// Per kind of loop body: families, families that are good, and families each
+/// loop rule admits.
 #[derive(Default, Debug, PartialEq, Clone, Copy)]
 struct LoopTally {
     families: usize,
     good: usize,
-    shipped: (usize, usize),
-    equal: (usize, usize),
-    meet: (usize, usize),
+    equal: usize,
+    meet: usize,
 }
 
 #[test]
-fn loop_rules_against_the_shipped_checker_and_the_interpreter() {
+fn the_shipped_checker_has_the_equality_rule_for_loops() {
     let mut by_kind: BTreeMap<&'static str, LoopTally> = BTreeMap::new();
     let mut refused_good: [BTreeMap<&'static str, usize>; 2] = Default::default();
     let families = loop_programs();
     let total = families.len();
-    // Families the shipped checker admits that are not good, by whether some
-    // number of turns breaks the gate's promise and whether some number fails.
-    let mut shipped_bad: BTreeMap<(bool, bool), usize> = BTreeMap::new();
 
     for (kind, family) in &families {
         let outcomes: Vec<Run> = family.iter().map(|(p, f)| run(p, f)).collect();
@@ -739,24 +608,15 @@ fn loop_rules_against_the_shipped_checker_and_the_interpreter() {
         // The meet rule admits everything the equality rule admits.
         assert!(equal.is_err() || meet.is_ok(), "{}", family[2].1);
 
-        if shipped.is_ok() && !good {
-            let unsound = outcomes.contains(&Run::Unsound);
-            let fails = outcomes.contains(&Run::Fails);
-            *shipped_bad.entry((unsound, fails)).or_default() += 1;
-        }
+        assert_eq!(shipped.is_ok(), equal.is_ok(), "{}", family[2].1);
+        // Both rules are sound here: a family either admits is good, that is,
+        // it runs for 0, 1 and 2 turns and keeps the gate's promise.
+        assert!(good || (equal.is_err() && meet.is_err()), "{}", family[2].1);
         let tally = by_kind.entry(kind).or_default();
         tally.families += 1;
         tally.good += usize::from(good);
-        for (verdict, count) in [
-            (shipped, &mut tally.shipped),
-            (equal, &mut tally.equal),
-            (meet, &mut tally.meet),
-        ] {
-            if verdict.is_ok() {
-                count.0 += 1;
-                count.1 += usize::from(!good);
-            }
-        }
+        tally.equal += usize::from(equal.is_ok());
+        tally.meet += usize::from(meet.is_ok());
         for (verdict, reasons) in [equal, meet].into_iter().zip(&mut refused_good) {
             if let (Err(reason), true) = (verdict, good) {
                 *reasons.entry(reason).or_default() += 1;
@@ -764,51 +624,34 @@ fn loop_rules_against_the_shipped_checker_and_the_interpreter() {
         }
     }
 
-    let row = |families, good, shipped, equal, meet| LoopTally {
+    let row = |families, good, equal, meet| LoopTally {
         families,
         good,
-        shipped,
         equal,
         meet,
     };
     assert_eq!(total, 504);
-    // 1. Both rules are sound here: no family either admits goes wrong for 0,
-    //    1 or 2 turns (the second number of each pair is 0).
-    // 2. The shipped checker admits 376 families and 204 of them go wrong.
-    // 3. Equality admits 125 of the 193 good families, the meet 173.
+    // Equality admits 125 of the 193 good families, the meet 173.
     assert_eq!(
         by_kind,
         BTreeMap::from([
-            ("nothing", row(36, 23, (29, 6), (23, 0), (23, 0))),
-            ("reverse", row(36, 0, (24, 24), (0, 0), (0, 0))),
-            ("abandon", row(36, 0, (29, 29), (0, 0), (0, 0))),
-            ("reverse in a branch", row(36, 0, (24, 24), (0, 0), (0, 0))),
-            ("bind and leave", row(72, 46, (59, 16), (27, 0), (40, 0))),
-            ("bind and reverse", row(72, 20, (42, 28), (6, 0), (20, 0))),
-            ("bind and abandon", row(72, 20, (59, 39), (5, 0), (18, 0))),
-            ("reverse and bind", row(72, 38, (51, 22), (32, 0), (32, 0))),
-            ("bind in a branch", row(72, 46, (59, 16), (32, 0), (40, 0))),
+            ("nothing", row(36, 23, 23, 23)),
+            ("reverse", row(36, 0, 0, 0)),
+            ("abandon", row(36, 0, 0, 0)),
+            ("reverse in a branch", row(36, 0, 0, 0)),
+            ("bind and leave", row(72, 46, 27, 40)),
+            ("bind and reverse", row(72, 20, 6, 20)),
+            ("bind and abandon", row(72, 20, 5, 18)),
+            ("reverse and bind", row(72, 38, 32, 32)),
+            ("bind in a branch", row(72, 46, 32, 40)),
         ])
     );
-    let sum = |f: &dyn Fn(&LoopTally) -> (usize, usize)| {
-        by_kind
-            .values()
-            .map(f)
-            .fold((0, 0), |a, b| (a.0 + b.0, a.1 + b.1))
-    };
-    assert_eq!(sum(&|t| (t.families, t.good)), (504, 193));
-    assert_eq!(sum(&|t| t.shipped), (376, 204));
-    assert_eq!(sum(&|t| t.equal), (125, 0));
-    assert_eq!(sum(&|t| t.meet), (173, 0));
-    // Of the 204, 192 fail at run time for some number of turns (a token that
-    // is used up, or was never bound), 10 break the tokenless gate's promise
-    // and 2 do both. The 12 are hole H28: the shipped checker takes a
-    // variable's type from the loop body even when the loop may not run.
+    let sum = |f: &dyn Fn(&LoopTally) -> usize| by_kind.values().map(f).sum::<usize>();
     assert_eq!(
-        shipped_bad,
-        BTreeMap::from([((false, true), 192), ((true, false), 10), ((true, true), 2)])
+        [sum(&|t| t.good), sum(&|t| t.equal), sum(&|t| t.meet)],
+        [193, 125, 173]
     );
-    // 4. What each rule refuses although it is good. Equality refuses 66
+    // What each rule refuses although it is good. Equality refuses 66
     //    families because the body leaves a token behind or binds one of
     //    another type. The meet refuses none for a token reason: all 20 turn on
     //    a variable whose type depends on how often the loop runs.

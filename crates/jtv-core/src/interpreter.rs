@@ -507,7 +507,7 @@ impl Interpreter {
         })?;
 
         // Remove the token variable (it's been consumed).
-        self.globals.remove(tok_name);
+        self.remove_variable(tok_name);
 
         // Apply inverses: build a ReverseTrace from the recorded ops and replay.
         let mut rev = ReversibleInterpreter::with_state(self.globals.clone());
@@ -541,7 +541,7 @@ impl Interpreter {
         };
 
         self.token_store.remove(&id);
-        self.globals.remove(tok_name);
+        self.remove_variable(tok_name);
 
         if self.trace_enabled {
             self.add_trace("abandon_token", &format!("discarded token #{}", id));
@@ -721,6 +721,15 @@ impl Interpreter {
         } else {
             self.globals.insert(name, value);
         }
+    }
+
+    /// Remove a variable from the scope that `set_variable` writes to. A token
+    /// used in a function must not take an outer token of the same name with it.
+    fn remove_variable(&mut self, name: &str) {
+        match self.call_stack.last_mut() {
+            Some(scope) => scope.remove(name),
+            None => self.globals.remove(name),
+        };
     }
 
     fn check_iteration_limit(&self) -> Result<()> {

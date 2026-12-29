@@ -98,8 +98,8 @@ assignable at all.
   call that fails or does not end. The model's semantics is lexical (ADR-0017
   D1–D3) while the interpreter still scopes dynamically; agreement on accepted
   bodies is tested, not proved. The caller's store must agree with the caller's
-  context, which the rules establish inside a function body and which is an
-  assumption at top level (hole H28). Values are abstract; strings, booleans,
+  context, which the rules establish inside a function body and which at top
+  level is tested, not proved (hole H28, fixed 2026-12-29). Values are abstract; strings, booleans,
   lists and reversal tokens are not modelled. Correspondence with
   `crates/jtv-core/src/typechecker.rs` is by inspection and by test
   (`crates/jtv-core/tests/return_types.rs`). This is not the Lean `JtvTypes`
@@ -128,8 +128,8 @@ assignable at all.
   and snapshots, as in `reversible.rs`. The example programs show a promotion
   undone, and five programs that a run shows to be wrong and the rules refuse.
   Types only, not values; partial correctness; top level only (D6). The rules
-  are declarative and nothing relates them to the Rust checker, which does not
-  implement ADR-0020 yet.
+  are declarative. The Rust checker follows them; no proof relates the two, and
+  agreement is tested (`crates/jtv-core/tests/typestate_tokens.rs`).
 | None yet; no Rocq counterpart either
 |===
 

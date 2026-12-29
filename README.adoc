@@ -201,12 +201,12 @@ reverse tok       // undoes the block: x -= value
   *carrier* (e.g. a non-self-referential `float` addition) record no prior value,
   so their restoration is not exact — see `spec/jtv_v2_type_system_corrected.adoc`
   §9.
-* `ReversalToken` is consumed at runtime: `reverse tok` errors on a token it
-  cannot find, so the log cannot be replayed twice. `abandon tok` does *not*
-  check, so a token reached twice through aliasing is not rejected; and no static
-  linear typing exists yet (`ReversalToken<S>` is designed). Treat linearity as a
-  *convention the interpreter mostly keeps*, not a guarantee — the type system
-  does not enforce it and an embedder may clone the token value.
+* The checker gives a token a type, `Tok[x: Int => Rational]`, which says what the
+  block did to each variable. `reverse tok` and `abandon tok` need a live token and
+  use it up, so `jtv check` refuses a program that may use one twice or not have
+  it. A token may be left unused. The rules are ADR-0020; they are proved for a
+  model in Agda, and the checker is tested against the interpreter, not proved. A
+  host that runs a program without checking it gets a run-time error instead.
 * Cross-agent `Send` inside `reversible { }` is a *specified* static error; the
   `irreversible { }` escape hatch is designed but not yet implemented in the
   grammar.

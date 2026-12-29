@@ -23,7 +23,31 @@ pub enum Type {
     List(Box<Type>),
     Tuple(Vec<Type>),
     Function(Vec<Type>, Box<Type>, EffectGrade),
+    /// A live reversal token, `Tok[r1 | r2 | ...]`: the records of the blocks
+    /// it may have come from (ADR-0020). Sorted, without repeats, never empty.
+    Token(Vec<TokenRecord>),
     Any, // For type inference placeholder
+}
+
+/// What one token-bound block did to the types of the variables it recorded:
+/// `x: before => after, ...`, one entry per variable, in order of name.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TokenRecord(Vec<(String, Type, Type)>);
+
+impl TokenRecord {
+    fn get(&self, name: &str) -> Option<&(String, Type, Type)> {
+        self.0.iter().find(|(target, _, _)| target == name)
+    }
+}
+
+impl std::fmt::Display for TokenRecord {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        for (i, (name, before, after)) in self.0.iter().enumerate() {
+            let sep = if i > 0 { ", " } else { "" };
+            write!(f, "{sep}{name}: {before} => {after}")?;
+        }
+        Ok(())
+    }
 }
 
 impl Type {
@@ -58,6 +82,9 @@ impl Type {
     /// Get the result type of adding two types
     pub fn add_result(&self, other: &Type) -> Option<Type> {
         match (self, other) {
+            // A token is not a number, whatever the other operand is.
+            (Type::Token(_), _) | (_, Type::Token(_)) => None,
+
             // Same types
             (Type::Int, Type::Int) => Some(Type::Int),
             (Type::Float, Type::Float) => Some(Type::Float),
@@ -174,6 +201,14 @@ impl std::fmt::Display for Type {
                 }
                 write!(f, ") -> {}", ret)
             }
+            Type::Token(records) => {
+                write!(f, "Tok[")?;
+                for (i, record) in records.iter().enumerate() {
+                    let sep = if i > 0 { " | " } else { "" };
+                    write!(f, "{sep}{record}")?;
+                }
+                write!(f, "]")
+            }
             Type::Any => write!(f, "Any"),
         }
     }
@@ -217,17 +252,26 @@ impl Default for TypeEnv {
     }
 }
 
-/// The variable types where two paths through a function body meet. A
-/// variable survives only when both paths assign it, so a read after the
-/// join never falls through to a caller's frame (ADR-0017 D5), and it keeps
-/// a type only when the paths agree; otherwise its type is unknown.
-fn join_vars(a: &HashMap<String, Type>, b: &HashMap<String, Type>) -> HashMap<String, Type> {
-    a.iter()
-        .filter_map(|(name, ty)| {
-            let other = b.get(name)?;
-            let joined = if ty == other { ty.clone() } else { Type::Any };
-            Some((name.clone(), joined))
-        })
+/// The type of a variable where two paths meet (ADR-0020 D4). It keeps a type
+/// both paths agree on, and a token live on both keeps the records of both:
+/// `Tok[r1]` and `Tok[r2]` meet as `Tok[r1 | r2]`. Otherwise it is unknown.
+fn join_types(a: &Type, b: &Type) -> Type {
+    match (a, b) {
+        _ if a == b => a.clone(),
+        (Type::Token(left), Type::Token(right)) => {
+            let mut records = left.clone();
+            records.extend(right.iter().filter(|r| !left.contains(r)).cloned());
+            records.sort_by_cached_key(ToString::to_string);
+            Type::Token(records)
+        }
+        _ => Type::Any,
+    }
+}
+
+/// The live tokens among `vars`, with their types.
+fn tokens(vars: &HashMap<String, Type>) -> HashMap<&String, &Type> {
+    vars.iter()
+        .filter(|(_, ty)| matches!(ty, Type::Token(_)))
         .collect()
 }
 
@@ -250,49 +294,18 @@ fn definitely_returns(stmts: &[ControlStmt]) -> bool {
     })
 }
 
-/// What one token-bound block did to the types of its direct targets:
-/// `(target, type before the block, type after it)`.
-type TokenRecord = Vec<(String, Type, Type)>;
-
 /// Type checker for JtV programs
 pub struct TypeChecker {
     env: TypeEnv,
     errors: Vec<JtvError>,
-    /// For each reversal token name, the records of every block the live
-    /// token may have come from. A record holds, for each direct target of its
-    /// block, the type the target had before the block and the type the block
-    /// left it with. `reverse tok` restores the old value at run time, carrier
-    /// included, so the checker restores the type with it, but only while the
-    /// target still has the type the block left.
-    ///
-    /// There is more than one record when a block that may not run (one in a
-    /// branch or a loop) binds a name that already has a record: the token is
-    /// then the new one on the path where the block ran and the old one
-    /// otherwise.
-    token_types: HashMap<String, Vec<TokenRecord>>,
-    /// While an `if` inside a token-bound block is being checked: the targets
-    /// that block records, with the type each must keep. Empty otherwise.
-    guarded: Vec<(String, Type)>,
-    /// How many branches or loop bodies enclose the statement being checked.
-    /// Inside one, a statement may or may not run.
-    conditional_depth: usize,
+    /// The variable types at each `return` met in the top-level statement being
+    /// checked. The interpreter goes on with the next top-level statement after
+    /// one, so these paths meet where the statement ends.
+    returns: Vec<HashMap<String, Type>>,
     /// While a function body is being checked: the function's name and the
     /// return type it declares (`Unit` when it declares none). `None` at top
     /// level.
     current_fn: Option<(String, Type)>,
-}
-
-/// The variables that assignments directly in the branches of a reversible
-/// `if` set. The runtime refuses any other statement there.
-fn branch_targets(if_stmt: &IfStmt) -> impl Iterator<Item = &String> {
-    if_stmt
-        .then_branch
-        .iter()
-        .chain(if_stmt.else_branch.iter().flatten())
-        .filter_map(|stmt| match stmt {
-            ControlStmt::Assignment(assign) => Some(&assign.target),
-            _ => None,
-        })
 }
 
 impl TypeChecker {
@@ -300,9 +313,7 @@ impl TypeChecker {
         TypeChecker {
             env: TypeEnv::new(),
             errors: vec![],
-            token_types: HashMap::new(),
-            guarded: Vec::new(),
-            conditional_depth: 0,
+            returns: vec![],
             current_fn: None,
         }
     }
@@ -453,6 +464,9 @@ impl TypeChecker {
             TopLevel::Function(func) => self.check_function(func),
             TopLevel::Control(stmt) => {
                 self.check_control_stmt(stmt)?;
+                for vars in std::mem::take(&mut self.returns) {
+                    self.env.vars = self.join_vars(&vars, &self.env.vars);
+                }
                 Ok(())
             }
             // ExternCoproc blocks have no JtV-side type-checking obligation
@@ -466,10 +480,6 @@ impl TypeChecker {
     fn check_function(&mut self, func: &FunctionDecl) -> Result<()> {
         // Create new scope with parameters
         let old_env = self.env.clone();
-        // Token records are scoped like variables: a block in this body must
-        // not replace or consume the record of an outer token of the same
-        // name.
-        let old_tokens = self.token_types.clone();
 
         // A body sees its parameters and its own locals, nothing else
         // (ADR-0017 D1, D5). The interpreter still scopes dynamically, so a
@@ -509,40 +519,52 @@ impl TypeChecker {
         // Restore environment
         self.current_fn = outer_fn;
         self.env = old_env;
-        self.token_types = old_tokens;
         checked
     }
 
-    /// Check the statements of a branch or a loop body, which may not run.
-    fn check_conditional_body(&mut self, stmts: &[ControlStmt]) -> Result<()> {
-        self.conditional_depth += 1;
-        let checked = stmts
+    fn check_stmts(&mut self, stmts: &[ControlStmt]) -> Result<()> {
+        stmts
             .iter()
-            .try_for_each(|stmt| self.check_control_stmt(stmt));
-        self.conditional_depth -= 1;
-        checked
+            .try_for_each(|stmt| self.check_control_stmt(stmt))
     }
 
-    /// Give `name` the type `ty`, unless `name` is a guarded target and `ty`
-    /// is not the type it must keep.
+    /// The variable types where two paths meet.
     ///
-    /// An assignment in an `if` branch of a token-bound block may not run. If
-    /// it gives a recorded target another type, the types the block leaves
-    /// depend on which path ran, and no single recorded type is right. The
-    /// check is made at every statement that sets a type, on every path, not
-    /// on the net effect of the `if`: an `else` branch that sets the type back
-    /// does not undo what the `then` branch did at run time.
-    fn set_var_guarded(&mut self, name: &str, ty: Type) -> Result<()> {
-        if let Some((_, kept)) = self.guarded.iter().find(|(target, _)| target == name) {
-            if *kept != ty {
-                return Err(JtvError::TypeError(format!(
-                    "an `if` branch in a reversible block gives `{name}` the type {ty}, \
-                     but the block also updates `{name}` (type {kept}) with `+=` or `-=`; \
-                     reversing the block's token could not restore it"
-                )));
-            }
+    /// A variable set on one path only is dropped in a function body, so a read
+    /// after the join never falls through to a caller's frame (ADR-0017 D5). At
+    /// top level it stays readable, with an unknown type, unless it is a token:
+    /// that is live on one path only, so it is dropped (ADR-0020 D4).
+    fn join_vars(
+        &self,
+        a: &HashMap<String, Type>,
+        b: &HashMap<String, Type>,
+    ) -> HashMap<String, Type> {
+        let mut joined = HashMap::new();
+        for (name, ty) in a
+            .iter()
+            .chain(b.iter().filter(|(n, _)| !a.contains_key(*n)))
+        {
+            let ty = match (a.get(name), b.get(name)) {
+                (Some(left), Some(right)) => join_types(left, right),
+                _ if self.current_fn.is_some() || matches!(ty, Type::Token(_)) => continue,
+                _ => Type::Any,
+            };
+            joined.insert(name.clone(), ty);
         }
-        self.env.set_var(name.to_string(), ty);
+        joined
+    }
+
+    /// Check two paths from here, each by its own function, and join them.
+    fn check_paths(
+        &mut self,
+        then: impl FnOnce(&mut Self) -> Result<()>,
+        otherwise: impl FnOnce(&mut Self) -> Result<()>,
+    ) -> Result<()> {
+        let before = self.env.vars.clone();
+        then(self)?;
+        let after_then = std::mem::replace(&mut self.env.vars, before);
+        otherwise(self)?;
+        self.env.vars = self.join_vars(&after_then, &self.env.vars);
         Ok(())
     }
 
@@ -551,7 +573,8 @@ impl TypeChecker {
         // Inside a function body the interpreter runs a reversible block, and
         // `reverse tok`, on a copy of the globals and then writes every global
         // into the current frame. Afterwards any local may hold a global's
-        // value, so no local type is known.
+        // value, so no local type is known, and no token of the body is known
+        // to be live. The block's own token is bound after that, so it is.
         if self.current_fn.is_some()
             && matches!(
                 stmt,
@@ -560,34 +583,116 @@ impl TypeChecker {
                     | ControlStmt::ReverseToken(_)
             )
         {
-            for ty in self.env.vars.values_mut() {
-                *ty = Type::Any;
+            let bound = match stmt {
+                ControlStmt::ReversibleBlock(rb) => rb.token_binding.as_ref(),
+                _ => None,
+            };
+            for (name, ty) in self.env.vars.iter_mut() {
+                if Some(name) != bound {
+                    *ty = Type::Any;
+                }
             }
         }
         Ok(())
     }
 
-    /// Check a loop body in a function to a fixed point. The body may run any
-    /// number of times, including none, so the types at the head of the loop
-    /// are the join of the types before it and the types after an iteration.
-    /// Each round keeps or weakens the head, so the rounds end.
+    /// Check a loop body to a fixed point. The body may run any number of
+    /// times, including none, so the types at the head of the loop are the join
+    /// of the types before it and the types after an iteration. Each round
+    /// keeps or weakens the head, so the rounds end.
+    ///
+    /// The body must leave the live tokens as it found them (ADR-0020 D5).
     fn check_loop(&mut self, loop_var: Option<&str>, body: &[ControlStmt]) -> Result<()> {
         let mut head = self.env.vars.clone();
-        let tokens = self.token_types.clone();
         loop {
             self.env.vars = head.clone();
-            self.token_types = tokens.clone();
             if let Some(var) = loop_var {
-                self.set_var_guarded(var, Type::Int)?;
+                self.env.set_var(var.to_string(), Type::Int);
             }
-            self.check_conditional_body(body)?;
-            let joined = join_vars(&head, &self.env.vars);
+            self.check_stmts(body)?;
+            let (at_head, at_end) = (tokens(&head), tokens(&self.env.vars));
+            let mut names: Vec<_> = at_head.keys().chain(at_end.keys()).collect();
+            names.sort();
+            if let Some(tok) = names.iter().find(|n| at_head.get(**n) != at_end.get(**n)) {
+                return Err(JtvError::TypeError(format!(
+                    "a loop body must leave reversal tokens as it found them, but this one \
+                     starts with {} and ends with {}: reverse or abandon in the body the \
+                     tokens it binds, and leave the others alone",
+                    live_or_not(tok, at_head.get(**tok)),
+                    live_or_not(tok, at_end.get(**tok)),
+                )));
+            }
+            let joined = self.join_vars(&head, &self.env.vars);
             if joined == head {
                 self.env.vars = joined;
                 return Ok(());
             }
             head = joined;
         }
+    }
+
+    /// Check an assignment in an `if` branch of a reversible block. The runtime
+    /// allows no other statement there.
+    ///
+    /// Under a token the variable must have a type and keep it: `reverse tok`
+    /// brings its old value back, and the types after the block would otherwise
+    /// depend on which branch ran (ADR-0020 D2; `Jtv.Typestate` `keep`). This is
+    /// asked of every assignment, not of the branch as a whole.
+    fn check_branch_assignment(&mut self, stmt: &ControlStmt, token_bound: bool) -> Result<()> {
+        let ControlStmt::Assignment(Assignment {
+            target,
+            value: Expr::Data(value),
+        }) = stmt
+        else {
+            return Err(JtvError::TypeError(
+                "an `if` branch in a reversible block may contain only assignments of data \
+                 expressions"
+                    .to_string(),
+            ));
+        };
+        let ty = self.infer_data_expr(value)?;
+        // There is no old value to go back to.
+        let Some(current) = self.env.get_var(target).cloned() else {
+            return Err(JtvError::UndefinedVariable(target.clone()));
+        };
+        if matches!(ty, Type::Token(_)) || matches!(current, Type::Token(_)) {
+            return Err(JtvError::TypeError(format!(
+                "a reversible block may not move or overwrite a reversal token (`{target}`)"
+            )));
+        }
+        // In a function body every local becomes unknown after the block, so
+        // there an unknown target restores nothing.
+        let unknown = current == Type::Any;
+        if token_bound && !(unknown && self.current_fn.is_some()) {
+            if unknown {
+                return Err(unknown_in_block(target));
+            }
+            if ty != current {
+                return Err(JtvError::TypeError(format!(
+                    "an `if` branch in a reversible block gives `{target}` the type {ty}, but \
+                     it had type {current}; reversing the block's token could not restore it"
+                )));
+            }
+        }
+        self.env.set_var(target.clone(), ty);
+        Ok(())
+    }
+
+    /// Remove `tok` from the environment and return the records it may hold.
+    fn use_token(&mut self, tok: &str, action: &str) -> Result<Vec<TokenRecord>> {
+        if let Some(Type::Token(_)) = self.env.get_var(tok) {
+            if let Some(Type::Token(records)) = self.env.vars.remove(tok) {
+                return Ok(records);
+            }
+        }
+        let why = match self.env.get_var(tok) {
+            Some(Type::Any) => "what it holds is not known at this point".to_string(),
+            Some(other) => format!("it has type {other}"),
+            None => "it was never bound, has been used, or is live on some paths only".to_string(),
+        };
+        Err(JtvError::TypeError(format!(
+            "cannot {action} `{tok}`: it is not a live reversal token here; {why}"
+        )))
     }
 
     fn check_control_stmt_typed(&mut self, stmt: &ControlStmt) -> Result<()> {
@@ -597,37 +702,29 @@ impl TypeChecker {
                     Expr::Data(expr) => self.infer_data_expr(expr)?,
                     Expr::Control(expr) => self.infer_control_expr(expr)?,
                 };
-                self.set_var_guarded(&assign.target, ty)
+                // A token cannot be copied: assigning it to another name moves
+                // it (ADR-0020 D3).
+                if let (Type::Token(_), Expr::Data(DataExpr::Identifier(from))) =
+                    (&ty, &assign.value)
+                {
+                    self.env.vars.remove(from);
+                }
+                self.env.set_var(assign.target.clone(), ty);
+                Ok(())
             }
             ControlStmt::If(if_stmt) => {
                 // Condition must be evaluable
                 self.infer_control_expr(&if_stmt.condition)?;
 
-                // At top level the checker keeps the last assignment it saw
-                // on any path (hole H28). In a function body the two paths
-                // are joined, so a declared return type holds on both.
-                if self.current_fn.is_none() {
-                    self.check_conditional_body(&if_stmt.then_branch)?;
-                    if let Some(else_branch) = &if_stmt.else_branch {
-                        self.check_conditional_body(else_branch)?;
-                    }
-                    return Ok(());
-                }
-                let before = self.env.vars.clone();
-                self.check_conditional_body(&if_stmt.then_branch)?;
-                let after_then = std::mem::replace(&mut self.env.vars, before);
-                if let Some(else_branch) = &if_stmt.else_branch {
-                    self.check_conditional_body(else_branch)?;
-                }
-                self.env.vars = join_vars(&after_then, &self.env.vars);
-                Ok(())
+                let other = if_stmt.else_branch.as_deref().unwrap_or(&[]);
+                self.check_paths(
+                    |c| c.check_stmts(&if_stmt.then_branch),
+                    |c| c.check_stmts(other),
+                )
             }
             ControlStmt::While(while_stmt) => {
                 self.infer_control_expr(&while_stmt.condition)?;
-                if self.current_fn.is_some() {
-                    return self.check_loop(None, &while_stmt.body);
-                }
-                self.check_conditional_body(&while_stmt.body)
+                self.check_loop(None, &while_stmt.body)
             }
             ControlStmt::For(for_stmt) => {
                 // Range endpoints must be integers
@@ -647,14 +744,8 @@ impl TypeChecker {
                     )));
                 }
 
-                if self.current_fn.is_some() {
-                    return self.check_loop(Some(&for_stmt.variable), &for_stmt.body);
-                }
-
                 // Loop variable is Int
-                self.set_var_guarded(&for_stmt.variable, Type::Int)?;
-
-                self.check_conditional_body(&for_stmt.body)
+                self.check_loop(Some(&for_stmt.variable), &for_stmt.body)
             }
             ControlStmt::Return(expr) => {
                 let returned = match expr {
@@ -673,6 +764,8 @@ impl TypeChecker {
                              but returns {returned}"
                         )));
                     }
+                } else {
+                    self.returns.push(self.env.vars.clone());
                 }
                 Ok(())
             }
@@ -704,7 +797,7 @@ impl TypeChecker {
                 }
                 self.check_echo_admissible(&block.body)?;
                 for stmt in &block.body {
-                    self.check_reversible_stmt(stmt)?;
+                    self.check_reversible_stmt(stmt, false)?;
                 }
                 Ok(())
             }
@@ -726,176 +819,59 @@ impl TypeChecker {
                 } else {
                     self.check_echo_admissible(&rb.body)?;
                 }
-                // The types the block's targets have now, which is what
-                // `reverse tok` will bring back. Direct `+=`/`-=` steps and
-                // assignments in `if` branches are both recorded at run time.
-                let mut before: Vec<(String, Type)> = Vec::new();
+                let before = self.env.vars.clone();
                 for stmt in &rb.body {
-                    match stmt {
-                        ReversibleStmt::AddAssign(target, _)
-                        | ReversibleStmt::SubAssign(target, _) => {
-                            if let Some(ty) = self.env.get_var(target) {
-                                before.push((target.clone(), ty.clone()));
-                            }
-                        }
-                        ReversibleStmt::If(if_stmt) => {
-                            for target in branch_targets(if_stmt) {
-                                match self.env.get_var(target) {
-                                    // In a function body every local becomes
-                                    // `Any` after the block, so an `Any`
-                                    // target needs no guard there.
-                                    Some(Type::Any) if self.current_fn.is_some() => {}
-                                    Some(ty) => before.push((target.clone(), ty.clone())),
-                                    // With no old value there is nothing for
-                                    // `reverse tok` to restore.
-                                    None if rb.token_binding.is_some() => {
-                                        return Err(JtvError::UndefinedVariable(target.clone()))
-                                    }
-                                    None => {}
-                                }
-                            }
-                        }
-                    }
+                    self.check_reversible_stmt(stmt, rb.token_binding.is_some())?;
                 }
-                for stmt in &rb.body {
-                    // Only token-bound blocks restore types at `reverse tok`,
-                    // so only their `if` statements are guarded (see
-                    // `set_var_guarded`). Each recorded target must keep, on
-                    // every path through the `if`, the type it has when the
-                    // `if` begins.
-                    if rb.token_binding.is_some() && matches!(stmt, ReversibleStmt::If(_)) {
-                        let kept: Vec<(String, Type)> = before
-                            .iter()
-                            .filter_map(|(target, _)| {
-                                Some((target.clone(), self.env.get_var(target)?.clone()))
-                            })
-                            .collect();
-                        // A token-bound block nested in a branch of another
-                        // adds its guards to the enclosing ones; it does not
-                        // replace them. The enclosing entries stay first,
-                        // because `set_var_guarded` takes the first match.
-                        let mut scoped = self.guarded.clone();
-                        scoped.extend(kept);
-                        let outer = std::mem::replace(&mut self.guarded, scoped);
-                        let checked = self.check_reversible_stmt(stmt);
-                        self.guarded = outer;
-                        checked?;
-                    } else {
-                        self.check_reversible_stmt(stmt)?;
-                    }
-                }
-                if let Some(tok) = &rb.token_binding {
-                    // One entry per target, however many steps update it:
-                    // every entry holds the type before the whole block, and
-                    // a second one would be compared with the type the first
-                    // had just restored.
-                    let mut recorded: TokenRecord = Vec::new();
-                    for (target, ty) in before {
-                        if recorded.iter().any(|(seen, _, _)| *seen == target) {
-                            continue;
-                        }
-                        if let Some(after) = self.env.get_var(&target).cloned() {
-                            recorded.push((target, ty, after));
-                        }
-                    }
-                    // Where this block is sure to run, the name now holds its
-                    // token and nothing else. In a branch or a loop it may not
-                    // run, and a token bound earlier under the same name may
-                    // still be the live one, so its record is kept alongside.
-                    let live = self.token_types.entry(tok.clone()).or_default();
-                    if self.conditional_depth == 0 {
-                        live.clear();
-                    }
-                    live.push(recorded);
-                }
+                let Some(tok) = &rb.token_binding else {
+                    return Ok(());
+                };
+                // One entry per variable, however many steps update it: the
+                // type before the whole block, and the type after it.
+                let recorded: Vec<(String, Type, Type)> = block_targets(&rb.body)
+                    .into_iter()
+                    .filter_map(|x| {
+                        let (was, is) = (before.get(x)?, self.env.get_var(x)?);
+                        Some((x.clone(), was.clone(), is.clone()))
+                    })
+                    .collect();
+                self.env
+                    .set_var(tok.clone(), Type::Token(vec![TokenRecord(recorded)]));
                 Ok(())
             }
             ControlStmt::ReverseToken(tok) => {
-                // tok must be bound; we can't verify it's a ReversalToken statically
-                // (the variable may be assigned at runtime). Accept unconditionally.
-                //
-                // Reversing restores each target's old value and carrier, so
-                // its type goes back too. Leaving the promoted type in place
-                // is unsound, not merely strict: after `Int += 1/2` and
-                // `reverse tok` the variable is an Int again, and a tokenless
-                // `reverse { x += 1/2 }` graded as Rational += Rational would
-                // be admitted while it promotes at run time. Every entry was
-                // read before the block's first step.
-                //
-                // That holds only while the target still has the type the
-                // block left it with. If it was reassigned to another type in
-                // between, the recorded inverse is applied to a value the block
-                // never produced, and the carrier it leaves depends on which
-                // inverse was recorded: a snapshot brings back the old carrier,
-                // an arithmetic inverse keeps the new one. The checker cannot
-                // tell which, so it rejects the reversal instead of guessing.
-                //
-                // The record is dropped only where this statement is sure to
-                // run. In a branch or a loop the token may still be live
-                // afterwards, and a later `reverse tok` must be checked
-                // against the same record. On the path where this one did
-                // run, that later reversal fails at run time (the token is
-                // gone), so keeping the record admits nothing wrong.
-                let sure_to_run = self.conditional_depth == 0;
-                let records = if sure_to_run {
-                    self.token_types.remove(tok)
-                } else {
-                    self.token_types.get(tok).cloned()
-                }
-                .unwrap_or_default();
-                // The type afterwards is known exactly only when this
-                // reversal is sure to run and the token can have come from
-                // one block only. Otherwise it depends on the path: on
-                // whether the reversal ran, or on which block bound the
-                // token. That is harmless only if no candidate block changed
-                // a type, so that every path leaves the same types.
-                let one_candidate = records.len() == 1;
-                for recorded in records {
-                    if !sure_to_run || !one_candidate {
-                        if let Some((target, before, after)) =
-                            recorded.iter().find(|(_, before, after)| before != after)
-                        {
-                            let why = if sure_to_run {
-                                "the token may come from more than one reversible block"
-                            } else {
-                                "whether this reversal runs is not known when checking"
-                            };
-                            return Err(JtvError::TypeError(format!(
-                                "cannot reverse `{tok}` here: a block that binds it changed \
-                                 `{target}` from {before} to {after}, and {why}"
-                            )));
-                        }
-                    }
-                    for (target, before, after) in recorded {
-                        if self.env.get_var(&target) != Some(&after) {
-                            return Err(JtvError::TypeError(format!(
-                                "cannot reverse `{tok}`: `{target}` had type {after} when its \
-                                 reversible block ended and has been given another type since"
-                            )));
-                        }
-                        self.set_var_guarded(&target, before)?;
+                // ADR-0020 D3; `Jtv.Typestate` `c-reverse`. The run time brings
+                // each recorded variable's old value and carrier back, so its
+                // type goes back too, provided it still has the type the block
+                // left it with. After another assignment the carrier would
+                // depend on which inverse was recorded: a snapshot brings the
+                // old one back, an arithmetic inverse keeps the new one.
+                let records = self.use_token(tok, "reverse")?;
+                for (target, _, after) in records.iter().flat_map(|r| &r.0) {
+                    if self.env.get_var(target) != Some(after) {
+                        return Err(JtvError::TypeError(format!(
+                            "cannot reverse `{tok}`: `{target}` had type {after} when its \
+                             reversible block ended and may have another type now"
+                        )));
                     }
                 }
-                Ok(())
-            }
-            ControlStmt::AbandonToken(tok) => {
-                // An abandoned token is never reversed, so its record is dead,
-                // but only where the `abandon` is sure to run. In a branch or
-                // a loop the token may still be live afterwards; dropping the
-                // record there would let a later `reverse tok` bring back a
-                // type the checker no longer knows about. On the path where
-                // the `abandon` did run, that reversal fails at run time.
-                if self.conditional_depth == 0 {
-                    self.token_types.remove(tok);
+                // Which record the token holds is not known before the program
+                // runs, so a variable gets the type they agree on, or none.
+                let mut restored: HashMap<String, Type> = HashMap::new();
+                for (target, _, _) in records.iter().flat_map(|r| &r.0) {
+                    let types = records.iter().filter_map(|r| match r.get(target) {
+                        Some((_, before, _)) => Some(before),
+                        None => self.env.get_var(target),
+                    });
+                    if let Some(ty) = types.cloned().reduce(|a, b| join_types(&a, &b)) {
+                        restored.insert(target.clone(), ty);
+                    }
                 }
+                self.env.vars.extend(restored);
                 Ok(())
             }
-            ControlStmt::Block(stmts) => {
-                for stmt in stmts {
-                    self.check_control_stmt(stmt)?;
-                }
-                Ok(())
-            }
+            ControlStmt::AbandonToken(tok) => self.use_token(tok, "abandon").map(|_| ()),
+            ControlStmt::Block(stmts) => self.check_stmts(stmts),
         }
     }
 
@@ -984,11 +960,24 @@ impl TypeChecker {
         Ok(())
     }
 
-    fn check_reversible_stmt(&mut self, stmt: &ReversibleStmt) -> Result<()> {
+    fn check_reversible_stmt(&mut self, stmt: &ReversibleStmt, token_bound: bool) -> Result<()> {
         match stmt {
             ReversibleStmt::AddAssign(target, expr) | ReversibleStmt::SubAssign(target, expr) => {
                 let expr_ty = self.infer_data_expr(expr)?;
-                let target_ty = self.env.get_var(target).cloned().unwrap_or(Type::Any);
+                let target_ty = match self.env.get_var(target) {
+                    Some(ty) => ty.clone(),
+                    None if token_bound => return Err(JtvError::UndefinedVariable(target.clone())),
+                    None => Type::Any,
+                };
+                // ADR-0020 D2: a token's type says what the block did to each
+                // variable, so the types have to be known. In a function body
+                // no local type is known after the block, and none is claimed.
+                if token_bound
+                    && self.current_fn.is_none()
+                    && (target_ty == Type::Any || expr_ty == Type::Any)
+                {
+                    return Err(unknown_in_block(target));
+                }
 
                 let Some(result_ty) = target_ty.add_result(&expr_ty) else {
                     return Err(JtvError::TypeError(format!(
@@ -1001,21 +990,21 @@ impl TypeChecker {
                 // block is graded against the carrier the variable now has:
                 // after a token-bound `x += 0.5` an Int `x` holds a Float, and
                 // a tokenless `reverse { x += 1 }` must not be graded as Int.
-                // An `Any` target stays `Any`. `reverse tok` restores the old
-                // value and carrier at run time, and the `ReverseToken` arm
-                // restores the type to match.
+                // An `Any` target stays `Any`.
                 if target_ty != Type::Any {
-                    self.set_var_guarded(target, result_ty)?;
+                    self.env.set_var(target.clone(), result_ty);
                 }
                 Ok(())
             }
             ReversibleStmt::If(if_stmt) => {
                 self.infer_control_expr(&if_stmt.condition)?;
-                self.check_conditional_body(&if_stmt.then_branch)?;
-                if let Some(else_branch) = &if_stmt.else_branch {
-                    self.check_conditional_body(else_branch)?;
-                }
-                Ok(())
+                let branch = |stmts: &[ControlStmt], c: &mut Self| {
+                    stmts
+                        .iter()
+                        .try_for_each(|s| c.check_branch_assignment(s, token_bound))
+                };
+                let other = if_stmt.else_branch.as_deref().unwrap_or(&[]);
+                self.check_paths(|c| branch(&if_stmt.then_branch, c), |c| branch(other, c))
             }
         }
     }
@@ -1089,6 +1078,7 @@ impl TypeChecker {
                     // Check argument types
                     for (arg, expected_ty) in call.args.iter().zip(param_types.iter()) {
                         let arg_ty = self.infer_data_expr(arg)?;
+                        refuse_token(&arg_ty, "passed to a function")?;
                         // The interpreter binds the argument value to the
                         // parameter unchanged. A parameter therefore holds its
                         // declared type only when the argument has exactly that
@@ -1112,6 +1102,7 @@ impl TypeChecker {
                     Ok(Type::List(Box::new(Type::Any)))
                 } else {
                     let first_ty = self.infer_data_expr(&elements[0])?;
+                    refuse_token(&first_ty, "put in a list")?;
                     // Check all elements have compatible types
                     for elem in &elements[1..] {
                         let elem_ty = self.infer_data_expr(elem)?;
@@ -1128,7 +1119,11 @@ impl TypeChecker {
             DataExpr::Tuple(elements) => {
                 let types: Result<Vec<Type>> =
                     elements.iter().map(|e| self.infer_data_expr(e)).collect();
-                Ok(Type::Tuple(types?))
+                let types = types?;
+                for ty in &types {
+                    refuse_token(ty, "put in a tuple")?;
+                }
+                Ok(Type::Tuple(types))
             }
         }
     }
@@ -1164,6 +1159,54 @@ impl TypeChecker {
             Number::Symbolic(_) => Type::Symbolic,
         }
     }
+}
+
+/// A token cannot be copied (ADR-0020 D3) or cross a function boundary (D6).
+fn refuse_token(ty: &Type, what: &str) -> Result<()> {
+    match ty {
+        Type::Token(_) => Err(JtvError::TypeError(format!(
+            "a reversal token may not be {what}"
+        ))),
+        _ => Ok(()),
+    }
+}
+
+/// The error for a recorded step whose types are not known.
+fn unknown_in_block(target: &str) -> JtvError {
+    JtvError::TypeError(format!(
+        "a reversible block with a token updates `{target}`, but the type of `{target}` or of \
+         the value is not known at this point, so the token cannot say what to restore"
+    ))
+}
+
+fn live_or_not(tok: &str, ty: Option<&&Type>) -> String {
+    match ty {
+        Some(ty) => format!("`{tok}` live as {ty}"),
+        None => format!("`{tok}` not live"),
+    }
+}
+
+/// The variables a reversible block records, sorted, without repeats: the targets of its steps and of the assignments in its branches.
+fn block_targets(body: &[ReversibleStmt]) -> Vec<&String> {
+    let mut targets = Vec::new();
+    for stmt in body {
+        match stmt {
+            ReversibleStmt::AddAssign(x, _) | ReversibleStmt::SubAssign(x, _) => targets.push(x),
+            ReversibleStmt::If(if_stmt) => targets.extend(
+                if_stmt
+                    .then_branch
+                    .iter()
+                    .chain(if_stmt.else_branch.iter().flatten())
+                    .filter_map(|stmt| match stmt {
+                        ControlStmt::Assignment(assign) => Some(&assign.target),
+                        _ => None,
+                    }),
+            ),
+        }
+    }
+    targets.sort();
+    targets.dedup();
+    targets
 }
 
 /// The numeric carrier of a type, or `None` for a non-numeric or

@@ -108,16 +108,13 @@ or `+abandon tok+` (explicit commit). Linearity guarantees exactly one
 
 [NOTE]
 ====
-*Implementation status (2026-11-01).* The runtime token is an opaque
-`Value::ReversalToken(u64)` indexing an in-process log; the type parameter
-`+ReversalToken<S>+` and the path-sensitive `Option<ReversalToken<S>>` promotion
-at asymmetric branch joins are *designed, not implemented*. Linearity is enforced
-by convention at runtime, and only partly: `reverse` reports a missing log
-after the id is removed from the store, but `eval_abandon_token` discards the
-result of `token_store.remove(&id)`, so abandoning an already-consumed token
-still returns `Ok(())`. A second `reverse` errors; a second `abandon` does not.
-The type system accepts `reverse tok` / `abandon tok` unconditionally, so this
-is a convention, not a guarantee. Also note the log is
+*Implementation status (2026-12-29).* The runtime token is an opaque
+`Value::ReversalToken(u64)` indexing an in-process log. The checker types it as
+decided in ADR-0020, which departs from this section in two ways. A token is
+*affine*, not linear: it is used at most once, and leaving it unused is the same as
+abandoning it. Its type, `Tok[x: A => B]`, records the types before and after the
+block. `Option<ReversalToken<S>>` is not used: see <<_branch_interaction>>. A token
+may not cross a function boundary yet. Also note the log is
 *per-operation with recorded values*, with a saved-value residue only for Neutral
 steps: describing the mechanism as "snapshot restore" is wrong at this layer.
 See `docs/reports/audit/audit-2026-11-01-jtv-v2-independence.adoc` §2 and §4.
@@ -148,7 +145,12 @@ reversible { ... } reverse { ... }
 
 '''''
 
+[#_branch_interaction]
 === Branch Interaction
+
+NOTE: Superseded for JtV by ADR-0020 D4 (2026-12-25, implemented 2026-12-29). A
+token live on some arms only is dropped, and a later `reverse tok` is refused. A
+token live on every arm with different types gets a choice, `Tok[r1 | r2]`.
 
 At `+branch+` join points, path-sensitive typing applies:
 
