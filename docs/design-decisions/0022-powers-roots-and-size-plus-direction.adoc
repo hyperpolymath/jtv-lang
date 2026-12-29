@@ -3,8 +3,8 @@
 
 = ADR-0022: Powers, Roots, and Size plus Direction
 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
-:revdate: 2026-12-28
-:revnumber: 0.2
+:revdate: 2026-12-29
+:revnumber: 0.3
 :toc: left
 :sectnums:
 
@@ -122,15 +122,13 @@ reading.
 
 Each reversible block states how much it may keep, and `jtv check` refuses a
 block that could go over. This covers every receipt, not only those as large as
-the original. How a budget is written, what unit it uses, and how loops are
-counted are not designed yet.
+the original. ADR-0023 has the design.
 
 == Still open
 
 . How a program says that a claim was refused. JtV has no `assert`; the
   experiments stop the program by overflowing on purpose.
-. The design of the receipt budget (D7). `echo-types` has a compositional
-  measure (`Echo.Measure.Composition`) to look at first.
+. What ADR-0023 leaves open about receipt budgets (D7).
 . Proofs that the checks in D5 and D6 accept only the right answer. They are
   tested here, not proved.
 . Whether rotation is adopted.

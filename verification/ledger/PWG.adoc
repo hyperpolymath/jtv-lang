@@ -3,7 +3,7 @@
 // change verification/ledger/theorems.json or re-run a receipt, then re-render.
 // CI runs `jtv-proof-ledger check`, which fails if this file differs from a fresh render.
 
-*PWG census* (78 theory theorems): PWG-1 0 · PWG-2ii 0 · PWG-2i 0 · PWG-3 68 · ungraded 10.
+*PWG census* (83 theory theorems): PWG-1 0 · PWG-2ii 0 · PWG-2i 0 · PWG-3 73 · ungraded 10.
 PWG-1 is never derived here: it needs per-commit receipts from a headless, isolated checker for every witness.
 
 .Receipts
@@ -12,8 +12,8 @@ PWG-1 is never derived here: it needs per-commit receipts from a headless, isola
 |Prover |Checker |Libraries and flags |Base commit, date |Currency
 
 |Agda |Agda version 2.7.0.1 |standard-library-2.4@2a5a0dec0a3cb5c87468ce101388a513d39dbf10, hyperpolymath/echo-types@91581cbea712e50dceb25bb5938d9fc6a8931bed +
---safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check |`769a8068a4e34fcc02fff3db42cfb6c426ef6f21` +
-2026-12-29T01:46:57Z |current (every input digest matches)
+--safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check |`91b2594bc31dd749cc0d33260380e14fb5726ca6` (with the uncommitted changes the digests record) +
+2026-12-29T10:38:54Z |current (every input digest matches)
 
 |Lean |Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) |Lean core only (no Mathlib; empty lake-manifest packages) +
 autoImplicit=false |`67a93306e3e1b9092fd09c3aa46839801125c094` (with the uncommitted changes the digests record) +
@@ -472,6 +472,36 @@ A loop whose body reverses a token bound before the loop has no typing. |`Jtv.Ty
 `Examples.outer-refused` |`proven` |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*receipt-sizes-add* +
+Joining two receipts adds their sizes. |`Jtv.ReceiptBudget` +
+`size-++` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*purse-bound* +
+In the model, no run of an accepted program holds more than the checker's figure, however often its loops turn, and each token holds only items that were named for it. |`Jtv.ReceiptBudget` +
+`within` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*purse-reached* +
+In the model, some run of an accepted program holds exactly the checker's figure. |`Jtv.ReceiptBudget` +
+`reached` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*purse-balanced* +
+In the model, a program that starts with no tokens and settles every one ends holding nothing. |`Jtv.ReceiptBudget` +
+`balanced` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*purse-loop-leaves-token-refused* +
+In the model, a loop whose body only binds a token is refused, whether or not the name was already live. |`Jtv.ReceiptBudget` +
+`leaves-token` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 |===
 
 .Correspondence notes and residual assumptions (§2.2)
@@ -663,3 +693,13 @@ unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 `token-choice-type-not-overclaimed`:: No Lean development of Jtv.Typestate exists; the Lean leg is open.
 
 `token-used-in-loop-refused`:: No Lean development of Jtv.Typestate exists; the Lean leg is open.
+
+`receipt-sizes-add`:: No Lean development of Jtv.ReceiptBudget exists; the Lean leg is open. JtV has no receipt budget today.
+
+`purse-bound`:: No Lean development of Jtv.ReceiptBudget exists; the Lean leg is open. JtV has no receipt budget today.
+
+`purse-reached`:: No Lean development of Jtv.ReceiptBudget exists; the Lean leg is open. JtV has no receipt budget today.
+
+`purse-balanced`:: No Lean development of Jtv.ReceiptBudget exists; the Lean leg is open. JtV has no receipt budget today.
+
+`purse-loop-leaves-token-refused`:: No Lean development of Jtv.ReceiptBudget exists; the Lean leg is open. JtV has no receipt budget today.
