@@ -4,7 +4,7 @@
 //! Each turn is three reversible additions of the form `v += f(other)`. The
 //! amount added is a power-of-two part of the other value. It comes either
 //! from a JtV loop that only adds, or from a native function standing in for
-//! the host. Undo starts from the final values and the turn directions alone:
+//! the host, trusted or checked. Undo starts from the final values and the turn directions alone:
 //! the tokens are abandoned and every amount is worked out again.
 //!
 //! Run: `cargo run --release -p jtv-core --example rotation_experiment`
@@ -12,6 +12,7 @@
 use jtv_core::{parse_program, Interpreter, JtvError, Result, TypeChecker, Value};
 use std::fmt::Write;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
 use std::time::Instant;
 
 /// `v / d`, rounded toward zero, by repeated doubling: addition only.
@@ -35,6 +36,36 @@ const LOOP_PART: &str = "@pure fn part(v: Int, d: Int): Int {
 ";
 /// Declares `part` for the type checker only; the native function replaces it.
 const HOST_STUB: &str = "@pure fn part(v: Int, d: Int): Int { return 0 }\n";
+
+/// The host route with its answer checked: double the claim back up and accept
+/// it only if what is left over is smaller than `d` and has the sign of `v`.
+/// JtV has no `assert`, so a refusal overflows on purpose to stop the program.
+const CHECKED_PART: &str = "@pure fn part(v: Int, d: Int): Int {
+  q = host_part(v, d)
+  w = q
+  p = 1
+  while p < d {
+    w = w + w
+    p = p + p
+  }
+  rest = v + -w
+  ok = 0
+  if 0 <= v { if 0 <= rest { if rest < d { ok = 1 } } }
+  if v < 0 { if rest <= 0 { if -d < rest { ok = 1 } } }
+  if ok == 0 { return 9223372036854775807 + 1 }
+  return q
+}
+";
+/// Declares `host_part` for the type checker only, as `HOST_STUB` does for `part`.
+const HOST_PART_STUB: &str = "@pure fn host_part(v: Int, d: Int): Int { return 0 }
+";
+
+#[derive(Clone, Copy, PartialEq)]
+enum Route {
+    Loop,
+    Host,
+    Checked,
+}
 
 const LENGTH_SCALE: i64 = 1 << 16;
 const TRIG_SCALE: i64 = 1 << 24;
@@ -119,28 +150,39 @@ fn program(x: i64, y: i64, task: &Task, turns: u32) -> String {
 struct Outcome {
     result: (i64, i64),
     restored: (i64, i64),
+    host_calls: u64,
 }
 
 /// `wrong_call`: the native call, counted from 0, that answers one too many.
-fn run(body: &str, host: bool, wrong_call: Option<u64>) -> Result<Outcome> {
-    let prelude = if host { HOST_STUB } else { LOOP_PART };
-    let checked = parse_program(&format!("{prelude}{body}"))?;
+fn run(body: &str, route: Route, wrong_call: Option<u64>) -> Result<Outcome> {
+    let (stub, code) = match route {
+        Route::Loop => ("", LOOP_PART),
+        Route::Host => (HOST_STUB, ""),
+        Route::Checked => (HOST_PART_STUB, CHECKED_PART),
+    };
+    let to_run = parse_program(&format!("{code}{body}"))?;
+    let checked = parse_program(&format!("{stub}{code}{body}"))?;
     TypeChecker::new().check_program(&checked)?;
 
+    let calls = Arc::new(AtomicU64::new(0));
     let mut interp = Interpreter::new();
-    let to_run = if host {
-        let calls = AtomicU64::new(0);
-        interp.register_coproc_impl("part", move |args| match args {
-            [Value::Int(v), Value::Int(d)] => {
-                let call = calls.fetch_add(1, Ordering::Relaxed);
-                Ok(Value::Int(v / d + i64::from(wrong_call == Some(call))))
-            }
-            _ => Err(JtvError::TypeError("part takes two Int values".into())),
-        });
-        parse_program(body)?
-    } else {
-        checked
-    };
+    if route != Route::Loop {
+        let counter = Arc::clone(&calls);
+        interp.register_coproc_impl(
+            if route == Route::Host {
+                "part"
+            } else {
+                "host_part"
+            },
+            move |args| match args {
+                [Value::Int(v), Value::Int(d)] => {
+                    let call = counter.fetch_add(1, Ordering::Relaxed);
+                    Ok(Value::Int(v / d + i64::from(wrong_call == Some(call))))
+                }
+                _ => Err(JtvError::TypeError("part takes two Int values".into())),
+            },
+        );
+    }
     interp.run(&to_run)?;
     let int = |name: &str| match interp.get_variable(name)? {
         Value::Int(v) => Ok(v),
@@ -149,11 +191,16 @@ fn run(body: &str, host: bool, wrong_call: Option<u64>) -> Result<Outcome> {
     Ok(Outcome {
         result: (int("fx")?, int("fy")?),
         restored: (int("x")?, int("y")?),
+        host_calls: calls.load(Ordering::Relaxed),
     })
 }
 
 fn main() -> Result<()> {
-    for host in [false, true] {
+    for (name, route) in [
+        ("loop", Route::Loop),
+        ("host", Route::Host),
+        ("checked", Route::Checked),
+    ] {
         for turns in [4, 8, 16] {
             // The same pseudo-random pairs for every row.
             let mut state = 88_172_645_463_325_252u64;
@@ -171,7 +218,7 @@ fn main() -> Result<()> {
                 let scaled = (x * LENGTH_SCALE, y * LENGTH_SCALE);
                 let out = run(
                     &program(scaled.0, scaled.1, &Task::Length, turns),
-                    host,
+                    route,
                     None,
                 )?;
                 let truth = ((x * x + y * y) as f64).sqrt();
@@ -188,7 +235,7 @@ fn main() -> Result<()> {
                 let scaled = (angle * TRIG_SCALE as f64) as i64;
                 let out = run(
                     &program(TRIG_SCALE, 0, &Task::Trig(scaled), turns),
-                    host,
+                    route,
                     None,
                 )?;
                 let (cos, sin) = (out.result.0 as f64, out.result.1 as f64);
@@ -198,19 +245,29 @@ fn main() -> Result<()> {
                 trig_failures += u32::from(out.restored != (TRIG_SCALE, 0));
             }
             println!(
-                "{} {turns:>2} turns | length: worst {:.5}%, undo failures {failures}/{count}, \
+                "{:>7} {turns:>2} turns | length: worst {:.5}%, undo failures {failures}/{count}, \
                  {ms:.1} ms | sin/cos: worst {trig_worst:.6}, undo failures {trig_failures}/181",
-                if host { "host" } else { "loop" },
+                name,
                 worst * 100.0
             );
         }
     }
 
     let start = (3 * LENGTH_SCALE, 4 * LENGTH_SCALE);
-    let out = run(&program(start.0, start.1, &Task::Length, 8), true, Some(40))?;
+    let body = program(start.0, start.1, &Task::Length, 8);
+    let out = run(&body, Route::Host, Some(40))?;
     println!(
         "host wrong by 1 on one call: started from {start:?}, undo gave {:?}",
         out.restored
     );
+    // Answer every call in the program, forward and undo, wrongly in turn.
+    let calls = run(&body, Route::Checked, None)?.host_calls;
+    let refused = (0..calls)
+        .filter(|&call| match run(&body, Route::Checked, Some(call)) {
+            Ok(_) => false,
+            Err(error) => error.to_string().contains("Integer overflow"),
+        })
+        .count();
+    println!("checked host wrong by 1, each call in turn: refused {refused} of {calls}");
     Ok(())
 }
