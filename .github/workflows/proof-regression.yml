@@ -162,8 +162,8 @@ jobs:
   idris2-abi:
     name: Idris2 ABI type verification
     runs-on: ubuntu-latest
-    # Idris2 is built from source at a pinned commit on every run (about six
-    # minutes on four cores). No package host is involved.
+    # Idris2 is built from source at a pinned commit on every run (about eight
+    # minutes on the hosted runner). No package host is involved.
     timeout-minutes: 30
 
     steps:
