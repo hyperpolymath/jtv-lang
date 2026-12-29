@@ -302,6 +302,9 @@ pub struct TypeChecker {
     /// checked. The interpreter goes on with the next top-level statement after
     /// one, so these paths meet where the statement ends.
     returns: Vec<HashMap<String, Type>>,
+    /// The types each loop settled on, by the address of its body in the
+    /// program being checked. See `check_loop`.
+    loop_heads: HashMap<usize, HashMap<String, Type>>,
     /// While a function body is being checked: the function's name and the
     /// return type it declares (`Unit` when it declares none). `None` at top
     /// level.
@@ -314,12 +317,16 @@ impl TypeChecker {
             env: TypeEnv::new(),
             errors: vec![],
             returns: vec![],
+            loop_heads: HashMap::new(),
             current_fn: None,
         }
     }
 
     /// Check a complete program
     pub fn check_program(&mut self, program: &Program) -> Result<()> {
+        // Addresses in another program mean nothing here.
+        self.loop_heads.clear();
+
         // First pass: collect function signatures
         for stmt in &program.statements {
             if let TopLevel::Function(func) = stmt {
@@ -601,9 +608,26 @@ impl TypeChecker {
     /// of the types before it and the types after an iteration. Each round
     /// keeps or weakens the head, so the rounds end.
     ///
+    /// A loop inside another is checked again in each round of the outer one,
+    /// from types that are the same or weaker, so it starts from the types it
+    /// settled on before. Without that the rounds double with each level.
+    ///
     /// The body must leave the live tokens as it found them (ADR-0020 D5).
     fn check_loop(&mut self, loop_var: Option<&str>, body: &[ControlStmt]) -> Result<()> {
+        let key = body.as_ptr() as usize;
         let mut head = self.env.vars.clone();
+        if let Some(settled) = self.loop_heads.get(&key) {
+            for (name, ty) in &mut head {
+                match settled.get(name) {
+                    Some(old)
+                        if !matches!((&*ty, old), (Type::Token(_), _) | (_, Type::Token(_))) =>
+                    {
+                        *ty = join_types(ty, old);
+                    }
+                    _ => {}
+                }
+            }
+        }
         loop {
             self.env.vars = head.clone();
             if let Some(var) = loop_var {
@@ -624,6 +648,10 @@ impl TypeChecker {
             }
             let joined = self.join_vars(&head, &self.env.vars);
             if joined == head {
+                // Empty bodies share an address, and settle at once anyway.
+                if !body.is_empty() {
+                    self.loop_heads.insert(key, joined.clone());
+                }
                 self.env.vars = joined;
                 return Ok(());
             }

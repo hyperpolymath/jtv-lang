@@ -401,3 +401,34 @@ fn accepted_programs_find_their_tokens_and_keep_their_types() {
         "accepted, reversing, types compared"
     );
 }
+
+// Each level of nesting used to double the rounds: 14 levels took 147 ms and 30
+// would have taken hours. At top level and in a function body.
+#[test]
+fn nested_loops_do_not_multiply_the_rounds() {
+    const DEPTH: usize = 30;
+    let nest = |c: &str| {
+        format!(
+            "{}x = 0.5\n{}",
+            format!("while {c} < 0 {{\nx = 1\n").repeat(DEPTH),
+            "}\n".repeat(DEPTH)
+        )
+    };
+    let (send, receive) = std::sync::mpsc::channel();
+    let sources = [
+        format!("c = 0\nx = 1\n{}", nest("c")),
+        format!("@pure fn f(c: Int, x: Int) {{\n{}}}\n", nest("c")),
+    ];
+    // On its own thread, so that a hang is a failure and not a stuck test run.
+    std::thread::spawn(move || {
+        for src in sources {
+            send.send(check(&src)).expect("the test is waiting");
+        }
+    });
+    for _ in 0..2 {
+        receive
+            .recv_timeout(std::time::Duration::from_secs(30))
+            .expect("settles quickly")
+            .expect("accepted");
+    }
+}
