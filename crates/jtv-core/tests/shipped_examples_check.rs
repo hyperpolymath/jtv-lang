@@ -14,10 +14,14 @@
 
 use jtv_core::{parser::parse_program, TypeChecker};
 
-const EXAMPLES: [(&str, &str); 3] = [
+const EXAMPLES: [(&str, &str); 4] = [
     (
         "examples/basic/01_hello_addition.jtv",
         include_str!("../../../examples/basic/01_hello_addition.jtv"),
+    ),
+    (
+        "examples/basic/02_number_systems.jtv",
+        include_str!("../../../examples/basic/02_number_systems.jtv"),
     ),
     (
         "examples/basic/03_functions.jtv",

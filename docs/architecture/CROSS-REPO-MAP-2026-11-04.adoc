@@ -339,7 +339,7 @@ Default "one prover home per theorem" assignment (avoids B2, B3, B4 and most of 
 ** clippy -D warnings and fmt --check are clean. The lints allowed globally are noted in the map.
 ** jtv-cli, jtv-lsp and jtv-debug have 0 tests.
 * E1. Surface-language usability: *OPEN (bug)*.
-** `identifier = @{ !keyword ~ ...}` has no word boundary, so `int_a = 42` fails at 1:1 and `ab = 42` works.
+** `identifier = @{ !keyword ~ ...}` has no word boundary, so `int_a = 42` fails at 1:1 and `ab = 42` works. *Fixed 2026-12-30.*
 ** This alone breaks examples/basic/02_number_systems.
 * E2. Example corpus: *OPEN*.
 ** 3/15 examples pass `jtv run`; 3/17 pass `jtv check` including the two playground samples.
@@ -399,7 +399,7 @@ Default "one prover home per theorem" assignment (avoids B2, B3, B4 and most of 
 None of these steps has an external blocker. All are self-repo, Rust only, verifiable with cargo.
 
 * H1. Enforce typecheck and purity in JtvWasm::run/run_and_collect and in Interpreter::run (or a single checked entry point). This closes the totality/injection bypass.
-* H2. Add a word boundary to the keyword rule in grammar.pest. Put a word boundary inside every keyword alternative (each keyword must be followed by a non-identifier character). Longest-first ordering alone does not fix it: `int_a` still begins with `in`. An outer `!(keyword ~ !ident_char)` is unsafe under PEG ordered choice, because `in` precedes `intrinsic` and `insn` (see LANGUAGE-SYSTEM-ARCHITECTURE.adoc H2).
+* H2. *Done 2026-12-30.* Add a word boundary to the keyword rule in grammar.pest. Put a word boundary inside every keyword alternative (each keyword must be followed by a non-identifier character). Longest-first ordering alone does not fix it: `int_a` still begins with `in`. An outer `!(keyword ~ !ident_char)` is unsafe under PEG ordered choice, because `in` precedes `intrinsic` and `insn` (see LANGUAGE-SYSTEM-ARCHITECTURE.adoc H2).
 * H3. Re-triage the 15 examples after H2. Repair them, or quarantine the aspirational ones (owner Q13), so `just ci` is honest.
 * H4. Fix the epistemic.rs under-reporting (If/While conditions, injective `x + 1`), or downgrade its claim. Without this, Opaque must not be read as noninterference.
 * H5. Truth pass: one capability matrix (ALIGNMENT G1) replacing the STATE "DONE" overclaims for WASM, coproc and LSP.

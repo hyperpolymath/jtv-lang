@@ -235,17 +235,21 @@ fn no_exec_keyword() {
 
 #[test]
 fn injection_via_identifier_impossible() {
-    // Keywords are reserved — "while_true" starts with keyword "while" and is
-    // rejected by JTV's keyword guard (`!keyword` prefix in identifier rule).
-    // This is STRONGER security than allowing keyword-prefixed identifiers:
-    // it prevents any confusion between identifiers and control keywords.
-    let code = r#"while_true = 5"#;
-    let result = parse_program(code);
-    // Rejection is the correct, secure behaviour
+    // A keyword is a whole word, so `while_true` is a name. The danger would be
+    // reading it as the start of a loop: it must be one plain assignment, and
+    // nothing that needs the keyword may accept it in the keyword's place.
+    use jtv_core::ast::{ControlStmt, TopLevel};
+    let program = parse_program("while_true = 5").unwrap();
     assert!(
-        result.is_err(),
-        "Keyword-prefixed identifiers must be rejected (prevents confusion attacks)"
+        matches!(
+            program.statements.as_slice(),
+            [TopLevel::Control(ControlStmt::Assignment(a))] if a.target == "while_true"
+        ),
+        "a name beginning with a keyword must be read as a name: {program:?}"
     );
+    for code in ["while_true {}", "whiletrue {}", "while_ 1 < 2 {}"] {
+        assert!(parse_program(code).is_err(), "read as a loop: {code}");
+    }
 }
 
 #[test]

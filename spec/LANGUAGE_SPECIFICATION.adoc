@@ -63,6 +63,9 @@ JtV uses Unicode UTF-8 encoding. Source files are interpreted as UTF-8.
 fn, let, if, else, while, for, in, return, print, reverse, @total, @pure, @impure
 ....
 
+A keyword is a whole word. A name may begin with one: `index` and `format` are
+names.
+
 ==== Literals
 
 * *Integers*: `+42+`, `+-7+`
