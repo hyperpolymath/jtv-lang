@@ -3,14 +3,11 @@
 //
 // Formatting must not change a program: the output of the formatter and of the
 // pretty-printer parses back to the AST that was printed.
-//
-// `ControlExpr::Not` is left out of the generated programs, because the parser
-// drops `!` and never builds it. Its printing is tested on its own below.
 
 use jtv_core::ast::*;
-use jtv_core::formatter::{format_code, formatting_loss, FormatConfig, Formatter};
+use jtv_core::formatter::{format_code, has_comment, FormatConfig, Formatter};
 use jtv_core::parser::parse_program;
-use jtv_core::pretty::{pretty_print, PrettyPrinter};
+use jtv_core::pretty::pretty_print;
 use proptest::prelude::*;
 use std::path::Path;
 
@@ -107,17 +104,27 @@ fn condition() -> impl Strategy<Value = ControlExpr> {
     let leaf = prop_oneof![data().prop_map(ControlExpr::Data), comparison()];
     leaf.prop_recursive(3, 8, 2, |inner| {
         let op = prop_oneof![Just(LogicalOp::And), Just(LogicalOp::Or)];
-        (inner.clone(), op, inner)
-            .prop_map(|(a, op, b)| ControlExpr::Logical(a.into(), op, b.into()))
+        prop_oneof![
+            2 => (inner.clone(), op, inner.clone()).prop_map(|(a, op, b)| ControlExpr::Logical(a.into(), op, b.into())),
+            1 => inner.prop_map(|e| ControlExpr::Not(e.into())),
+        ]
     })
+}
+
+fn is_data(expr: &ControlExpr) -> bool {
+    match expr {
+        ControlExpr::Data(_) => true,
+        ControlExpr::Not(inner) => is_data(inner),
+        _ => false,
+    }
 }
 
 fn value() -> impl Strategy<Value = Expr> {
     prop_oneof![
         data().prop_map(Expr::Data),
-        // Plain data in a value always parses as `Expr::Data`.
+        // `x = a` parses as `Expr::Data`, and `x = !a` does not parse.
         condition()
-            .prop_filter("data", |c| !matches!(c, ControlExpr::Data(_)))
+            .prop_filter("data", |c| !is_data(c))
             .prop_map(Expr::Control),
     ]
 }
@@ -209,6 +216,9 @@ fn formatter_output_is_exact() {
         ("x = (a + b) + c", "x = a + b + c\n"),
         ("x = (a == b)", "x = (a == b)\n"),
         ("x = 3+-4i", "x = 3+-4i\n"),
+        ("x = !(a == b)", "x = !(a == b)\n"),
+        ("if !a == b {}", "if !(a == b) {\n}\n"),
+        ("if !(a) && !!b {}", "if !a && !!b {\n}\n"),
         (
             "if (a == 1 || b == 1) && c == 1 {}",
             "if (a == 1 || b == 1) && c == 1 {\n}\n",
@@ -220,20 +230,6 @@ fn formatter_output_is_exact() {
     ] {
         assert_eq!(format_code(source).unwrap(), expected);
     }
-}
-
-#[test]
-fn not_groups_its_operand() {
-    let source = "if a == 1 || b == 1 {}";
-    let program = parse_program(source).unwrap();
-    let TopLevel::Control(ControlStmt::If(if_stmt)) = &program.statements[0] else {
-        panic!("expected an if");
-    };
-    let not = ControlExpr::Not(if_stmt.condition.clone().into());
-    assert_eq!(
-        PrettyPrinter::new().print_control_expr(&not),
-        "!(a == 1 || b == 1)"
-    );
 }
 
 /// Every program in the repository that parses keeps its AST.
@@ -263,23 +259,11 @@ fn repository_programs_keep_their_ast() {
 }
 
 #[test]
-fn loss_is_reported() {
-    for lossy in [
-        "// c\nx = 1",
-        "x = /* c */ 1",
-        r#"x = "a\"" // c"#,
-        "if !a { x = 1 }",
-        "if a == 1 && !(b == 1) { x = 1 }",
-        "x = !(a == b)",
-    ] {
-        assert!(formatting_loss(lossy).is_some(), "{lossy}");
+fn comments_are_found() {
+    for source in ["// c\nx = 1", "x = /* c */ 1", r#"x = "a\"" // c"#] {
+        assert!(has_comment(source), "{source}");
     }
-    for safe in [
-        "x = 1/2",
-        r#"x = "// /* c */""#,
-        r#"x = "a\\" y = "// b""#,
-        "if a != b { x = 1 }",
-    ] {
-        assert_eq!(formatting_loss(safe), None, "{safe}");
+    for source in ["x = 1/2", r#"x = "// /* c */""#, r#"x = "a\\" y = "// b""#] {
+        assert!(!has_comment(source), "{source}");
     }
 }

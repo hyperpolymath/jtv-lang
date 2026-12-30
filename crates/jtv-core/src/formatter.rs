@@ -604,25 +604,9 @@ impl Default for Formatter {
     }
 }
 
-/// Say what formatting `code` would lose, if anything.
-///
-/// The parser drops comments, and the `!` in conditions, so neither is in the
-/// AST and the formatter cannot print it. Check this before overwriting a file.
-pub fn formatting_loss(code: &str) -> Option<&'static str> {
-    use crate::parser::{JtvParser, Rule};
-    use pest::Parser;
-
-    if has_comment(code) {
-        return Some("comments");
-    }
-    let pairs = JtvParser::parse(Rule::program, code).ok()?;
-    pairs
-        .flatten()
-        .any(|p| p.as_rule() == Rule::logical_factor && p.as_str().starts_with('!'))
-        .then_some("the `!` in a condition, which the parser ignores")
-}
-
-fn has_comment(code: &str) -> bool {
+/// Whether `code` has comments. The parser drops them, so formatting loses them:
+/// check this before overwriting a file.
+pub fn has_comment(code: &str) -> bool {
     let mut chars = code.chars().peekable();
     let mut in_string = false;
     while let Some(c) = chars.next() {

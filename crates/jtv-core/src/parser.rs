@@ -723,25 +723,25 @@ fn parse_logical_term(pair: pest::iterators::Pair<Rule>) -> Result<ControlExpr> 
 }
 
 fn parse_logical_factor(pair: pest::iterators::Pair<Rule>) -> Result<ControlExpr> {
-    let mut inner = pair.into_inner();
-    let first = inner
+    // `!` is a literal in the grammar, so it has no pair of its own: it shows
+    // only in the text of the whole factor.
+    let negated = pair.as_str().starts_with('!');
+    let first = pair
+        .into_inner()
         .next()
         .ok_or_else(|| JtvError::ParseError("Expected logical factor".to_string()))?;
 
-    match first.as_str() {
-        "!" => {
-            let expr = parse_logical_factor(inner.next().ok_or_else(|| {
-                JtvError::ParseError("Expected expression after negation".to_string())
-            })?)?;
-            Ok(ControlExpr::Not(Box::new(expr)))
-        }
-        _ => match first.as_rule() {
-            Rule::comparison_expr => parse_comparison_expr(first),
-            Rule::data_expr => Ok(ControlExpr::Data(parse_data_expr(first)?)),
-            Rule::control_expr => parse_control_expr(first),
-            _ => parse_logical_factor(first),
-        },
-    }
+    let expr = match first.as_rule() {
+        Rule::comparison_expr => parse_comparison_expr(first),
+        Rule::data_expr => Ok(ControlExpr::Data(parse_data_expr(first)?)),
+        Rule::control_expr => parse_control_expr(first),
+        _ => parse_logical_factor(first),
+    }?;
+    Ok(if negated {
+        ControlExpr::Not(Box::new(expr))
+    } else {
+        expr
+    })
 }
 
 fn parse_comparison_expr(pair: pest::iterators::Pair<Rule>) -> Result<ControlExpr> {
