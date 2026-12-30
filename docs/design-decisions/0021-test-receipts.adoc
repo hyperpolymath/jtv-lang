@@ -3,8 +3,8 @@
 
 = ADR-0021: Test Receipts
 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
-:revdate: 2026-12-25
-:revnumber: 0.1
+:revdate: 2026-12-30
+:revnumber: 0.2
 :toc: left
 :sectnums:
 
@@ -44,9 +44,9 @@ small, and part of it belongs in `standards`, not here (section 10).
 
 == The incident
 
-`Rust CI` has not started on GitHub since 2026-11-26. Every run since then
-ends as `startup_failure` with no job, no log and no check run. Its last
-successful run was on 2026-11-18. `Coverage` fails the same way.
+`Rust CI` did not start on GitHub from 2026-11-26 to 2026-12-30. Every run in that
+time ended as `startup_failure` with no job, no log and no check run. Its last
+successful run was on 2026-11-18. `Coverage` failed the same way.
 
 Three pull requests from this line of work merged in that time (#128, #137,
 #138). For each of them
@@ -120,7 +120,14 @@ session's reach. That test is still the owner's to run, and after the
 The failure reason itself is not readable through the API this was checked
 with. A failed run opened in the GitHub web page usually states it.
 
-This ADR does not fix that failure. It makes the next one visible.
+*Working again since 2026-12-30.* With both third-party actions removed from
+`rust-ci.yml` and `coverage.yml`, and nothing else changed but the lock entries
+for them, both workflows started and passed on Linux, macOS and Windows
+(pull request 166). `rust-toolchain.toml` pins the release and `rustup` is on
+every runner, so neither action was needed. Both were removed together, so this
+does not say which of them stops a workflow from starting, or why.
+
+This ADR is not that fix. It makes the next such failure visible.
 
 == What the estate already says
 
