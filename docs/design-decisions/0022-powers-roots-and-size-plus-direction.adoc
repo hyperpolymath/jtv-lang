@@ -4,7 +4,7 @@
 = ADR-0022: Powers, Roots, and Size plus Direction
 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 :revdate: 2026-12-30
-:revnumber: 0.5
+:revnumber: 0.6
 :toc: left
 :sectnums:
 
@@ -86,15 +86,21 @@ In outline:
 The owner has chosen the following (2026-12-30):
 
 * *Marks.* A variable is JtV's or the host's for its whole life, and the program
-  says which. This is the fixed gate of section 7, which is the one proved.
+  says which with a word in front: `host h = read_sensor()`. This is the fixed gate of section 7, which is the one proved.
 * *Two words.* `cross` lets in a value JtV cannot check, and `claim` one it can,
   so a reader sees which values rely on trusting the host. For example:
 
 [source]
 ----
+host h = read_sensor()
 x = cross h
 r = claim h as root of n
 ----
+
+* *A refused claim stops the program*, with a message that shows the arithmetic,
+  such as "The host said 7 is the root of 50, with 2 left over. It isn't:
+  7 squared plus 2 is 51." An `else` branch was not chosen: the host could pick
+  the branch by answering wrongly, which the proof does not allow.
 
 Following the values instead (the flow gate) admits more programs, but it is not
 proved and its errors would depend on what happened earlier. JtV does not
@@ -149,10 +155,8 @@ the original. ADR-0023 has the design.
 
 == Still open
 
-. How a program says that a claim was refused. JtV has no `assert`; the
-  experiments stop the program by overflowing on purpose.
 . What ADR-0023 leaves open about receipt budgets (D7).
-. How a host variable is marked, and how a claim about a part is written (D2).
+. How a claim about a part, and the remainder of a root, are written (D2).
 . Where a crossing outside a reversible block keeps its receipt. ADR-0023 lets a
   block with no stated budget keep nothing, and budgets are not built yet, so
   `claim` can be built before `cross`.
