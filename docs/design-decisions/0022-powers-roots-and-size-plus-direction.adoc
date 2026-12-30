@@ -4,7 +4,7 @@
 = ADR-0022: Powers, Roots, and Size plus Direction
 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 :revdate: 2026-12-30
-:revnumber: 0.4
+:revnumber: 0.5
 :toc: left
 :sectnums:
 
@@ -74,7 +74,7 @@ print(total)
 ----
 
 The rule is proved for a small language and tried on JtV programs (section 7).
-How a crossing is written is not decided. In outline:
+In outline:
 
 * Nothing JtV computes, and no condition, may read a host value directly.
 * A value that JtV can check (D5, D6) enters through its check and needs no
@@ -82,6 +82,23 @@ How a crossing is written is not decided. In outline:
 * Any other host value, such as a sensor reading, enters through a crossing
   that puts it on the receipt. The receipt then accounts for all of the host's
   influence.
+
+The owner has chosen the following (2026-12-30):
+
+* *Marks.* A variable is JtV's or the host's for its whole life, and the program
+  says which. This is the fixed gate of section 7, which is the one proved.
+* *Two words.* `cross` lets in a value JtV cannot check, and `claim` one it can,
+  so a reader sees which values rely on trusting the host. For example:
+
+[source]
+----
+x = cross h
+r = claim h as root of n
+----
+
+Following the values instead (the flow gate) admits more programs, but it is not
+proved and its errors would depend on what happened earlier. JtV does not
+accept these words yet.
 
 === D3 -- Size plus direction
 
@@ -135,7 +152,12 @@ the original. ADR-0023 has the design.
 . How a program says that a claim was refused. JtV has no `assert`; the
   experiments stop the program by overflowing on purpose.
 . What ADR-0023 leaves open about receipt budgets (D7).
-. How a crossing is written (D2), and which of the two gates in section 7 to use.
+. How a host variable is marked, and how a claim about a part is written (D2).
+. Where a crossing outside a reversible block keeps its receipt. ADR-0023 lets a
+  block with no stated budget keep nothing, and budgets are not built yet, so
+  `claim` can be built before `cross`.
+. Names that begin with a keyword. The parser refuses them today, so making
+  `claim` a keyword would also refuse `claimed`. That needs fixing first.
 . Whether rotation is adopted.
 
 == What is proved
