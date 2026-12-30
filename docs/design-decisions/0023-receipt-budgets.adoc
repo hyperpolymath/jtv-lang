@@ -4,7 +4,7 @@
 = ADR-0023: Receipt Budgets
 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 :revdate: 2026-12-30
-:revnumber: 0.2
+:revnumber: 0.3
 :toc: left
 :sectnums:
 
@@ -16,7 +16,8 @@ program has one purse that every live receipt is paid from.
 
 *Draft.* The owner chose D1 to D4 on 2026-12-29 and D5 on 2026-12-30.
 *Nothing here is implemented.* This settles most of what ADR-0022
-D7 left open; section 4 lists the rest.
+D7 left open; section 4 lists the rest. Later on 2026-12-30 the owner also chose
+how items are named (D2) and how functions are counted (D6).
 
 == Context
 
@@ -45,14 +46,16 @@ an error lists each item with its size.
 Both are needed. Two receipts can have the same size and hold different data, so
 a number alone cannot say whose data is kept.
 
-The syntax is not decided. One possible form:
+An item is named by *the exact value stored*: `a + b` for `y += a + b`, the
+condition for an `if`, and the variable for an old value.
 
 [source]
 ----
 purse 65 bits
 
-reversible keeping v, sign of x {
-  ...
+reversible keeping a + b, x > 0 {
+  if x > 0 { ... }
+  y += a + b
 } -> t
 reverse t
 ----
@@ -112,12 +115,17 @@ This tightens ADR-0020 D4, which lets a token be used on one side of a branch
 and then stop being usable. Such programs will need an `abandon` on the other
 side.
 
+=== D6 -- A function states its need in its signature
+
+A function that keeps receipts says how many bits it may hold at once, and the
+checker confirms it, so a caller can count the call without reading the body. One
+possible form is `@keeps(64)` before `fn`. This is not modelled.
+
 == Still open
 
-. The syntax in D2.
-. Functions. A function that keeps receipts could state its need in its
-  signature, so that callers can count it. This is not designed or modelled.
-. Text, and any other value with no fixed size. Each would need a stated maximum.
+. The exact words for the purse and for D6.
+. Text, and any other value with no fixed size. ADR-0024 proposes checking these
+  while the program runs, if the user allows it.
 . How the checker shows that a value is unchanged (D1).
 . A token bound on both sides of a branch with different items. ADR-0020 D4 gives
   it a choice of types. Charging the larger would fit D4 here, but the model
