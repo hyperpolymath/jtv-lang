@@ -4,6 +4,9 @@
 // JtV - Code Formatter
 
 use crate::ast::*;
+use crate::pretty::{
+    is_group_in_logical, is_group_in_negate, is_group_in_not, is_group_in_value, PrettyPrinter,
+};
 
 /// Configuration options for the formatter
 #[derive(Debug, Clone)]
@@ -73,13 +76,77 @@ impl Formatter {
                 self.format_control_stmt(stmt);
                 self.output.push('\n');
             }
-            TopLevel::ExternCoproc(block) => {
-                self.write_indent();
-                self.output.push_str(&format!(
-                    "extern coproc {} {{ /* {} item(s) */ }}\n",
-                    block.gate_name,
-                    block.items.len()
-                ));
+            TopLevel::ExternCoproc(block) => self.format_extern_coproc(block),
+        }
+    }
+
+    fn format_extern_coproc(&mut self, block: &ExternCoprocBlock) {
+        self.write_indent();
+        self.output
+            .push_str(&format!("extern coproc {} {{\n", block.gate_name));
+        self.indent_level += 1;
+
+        for item in &block.items {
+            self.format_coproc_item(item);
+        }
+
+        self.indent_level -= 1;
+        self.write_indent();
+        self.output.push_str("}\n");
+    }
+
+    /// The parser reads an item with no marker as `Pure`, so the AST cannot say
+    /// whether `@pure` was written. It is always printed: same AST either way.
+    fn format_coproc_item(&mut self, item: &CoprocItem) {
+        let (keyword, name, params, return_type, purity, encoding) = match item {
+            CoprocItem::Intrinsic(i) => (
+                "intrinsic",
+                &i.name,
+                &i.params,
+                &i.return_type,
+                &i.purity,
+                None,
+            ),
+            CoprocItem::Insn(i) => (
+                "insn",
+                &i.name,
+                &i.params,
+                &i.return_type,
+                &i.purity,
+                i.encoding.as_ref(),
+            ),
+        };
+
+        self.write_indent();
+        self.format_purity(purity);
+        self.output.push_str(&format!("{keyword} {name}("));
+        self.format_params(params);
+        self.output.push_str("): ");
+        self.format_type_annotation(return_type);
+        if let Some(encoding) = encoding {
+            // The AST keeps escapes as written, so the text goes back verbatim.
+            self.output.push_str(&format!(" encoding \"{encoding}\""));
+        }
+        self.output.push_str(";\n");
+    }
+
+    fn format_purity(&mut self, purity: &Purity) {
+        match purity {
+            Purity::Total => self.output.push_str("@total "),
+            Purity::Pure => self.output.push_str("@pure "),
+            Purity::Impure => {}
+        }
+    }
+
+    fn format_params(&mut self, params: &[Param]) {
+        for (i, param) in params.iter().enumerate() {
+            if i > 0 {
+                self.output.push_str(", ");
+            }
+            self.output.push_str(&param.name);
+            if let Some(ty) = &param.type_annotation {
+                self.output.push_str(": ");
+                self.format_type_annotation(ty);
             }
         }
     }
@@ -102,7 +169,7 @@ impl Formatter {
     fn format_import(&mut self, import: &ImportStmt) {
         self.write_indent();
         self.output.push_str("import ");
-        self.output.push_str(&import.path.join("/"));
+        self.output.push_str(&import.path.join("."));
         if let Some(alias) = &import.alias {
             self.output.push_str(" as ");
             self.output.push_str(alias);
@@ -114,11 +181,7 @@ impl Formatter {
         self.write_indent();
 
         // Purity annotation
-        match &func.purity {
-            Purity::Total => self.output.push_str("@total "),
-            Purity::Pure => self.output.push_str("@pure "),
-            Purity::Impure => {}
-        }
+        self.format_purity(&func.purity);
 
         // Echo grade annotation
         if let Some(echo) = func.echo_annotation {
@@ -149,18 +212,7 @@ impl Formatter {
         self.output.push_str(&func.name);
         self.output.push('(');
 
-        // Parameters
-        for (i, param) in func.params.iter().enumerate() {
-            if i > 0 {
-                self.output.push_str(", ");
-            }
-            self.output.push_str(&param.name);
-            if let Some(ty) = &param.type_annotation {
-                self.output.push_str(": ");
-                self.format_type_annotation(ty);
-            }
-        }
-
+        self.format_params(&func.params);
         self.output.push(')');
 
         // Return type
@@ -456,7 +508,27 @@ impl Formatter {
     fn format_expr(&mut self, expr: &Expr) {
         match expr {
             Expr::Data(data) => self.format_data_expr(data),
-            Expr::Control(ctrl) => self.format_control_expr(ctrl),
+            Expr::Control(ctrl) => self.format_control_group(ctrl, is_group_in_value(ctrl)),
+        }
+    }
+
+    fn format_control_group(&mut self, expr: &ControlExpr, group: bool) {
+        if group {
+            self.output.push('(');
+        }
+        self.format_control_expr(expr);
+        if group {
+            self.output.push(')');
+        }
+    }
+
+    fn format_data_group(&mut self, expr: &DataExpr, group: bool) {
+        if group {
+            self.output.push('(');
+        }
+        self.format_data_expr(expr);
+        if group {
+            self.output.push(')');
         }
     }
 
@@ -481,7 +553,7 @@ impl Formatter {
                 self.format_data_expr(right);
             }
             ControlExpr::Logical(left, op, right) => {
-                self.format_control_expr(left);
+                self.format_control_group(left, is_group_in_logical(left, op, false));
                 let op_str = match op {
                     LogicalOp::And => "&&",
                     LogicalOp::Or => "||",
@@ -491,18 +563,21 @@ impl Formatter {
                 } else {
                     self.output.push_str(op_str);
                 }
-                self.format_control_expr(right);
+                self.format_control_group(right, is_group_in_logical(right, op, true));
             }
             ControlExpr::Not(inner) => {
                 self.output.push('!');
-                self.format_control_expr(inner);
+                self.format_control_group(inner, is_group_in_not(inner));
             }
         }
     }
 
     fn format_data_expr(&mut self, expr: &DataExpr) {
         match expr {
-            DataExpr::Number(num) => self.format_number(num),
+            DataExpr::Number(num) => {
+                self.output
+                    .push_str(&PrettyPrinter::new().print_number(num));
+            }
             DataExpr::StringLit(s) => {
                 self.output.push('"');
                 self.output.push_str(s);
@@ -516,13 +591,20 @@ impl Formatter {
                 } else {
                     self.output.push('+');
                 }
-                self.format_data_expr(right);
+                // Without spaces, `3+(4i)` would read back as the one number `3+4i`.
+                let joins = !self.config.spaces_around_operators
+                    && matches!(**right, DataExpr::Number(Number::Complex(..)));
+                self.format_data_group(right, joins || matches!(**right, DataExpr::Add(..)));
             }
             DataExpr::Negate(inner) => {
                 self.output.push('-');
-                self.format_data_expr(inner);
+                self.format_data_group(inner, is_group_in_negate(inner));
             }
             DataExpr::FunctionCall(call) => {
+                if let Some(path) = &call.module {
+                    self.output.push_str(&path.join("."));
+                    self.output.push('.');
+                }
                 self.output.push_str(&call.name);
                 self.output.push('(');
                 for (i, arg) in call.args.iter().enumerate() {
@@ -556,44 +638,6 @@ impl Formatter {
         }
     }
 
-    fn format_number(&mut self, num: &Number) {
-        match num {
-            Number::Int(n) => self.output.push_str(&n.to_string()),
-            Number::Float(f) => {
-                let s = f.to_string();
-                if s.contains('.') {
-                    self.output.push_str(&s);
-                } else {
-                    self.output.push_str(&format!("{}.0", s));
-                }
-            }
-            Number::Rational(num, denom) => {
-                self.output.push_str(&format!("{}/{}", num, denom));
-            }
-            Number::Complex(re, im) => {
-                if *re != 0.0 {
-                    self.output.push_str(&format!("{}", re));
-                    if *im >= 0.0 {
-                        self.output.push('+');
-                    }
-                }
-                self.output.push_str(&format!("{}i", im));
-            }
-            Number::Hex(s) => {
-                // Hex values are stored as strings (e.g., "0xFF")
-                self.output.push_str(s);
-            }
-            Number::Binary(s) => {
-                // Binary values are stored as strings (e.g., "0b1010")
-                self.output.push_str(s);
-            }
-            Number::Symbolic(s) => {
-                // Symbolic literals use '#' prefix (e.g., #x, #pi)
-                self.output.push_str(&format!("#{}", s));
-            }
-        }
-    }
-
     fn write_indent(&mut self) {
         for _ in 0..self.indent_level {
             for _ in 0..self.config.indent_size {
@@ -607,6 +651,40 @@ impl Default for Formatter {
     fn default() -> Self {
         Self::new()
     }
+}
+
+/// Say what formatting `code` would lose, if anything.
+///
+/// The parser drops comments, and the `!` in conditions, so neither is in the
+/// AST and the formatter cannot print it. Check this before overwriting a file.
+pub fn formatting_loss(code: &str) -> Option<&'static str> {
+    use crate::parser::{JtvParser, Rule};
+    use pest::Parser;
+
+    if has_comment(code) {
+        return Some("comments");
+    }
+    let pairs = JtvParser::parse(Rule::program, code).ok()?;
+    pairs
+        .flatten()
+        .any(|p| p.as_rule() == Rule::logical_factor && p.as_str().starts_with('!'))
+        .then_some("the `!` in a condition, which the parser ignores")
+}
+
+fn has_comment(code: &str) -> bool {
+    let mut chars = code.chars().peekable();
+    let mut in_string = false;
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' if in_string => {
+                chars.next();
+            }
+            '"' => in_string = !in_string,
+            '/' if !in_string && matches!(chars.peek(), Some('/' | '*')) => return true,
+            _ => {}
+        }
+    }
+    false
 }
 
 /// Convenience function to format code

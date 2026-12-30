@@ -93,6 +93,57 @@ impl fmt::Display for LogicalOp {
     }
 }
 
+// ===== GROUPING =====
+// The AST has no node for parentheses. These say where an operand needs them to
+// parse back to the same AST. The formatter uses them too.
+
+/// `x = a == b` does not parse; `x = (a == b)` does.
+pub(crate) fn is_group_in_value(expr: &ControlExpr) -> bool {
+    !matches!(expr, ControlExpr::Data(_) | ControlExpr::Not(_))
+}
+
+/// `&&` binds tighter than `||`, and both group to the left.
+pub(crate) fn is_group_in_logical(operand: &ControlExpr, op: &LogicalOp, right: bool) -> bool {
+    match operand {
+        ControlExpr::Logical(_, inner, _) => {
+            matches!((op, inner), (LogicalOp::And, LogicalOp::Or)) || (right && op == inner)
+        }
+        _ => false,
+    }
+}
+
+/// `!a && b` negates only `a`.
+pub(crate) fn is_group_in_not(operand: &ControlExpr) -> bool {
+    matches!(
+        operand,
+        ControlExpr::Comparison(..) | ControlExpr::Logical(..)
+    )
+}
+
+/// `-a + b` negates only `a`, and `-5` is a number, not a negation.
+pub(crate) fn is_group_in_negate(operand: &DataExpr) -> bool {
+    matches!(operand, DataExpr::Add(..) | DataExpr::Number(_))
+}
+
+fn grouped(text: String, group: bool) -> String {
+    if group {
+        format!("({text})")
+    } else {
+        text
+    }
+}
+
+/// A float as the grammar can read it. A literal too large for `f64` parses as
+/// infinity, which has no name, so it is printed as such a literal.
+fn float_text(f: f64) -> String {
+    if f.is_infinite() {
+        let sign = if f < 0.0 { "-" } else { "" };
+        format!("{sign}1.0e999")
+    } else {
+        f.to_string()
+    }
+}
+
 // ===== PRETTY-PRINTER ENGINE =====
 
 /// Pretty-printer for JtV AST nodes.
@@ -135,22 +186,68 @@ impl PrettyPrinter {
             TopLevel::Import(import) => self.print_import(import, depth),
             TopLevel::Function(func) => self.print_function(func, depth),
             TopLevel::Control(stmt) => self.print_control_stmt(stmt, depth),
-            TopLevel::ExternCoproc(block) => {
-                let indent = self.indent(depth);
-                let status = match &block.resolved {
-                    Some(r) if r.live => format!(" /* live, family: {} */", r.family),
-                    Some(_) => " /* dead */".into(),
-                    None => " /* unresolved */".into(),
-                };
-                format!(
-                    "{}extern coproc {}{} {{ /* {} item(s) */ }}\n",
-                    indent,
-                    block.gate_name,
-                    status,
-                    block.items.len()
-                )
-            }
+            TopLevel::ExternCoproc(block) => self.print_extern_coproc(block, depth),
         }
+    }
+
+    /// Render an `extern coproc` block. The gate's status has no syntax of its
+    /// own, so it is shown as a comment beside the gate name.
+    fn print_extern_coproc(&self, block: &ExternCoprocBlock, depth: usize) -> String {
+        let indent = self.indent(depth);
+        let status = match &block.resolved {
+            Some(r) if r.live => format!(" /* live, family: {} */", r.family),
+            Some(_) => " /* dead */".into(),
+            None => " /* unresolved */".into(),
+        };
+        let mut out = format!("{indent}extern coproc {}{status} {{\n", block.gate_name);
+        for item in &block.items {
+            out.push_str(&self.print_coproc_item(item, depth + 1));
+            out.push('\n');
+        }
+        out.push_str(&format!("{indent}}}"));
+        out
+    }
+
+    /// Render one coprocessor declaration. The parser reads an item with no
+    /// marker as `Pure`, so `@pure` is always printed: same AST either way.
+    fn print_coproc_item(&self, item: &CoprocItem, depth: usize) -> String {
+        let (keyword, name, params, return_type, purity, encoding) = match item {
+            CoprocItem::Intrinsic(i) => (
+                "intrinsic",
+                &i.name,
+                &i.params,
+                &i.return_type,
+                &i.purity,
+                None,
+            ),
+            CoprocItem::Insn(i) => (
+                "insn",
+                &i.name,
+                &i.params,
+                &i.return_type,
+                &i.purity,
+                i.encoding.as_ref(),
+            ),
+        };
+
+        let mut out = self.indent(depth);
+        match purity {
+            Purity::Pure => out.push_str("@pure "),
+            Purity::Total => out.push_str("@total "),
+            Purity::Impure => {}
+        }
+        let params: Vec<String> = params.iter().map(|p| self.print_param(p)).collect();
+        out.push_str(&format!(
+            "{keyword} {name}({}): {}",
+            params.join(", "),
+            self.print_type_annotation(return_type)
+        ));
+        if let Some(encoding) = encoding {
+            // The AST keeps escapes as written, so the text goes back verbatim.
+            out.push_str(&format!(" encoding \"{encoding}\""));
+        }
+        out.push(';');
+        out
     }
 
     /// Render a module declaration.
@@ -400,7 +497,7 @@ impl PrettyPrinter {
     pub fn print_expr(&self, expr: &Expr) -> String {
         match expr {
             Expr::Data(d) => self.print_data_expr(d),
-            Expr::Control(c) => self.print_control_expr(c),
+            Expr::Control(c) => grouped(self.print_control_expr(c), is_group_in_value(c)),
         }
     }
 
@@ -414,11 +511,15 @@ impl PrettyPrinter {
                 format!(
                     "{} + {}",
                     self.print_data_expr(left),
-                    self.print_data_expr(right)
+                    grouped(
+                        self.print_data_expr(right),
+                        matches!(**right, DataExpr::Add(..))
+                    )
                 )
             }
             DataExpr::Negate(inner) => {
-                format!("-{}", self.print_data_expr(inner))
+                let text = self.print_data_expr(inner);
+                format!("-{}", grouped(text, is_group_in_negate(inner)))
             }
             DataExpr::FunctionCall(call) => {
                 let name = match &call.module {
@@ -454,13 +555,20 @@ impl PrettyPrinter {
             ControlExpr::Logical(left, op, right) => {
                 format!(
                     "{} {} {}",
-                    self.print_control_expr(left),
+                    grouped(
+                        self.print_control_expr(left),
+                        is_group_in_logical(left, op, false)
+                    ),
                     op,
-                    self.print_control_expr(right)
+                    grouped(
+                        self.print_control_expr(right),
+                        is_group_in_logical(right, op, true)
+                    )
                 )
             }
             ControlExpr::Not(inner) => {
-                format!("!{}", self.print_control_expr(inner))
+                let text = self.print_control_expr(inner);
+                format!("!{}", grouped(text, is_group_in_not(inner)))
             }
         }
     }
@@ -470,7 +578,7 @@ impl PrettyPrinter {
         match num {
             Number::Int(n) => n.to_string(),
             Number::Float(f) => {
-                let s = f.to_string();
+                let s = float_text(*f);
                 if s.contains('.') {
                     s
                 } else {
@@ -479,14 +587,11 @@ impl PrettyPrinter {
             }
             Number::Rational(num, den) => format!("{}/{}", num, den),
             Number::Complex(re, im) => {
+                // The grammar has no `3-4i`; that number is written `3+-4i`.
                 if *re != 0.0 {
-                    if *im >= 0.0 {
-                        format!("{}+{}i", re, im)
-                    } else {
-                        format!("{}{}i", re, im)
-                    }
+                    format!("{}+{}i", float_text(*re), float_text(*im))
                 } else {
-                    format!("{}i", im)
+                    format!("{}i", float_text(*im))
                 }
             }
             Number::Hex(s) => s.clone(),
