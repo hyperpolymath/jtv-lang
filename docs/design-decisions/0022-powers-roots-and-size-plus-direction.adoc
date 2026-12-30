@@ -4,7 +4,7 @@
 = ADR-0022: Powers, Roots, and Size plus Direction
 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 :revdate: 2026-12-30
-:revnumber: 0.6
+:revnumber: 0.7
 :toc: left
 :sectnums:
 
@@ -95,11 +95,12 @@ The owner has chosen the following (2026-12-30):
 host h = read_sensor()
 x = cross h
 r = claim h as root of n
+q = claim h as part of v by 4
 ----
 
 * *A refused claim stops the program*, with a message that shows the arithmetic,
-  such as "The host said 7 is the root of 50, with 2 left over. It isn't:
-  7 squared plus 2 is 51." An `else` branch was not chosen: the host could pick
+  such as "8 was offered as the root of 50, but it is too big: 8 times 8 is 64."
+  JtV works out what is left over itself. An `else` branch was not chosen: the host could pick
   the branch by answering wrongly, which the proof does not allow.
 
 Following the values instead (the flow gate) admits more programs, but it is not
@@ -156,7 +157,6 @@ the original. ADR-0023 has the design.
 == Still open
 
 . What ADR-0023 leaves open about receipt budgets (D7).
-. How a claim about a part, and the remainder of a root, are written (D2).
 . Where a crossing outside a reversible block keeps its receipt. ADR-0023 lets a
   block with no stated budget keep nothing, and budgets are not built yet, so
   `claim` can be built before `cross`.
