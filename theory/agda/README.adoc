@@ -142,6 +142,26 @@ assignable at all.
   enough to undo its block. JtV has no receipt budget today, and nothing is
   claimed about the Rust checker, the interpreter or its memory use.
 | None yet; no Rocq counterpart either
+
+| `Jtv.HostClaim`
+| The checks of ADR-0022 D5 and D6 accept only the right answer: one root and
+  remainder for each natural number (`root-claim-unique`, `root-claim-exists`),
+  none for a negative one (`root-claim-negative`), and one part `v / d` for each
+  integer and positive `d` (`part-claim-unique`, `part-claim-exists`). Repeated
+  doubling gives the square (`square-by-doubling`). Unbounded integers; the JtV
+  programs are matched to the checks by inspection.
+| None yet; no Rocq counterpart either
+
+| `Jtv.HostCrossing`
+| Host values enter only by a crossing or a checked claim (ADR-0022 D2), in a
+  small language whose host may change its own variables at any time. The JtV
+  values at the start and the receipt decide those at the end (`determined`);
+  with claims only, the start decides them alone (`host-cannot-matter`); and a
+  block of additions reading only JtV values is undone with no copy kept
+  (`undo-block`). One plain read breaks this (`plain-read-leaks`). Finished runs
+  only. JtV has no crossing today, and nothing is claimed about the Rust checker
+  or interpreter.
+| None yet; no Rocq counterpart either
 |===
 
 == 2. Toolchain, pinned
