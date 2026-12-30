@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// Copyright (c) 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+
+= ADR-0024: Checked Ahead or Metered
+Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+:revdate: 2026-12-30
+:revnumber: 0.1
+:toc: left
+:sectnums:
+
+[.lead]
+One rule, two ways to check it. Where the types settle a rule, JtV checks it
+before the program runs. Where they cannot, and the user allows it, JtV checks
+it while the program runs. The program is written the same way for both.
+
+== Status
+
+*Draft, for discussion.* The owner raised the idea on 2026-12-30, about receipts
+whose size is not fixed (ADR-0023). *Nothing here is decided or implemented in
+JtV.*
+
+== The idea
+
+A text value has no fixed size, so `jtv check` cannot say what a receipt holding
+one costs. ADR-0023 could refuse such receipts or ask for a stated maximum. The
+owner asked whether these could be two modes of one language, in the way that
+some languages compile ahead of time or while running, without a change of
+syntax and with different guardrails for each.
+
+They can, because the purse is already the maximum:
+
+[source]
+----
+purse 800 bits
+
+reversible keeping name { ... } -> t
+----
+
+[cols="1,2,2",options="header"]
+|===
+| | Checked ahead | Metered
+| Used when | the type gives a fixed size | it does not
+| Guardrail | refused before it runs | stopped before the block changes anything
+| What is known | it cannot exceed the purse | it has not exceeded the purse, but it may stop
+|===
+
+== Proposed rules
+
+. *Types choose the check, value by value.* A program can use both.
+. *A flag sets what is allowed.* By default everything must be checked ahead. A
+  flag, such as `--metered`, allows the rest. `jtv check` lists every value that
+  relies on the meter.
+. *The meter may stop a program. It may never change an answer.*
+. *A program checked ahead in full is never stopped by the meter.*
+. *A stop comes before the block changes anything.*
+
+== When a rule is checked is not when code is compiled
+
+Ahead-of-time and just-in-time normally describe when code is compiled. That is
+a separate choice from when a rule is checked. If one flag set both, choosing
+speed could weaken a safety promise. JtV should keep two settings.
+
+== The trial
+
+`crates/jtv-core/examples/metered_budget_experiment.rs` generates 200,000
+programs in a toy language at each of four rates of unknown sizes, with a purse
+of 200 bits. It compares two meters with a run that has none:
+
+* *whole*: at each block, compare everything held with the purse;
+* *reserve*: set aside the most the known sizes could need, and meter only the
+  unknown sizes against what is left.
+
+[cols="1,1,1,1,1,1,1",options="header"]
+|===
+| Unknown sizes | Refused ahead | Really too big | Stopped by whole | Stopped by reserve | Tests per run, whole | Tests per run, reserve
+| 0% | 34,166 | 0 | 0 | 0 | 2.51 | 0.00
+| 20% | 24,458 | 4,263 | 4,263 | 19,319 | 2.61 | 0.43
+| 50% | 10,865 | 10,092 | 10,092 | 35,627 | 2.76 | 1.05
+| 100% | 0 | 15,608 | 15,608 | 15,608 | 2.87 | 2.87
+|===
+
+No run overspent, no finished run changed its answer, and no program checked
+ahead in full was stopped. The trial fails if any of these breaks.
+
+*The whole meter is the better choice.* It stopped only runs that really were too
+big. The reserve meter made fewer tests, but at 20% unknown it stopped 15,056
+runs that would have fitted. A program checked ahead in full needs no meter.
+
+*Not shown:* anything about JtV's own checker, interpreter or running time, and
+nothing is proved. The sizes in the toy language do not depend on the program's
+values.
+
+== Other places it could fit
+
+. *`claim`* (ADR-0022) is always checked while running. Claims about constants
+  could be checked ahead.
+. *Moddable games.* Chronicles of Slavia keeps its save in the page's link, and
+  its ADR-0013 records that the link grows without bound and has no size guard.
+  Sizes fixed by authored content could be checked when the game is built, and
+  the event log metered while it is played.
+. *Universal Modding Studio.* A package can be validated ahead, but whether it
+  loads and replays identically is known only by running it. Its preview
+  (UMS ADR-0019) already refuses a run that does not repeat.
+
+== Open
+
+. The name of the flag, and whether a file can insist on being checked ahead.
+. Whether a function's stated need (ADR-0023) may rely on the meter.
+. Whether a stop can be handled, or always ends the program as a wrong `claim`
+  does.
+. A proof of the proposed rules, for the model in `Jtv.ReceiptBudget`.
