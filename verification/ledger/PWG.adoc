@@ -3,7 +3,7 @@
 // change verification/ledger/theorems.json or re-run a receipt, then re-render.
 // CI runs `jtv-proof-ledger check`, which fails if this file differs from a fresh render.
 
-*PWG census* (83 theory theorems): PWG-1 0 · PWG-2ii 0 · PWG-2i 0 · PWG-3 73 · ungraded 10.
+*PWG census* (93 theory theorems): PWG-1 0 · PWG-2ii 0 · PWG-2i 0 · PWG-3 83 · ungraded 10.
 PWG-1 is never derived here: it needs per-commit receipts from a headless, isolated checker for every witness.
 
 .Receipts
@@ -12,8 +12,8 @@ PWG-1 is never derived here: it needs per-commit receipts from a headless, isola
 |Prover |Checker |Libraries and flags |Base commit, date |Currency
 
 |Agda |Agda version 2.7.0.1 |standard-library-2.4@2a5a0dec0a3cb5c87468ce101388a513d39dbf10, hyperpolymath/echo-types@91581cbea712e50dceb25bb5938d9fc6a8931bed +
---safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check |`91b2594bc31dd749cc0d33260380e14fb5726ca6` (with the uncommitted changes the digests record) +
-2026-12-29T10:38:54Z |current (every input digest matches)
+--safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check |`c1e1ccaa01fed6f5b51c5c7deaa77f51eb036275` (with the uncommitted changes the digests record) +
+2026-12-30T00:48:29Z |current (every input digest matches)
 
 |Lean |Lean (version 4.12.0, x86_64-unknown-linux-gnu, commit dc2533473114, Release) |Lean core only (no Mathlib; empty lake-manifest packages) +
 autoImplicit=false |`67a93306e3e1b9092fd09c3aa46839801125c094` (with the uncommitted changes the digests record) +
@@ -502,6 +502,66 @@ In the model, a loop whose body only binds a token is refused, whether or not th
 `leaves-token` |`proven` |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |— +
 unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*root-claim-unique* +
+At most one root and remainder fit any integer. |`Jtv.HostClaim` +
+`root-claim-unique` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*root-claim-exists* +
+Every natural number has a root and remainder that fit it. |`Jtv.HostClaim` +
+`root-claim-exists` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*root-claim-negative* +
+No root and remainder fit a negative integer. |`Jtv.HostClaim` +
+`root-claim-negative` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*part-claim-unique* +
+At most one q fits v / d with what is left over smaller than d and on the same side of 0 as v. |`Jtv.HostClaim` +
+`part-claim-unique` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*part-claim-exists* +
+For every integer v and positive d some q fits v / d. |`Jtv.HostClaim` +
+`part-claim-exists` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*square-by-doubling* +
+Squaring a natural number by repeated doubling gives its square. |`Jtv.HostClaim` +
+`square-by-doubling` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*crossing-determined* +
+In the model, two finished runs of a program that keeps the crossing rule, from the same JtV values and with the same receipt, end with the same JtV values and the same receipt left over. |`Jtv.HostCrossing` +
+`determined` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*checked-host-cannot-matter* +
+In the model, a program that takes host values only through checked claims ends with JtV values that depend only on those it started with, if it finishes. |`Jtv.HostCrossing` +
+`host-cannot-matter` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*undo-block-without-copies* +
+In the model, a block of additions that reads only JtV values, none of them the one being changed, is undone by reverse-adding the same expressions, however the host has changed. |`Jtv.HostCrossing` +
+`undo-block` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
+
+|*plain-host-read-leaks* +
+In the model, a program with one plain read of a host variable has two runs from the same JtV values with different results. |`Jtv.HostCrossing` +
+`plain-read-leaks` |`proven` |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |— +
+unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 |===
 
 .Correspondence notes and residual assumptions (§2.2)
@@ -703,3 +763,23 @@ unavailable · `open` · BRIDGE-PENDING · counts: no |PWG-3
 `purse-balanced`:: No Lean development of Jtv.ReceiptBudget exists; the Lean leg is open. JtV has no receipt budget today.
 
 `purse-loop-leaves-token-refused`:: No Lean development of Jtv.ReceiptBudget exists; the Lean leg is open. JtV has no receipt budget today.
+
+`root-claim-unique`:: No Lean development of Jtv.HostClaim exists; the Lean leg is open.
+
+`root-claim-exists`:: No Lean development of Jtv.HostClaim exists; the Lean leg is open.
+
+`root-claim-negative`:: No Lean development of Jtv.HostClaim exists; the Lean leg is open.
+
+`part-claim-unique`:: No Lean development of Jtv.HostClaim exists; the Lean leg is open.
+
+`part-claim-exists`:: No Lean development of Jtv.HostClaim exists; the Lean leg is open.
+
+`square-by-doubling`:: No Lean development of Jtv.HostClaim exists; the Lean leg is open.
+
+`crossing-determined`:: No Lean development of Jtv.HostCrossing exists; the Lean leg is open.
+
+`checked-host-cannot-matter`:: No Lean development of Jtv.HostCrossing exists; the Lean leg is open.
+
+`undo-block-without-copies`:: No Lean development of Jtv.HostCrossing exists; the Lean leg is open.
+
+`plain-host-read-leaks`:: No Lean development of Jtv.HostCrossing exists; the Lean leg is open.

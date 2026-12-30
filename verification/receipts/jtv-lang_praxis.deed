@@ -3505,4 +3505,254 @@
                :reason "the agda leg's inputs changed after commit 56bea7870363, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
     (leg :prover rocq :route unavailable :reason "no Rocq development exists")
     (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
+  (claim :id "root-claim-unique" :pwg ungraded :foundation-diverse #f
+    (leg :prover agda :route source :token proven :state AGDA-VERIFIED
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
+               :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51904826980"
+               :commit "9e8a284edf423c80fd7651254cfc6319c46f320c"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 9 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196"
+               :commit "56bea7870363295dd309aa9e8de5888deabc4b7b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check --library-file <tmp> --no-default-libraries -i src -i _build/imports <module>.agda for each module (theory/agda/check.sh)"
+               :state stale
+               :reason "the agda leg's inputs changed after commit 56bea7870363, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
+    (leg :prover rocq :route unavailable :reason "no Rocq development exists")
+    (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
+  (claim :id "root-claim-exists" :pwg ungraded :foundation-diverse #f
+    (leg :prover agda :route source :token proven :state AGDA-VERIFIED
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
+               :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51904826980"
+               :commit "9e8a284edf423c80fd7651254cfc6319c46f320c"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 9 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196"
+               :commit "56bea7870363295dd309aa9e8de5888deabc4b7b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check --library-file <tmp> --no-default-libraries -i src -i _build/imports <module>.agda for each module (theory/agda/check.sh)"
+               :state stale
+               :reason "the agda leg's inputs changed after commit 56bea7870363, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
+    (leg :prover rocq :route unavailable :reason "no Rocq development exists")
+    (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
+  (claim :id "root-claim-negative" :pwg ungraded :foundation-diverse #f
+    (leg :prover agda :route source :token proven :state AGDA-VERIFIED
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
+               :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51904826980"
+               :commit "9e8a284edf423c80fd7651254cfc6319c46f320c"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 9 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196"
+               :commit "56bea7870363295dd309aa9e8de5888deabc4b7b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check --library-file <tmp> --no-default-libraries -i src -i _build/imports <module>.agda for each module (theory/agda/check.sh)"
+               :state stale
+               :reason "the agda leg's inputs changed after commit 56bea7870363, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
+    (leg :prover rocq :route unavailable :reason "no Rocq development exists")
+    (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
+  (claim :id "part-claim-unique" :pwg ungraded :foundation-diverse #f
+    (leg :prover agda :route source :token proven :state AGDA-VERIFIED
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
+               :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51904826980"
+               :commit "9e8a284edf423c80fd7651254cfc6319c46f320c"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 9 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196"
+               :commit "56bea7870363295dd309aa9e8de5888deabc4b7b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check --library-file <tmp> --no-default-libraries -i src -i _build/imports <module>.agda for each module (theory/agda/check.sh)"
+               :state stale
+               :reason "the agda leg's inputs changed after commit 56bea7870363, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
+    (leg :prover rocq :route unavailable :reason "no Rocq development exists")
+    (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
+  (claim :id "part-claim-exists" :pwg ungraded :foundation-diverse #f
+    (leg :prover agda :route source :token proven :state AGDA-VERIFIED
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
+               :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51904826980"
+               :commit "9e8a284edf423c80fd7651254cfc6319c46f320c"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 9 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196"
+               :commit "56bea7870363295dd309aa9e8de5888deabc4b7b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check --library-file <tmp> --no-default-libraries -i src -i _build/imports <module>.agda for each module (theory/agda/check.sh)"
+               :state stale
+               :reason "the agda leg's inputs changed after commit 56bea7870363, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
+    (leg :prover rocq :route unavailable :reason "no Rocq development exists")
+    (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
+  (claim :id "square-by-doubling" :pwg ungraded :foundation-diverse #f
+    (leg :prover agda :route source :token proven :state AGDA-VERIFIED
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
+               :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51904826980"
+               :commit "9e8a284edf423c80fd7651254cfc6319c46f320c"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 9 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196"
+               :commit "56bea7870363295dd309aa9e8de5888deabc4b7b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check --library-file <tmp> --no-default-libraries -i src -i _build/imports <module>.agda for each module (theory/agda/check.sh)"
+               :state stale
+               :reason "the agda leg's inputs changed after commit 56bea7870363, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
+    (leg :prover rocq :route unavailable :reason "no Rocq development exists")
+    (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
+  (claim :id "crossing-determined" :pwg ungraded :foundation-diverse #f
+    (leg :prover agda :route source :token proven :state AGDA-VERIFIED
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
+               :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51904826980"
+               :commit "9e8a284edf423c80fd7651254cfc6319c46f320c"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 9 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196"
+               :commit "56bea7870363295dd309aa9e8de5888deabc4b7b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check --library-file <tmp> --no-default-libraries -i src -i _build/imports <module>.agda for each module (theory/agda/check.sh)"
+               :state stale
+               :reason "the agda leg's inputs changed after commit 56bea7870363, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
+    (leg :prover rocq :route unavailable :reason "no Rocq development exists")
+    (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
+  (claim :id "checked-host-cannot-matter" :pwg ungraded :foundation-diverse #f
+    (leg :prover agda :route source :token proven :state AGDA-VERIFIED
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
+               :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51904826980"
+               :commit "9e8a284edf423c80fd7651254cfc6319c46f320c"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 9 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196"
+               :commit "56bea7870363295dd309aa9e8de5888deabc4b7b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check --library-file <tmp> --no-default-libraries -i src -i _build/imports <module>.agda for each module (theory/agda/check.sh)"
+               :state stale
+               :reason "the agda leg's inputs changed after commit 56bea7870363, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
+    (leg :prover rocq :route unavailable :reason "no Rocq development exists")
+    (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
+  (claim :id "undo-block-without-copies" :pwg ungraded :foundation-diverse #f
+    (leg :prover agda :route source :token proven :state AGDA-VERIFIED
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
+               :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51904826980"
+               :commit "9e8a284edf423c80fd7651254cfc6319c46f320c"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 9 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196"
+               :commit "56bea7870363295dd309aa9e8de5888deabc4b7b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check --library-file <tmp> --no-default-libraries -i src -i _build/imports <module>.agda for each module (theory/agda/check.sh)"
+               :state stale
+               :reason "the agda leg's inputs changed after commit 56bea7870363, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
+    (leg :prover rocq :route unavailable :reason "no Rocq development exists")
+    (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
+  (claim :id "plain-host-read-leaks" :pwg ungraded :foundation-diverse #f
+    (leg :prover agda :route source :token proven :state AGDA-VERIFIED
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51853381273"
+               :commit "be69b220798bd50f820aa9c9c6fd42f3055e8f2b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 6 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/51904826980"
+               :commit "9e8a284edf423c80fd7651254cfc6319c46f320c"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)"
+               :state superseded
+               :reason "replaced by the later run https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196")
+      ; the run reported: 9 modules typecheck; hole/postulate scan: clean (theory/agda/check.sh)
+      (receipt :run "https://github.com/hyperpolymath/jtv-lang/actions/runs/52444139196"
+               :commit "56bea7870363295dd309aa9e8de5888deabc4b7b"
+               :checker "Agda version 2.7.0.1 (upstream release binary, sha256 975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a; agda-stdlib commit 2a5a0dec0a3cb5c87468ce101388a513d39dbf10; installed at run time on ubuntu-24.04)"
+               :invocation "agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check --library-file <tmp> --no-default-libraries -i src -i _build/imports <module>.agda for each module (theory/agda/check.sh)"
+               :state stale
+               :reason "the agda leg's inputs changed after commit 56bea7870363, so this run no longer describes the tree; no run of the new inputs is recorded yet"))
+    (leg :prover rocq :route unavailable :reason "no Rocq development exists")
+    (leg :prover lean :route unavailable :reason "no Lean development of this theorem"))
 )

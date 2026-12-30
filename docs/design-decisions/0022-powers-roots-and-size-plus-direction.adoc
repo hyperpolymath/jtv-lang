@@ -3,8 +3,8 @@
 
 = ADR-0022: Powers, Roots, and Size plus Direction
 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
-:revdate: 2026-12-29
-:revnumber: 0.3
+:revdate: 2026-12-30
+:revnumber: 0.4
 :toc: left
 :sectnums:
 
@@ -73,9 +73,15 @@ reverse { total += v }
 print(total)
 ----
 
-The safety claim (unmarked host data cannot affect a reversible result) is
-*not proved*. `secret-types` has a noninterference proof for a small
-addition-only language that may be a starting point; it has no crossing.
+The rule is proved for a small language and tried on JtV programs (section 7).
+How a crossing is written is not decided. In outline:
+
+* Nothing JtV computes, and no condition, may read a host value directly.
+* A value that JtV can check (D5, D6) enters through its check and needs no
+  receipt. Only one answer passes, so the host has no say in the result.
+* Any other host value, such as a sensor reading, enters through a crossing
+  that puts it on the receipt. The receipt then accounts for all of the host's
+  influence.
 
 === D3 -- Size plus direction
 
@@ -129,8 +135,7 @@ the original. ADR-0023 has the design.
 . How a program says that a claim was refused. JtV has no `assert`; the
   experiments stop the program by overflowing on purpose.
 . What ADR-0023 leaves open about receipt budgets (D7).
-. Proofs that the checks in D5 and D6 accept only the right answer. They are
-  tested here, not proved.
+. How a crossing is written (D2), and which of the two gates in section 7 to use.
 . Whether rotation is adopted.
 
 == What is proved
@@ -149,8 +154,39 @@ the original. ADR-0023 has the design.
 | `shear` | `v += f(o)` is undone exactly for any `f`, if `o` is unchanged
 |===
 
-Not proved: anything about the Rust interpreter or `i64` limits, a complete
-rotation, its accuracy, or D2.
+`theory/agda/src/Jtv/HostClaim.agda`, for the checks in D5 and D6:
+
+[cols="1,3",options="header"]
+|===
+| Name | Statement
+
+| `root-claim-unique` | at most one root and remainder fit a number
+| `root-claim-exists`, `root-claim-negative` | every natural number has a fitting claim, and no negative number has
+| `part-claim-unique`, `part-claim-exists` | exactly one `q` fits `v / d`, for every positive `d`
+| `square-by-doubling`, `double-ok` | repeated doubling gives the square, and doubling `k` times multiplies by 2 to the `k`
+|===
+
+Both rest on one lemma: the possible answers cut the numbers into slots, and each
+number lies in exactly one.
+
+`theory/agda/src/Jtv/HostCrossing.agda`, for a small language with a host that may
+change its own variables at any time, and programs that keep the rule in D2:
+
+[cols="1,3",options="header"]
+|===
+| Name | Statement
+
+| `determined` | the JtV values at the start and the receipt decide the JtV values at the end
+| `host-cannot-matter` | with checked claims only, the JtV values at the start decide them alone
+| `undo-block` | a block of additions that reads only JtV values is undone by reverse-adding the same amounts, with no copy kept
+| `plain-read-leaks` | one plain read of a host value breaks `determined`
+|===
+
+These speak of runs that finish. The host can still stop a program with a wrong
+claim.
+
+Not proved: anything about the Rust checker, interpreter or `i64` limits, that the
+JtV programs match the checks as stated, a complete rotation, or its accuracy.
 
 == Experiment: rotation from JtV's own steps
 
@@ -188,6 +224,28 @@ program, on one machine.
   of the largest `i64`.
 * Roots, exponentials and logarithms by the related hyperbolic method are
   untested.
+
+== Experiment: the crossing rule on JtV programs
+
+`crates/jtv-core/tests/host_crossing_experiment.rs` puts a prototype gate in front
+of the real interpreter and runs 2,744 generated programs, each with five hosts
+that give different answers. A second run is given the receipt of the first.
+Crossings are spelled as ordinary calls. Two gates apply the same rule:
+
+[cols="3,1,1",options="header"]
+|===
+| Gate | Admits | Of those, swayed by the host
+
+| None | 2,744 | 800
+| Fixed: a variable is the host's throughout, as in the proof | 729 | 0
+| Flow: a variable is the host's only while it holds a host value | 940 | 0
+|===
+
+Of the 1,944 programs that no host swayed, the fixed gate refuses 1,215 and the
+flow gate 1,004. Some would be swayed by other hosts; others are safe for a reason
+the gates do not see, such as reversing at once an addition of a host value. The
+flow gate is tested only: the proof covers the fixed one. For 43 of the programs it
+admits no two runs finished, so they were not compared.
 
 == Found on the way
 
