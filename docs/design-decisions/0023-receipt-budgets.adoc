@@ -3,8 +3,8 @@
 
 = ADR-0023: Receipt Budgets
 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
-:revdate: 2026-12-29
-:revnumber: 0.1
+:revdate: 2026-12-30
+:revnumber: 0.2
 :toc: left
 :sectnums:
 
@@ -14,8 +14,8 @@ program has one purse that every live receipt is paid from.
 
 == Status
 
-*Draft.* The owner chose D1 to D4 on 2026-12-29. D5 follows from them and awaits
-owner review. *Nothing here is implemented.* This settles most of what ADR-0022
+*Draft.* The owner chose D1 to D4 on 2026-12-29 and D5 on 2026-12-30.
+*Nothing here is implemented.* This settles most of what ADR-0022
 D7 left open; section 4 lists the rest.
 
 == Context
@@ -80,11 +80,12 @@ held at once and refuses the program if the purse is smaller:
 A loop costs the same for one turn or a million, because ADR-0020 D5 makes each
 turn leave tokens as it found them.
 
-=== D5 -- A token is settled before its name is used again (proposed)
+=== D5 -- A token is settled before its name is used again
 
-The purse can be paid back only by `reverse` or `abandon`. So a program may not
-bind a token to a name that already holds a live one, and both sides of a branch
-must leave the same tokens live.
+The purse can be paid back only by `reverse` or `abandon`. So a token
+must be reversed or abandoned before its name is given a new token or any other
+value, and both sides of a branch must leave the same tokens live. A token still
+live when the program ends is allowed: it counts towards the purse to the end.
 
 The checker is looser today, and receipts can pile up. This program passes
 `jtv check`, and every turn leaves its old receipt behind:
@@ -105,9 +106,11 @@ print(x)
 It peaked at 74 MB. With `abandon t` at the start of each turn it peaked at 6 MB
 and printed the same answer.
 
-This would tighten ADR-0020 D4, which lets a token be used on one side of a
-branch and then stop being usable. Such programs would need an `abandon` on the
-other side.
+Assigning a number to `t` also passes today, and drops the token unsettled.
+
+This tightens ADR-0020 D4, which lets a token be used on one side of a branch
+and then stop being usable. Such programs will need an `abandon` on the other
+side.
 
 == Still open
 
@@ -116,6 +119,9 @@ other side.
   signature, so that callers can count it. This is not designed or modelled.
 . Text, and any other value with no fixed size. Each would need a stated maximum.
 . How the checker shows that a value is unchanged (D1).
+. A token bound on both sides of a branch with different items. ADR-0020 D4 gives
+  it a choice of types. Charging the larger would fit D4 here, but the model
+  covers only sides that name the same items.
 . Whether the purse should also limit memory. It counts information, not
   memory: in the program above, a receipt charged at 64 bits took about 340
   bytes.

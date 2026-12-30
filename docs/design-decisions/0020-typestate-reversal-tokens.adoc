@@ -3,8 +3,8 @@
 
 = ADR-0020: Typestate Reversal Tokens
 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
-:revdate: 2026-12-29
-:revnumber: 0.5
+:revdate: 2026-12-30
+:revnumber: 0.6
 :toc: left
 :sectnums:
 
@@ -27,6 +27,11 @@ this ADR's *proposal* and await owner review.
 "What the implementation settles" for points the decision left open. The checker
 is tested against the interpreter and against the prototype of section 4. It is not
 proved.
+
+*To be tightened, decided by the owner, 2026-12-30*: ADR-0023 D5 requires a token
+to be reversed or abandoned before its name is used again, and both sides of a
+branch to leave the same tokens live. The checker does not do this yet, and D4
+below still describes what it does.
 
 *Where the proof goes, decided by the owner, 2026-12-25*: the discipline is
 stated once in `echo-types`, and JtV's tokens are to be an instance of it. See
