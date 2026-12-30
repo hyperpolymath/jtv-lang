@@ -206,6 +206,15 @@ impl PurityChecker {
                 // but it is not a no-op. Total is the right classification.
                 Ok(PurityLevel::Total)
             }
+            // Asking the host is a call to a function not defined here, so it
+            // is impure; a claim ends, by accepting the value or by stopping.
+            ControlStmt::Host(h) => self.analyze_data_expr(&h.value),
+            ControlStmt::Claim(c) => c
+                .exprs()
+                .into_iter()
+                .try_fold(PurityLevel::Total, |level, e| {
+                    Ok(level.combine(&self.analyze_data_expr(e)?))
+                }),
             ControlStmt::Block(stmts) => self.analyze_body(stmts),
         }
     }

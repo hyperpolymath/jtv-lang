@@ -243,7 +243,7 @@ H1–H12 come from the merged plan. H13–H19 are red-team findings checked this
 |verified
 
 |H2
-|Keyword prefix. `identifier = @{ !keyword ~ …}` has no word boundary, so `int_a` fails. *The proposed fix `!(keyword ~ !(ALNUM\|"_"))` is wrong under PEG ordered choice:* `"in"` precedes `"intrinsic"` and `"insn"` in the keyword list, so those reserved words would become identifiers.
+|Keyword prefix. *Fixed 2026-12-30: whole-word keywords, with `in` after `intrinsic` and `insn`, and a test over the whole list.* Before: `identifier = @{ !keyword ~ …}` has no word boundary, so `int_a` fails. *The proposed fix `!(keyword ~ !(ALNUM\|"_"))` is wrong under PEG ordered choice:* `"in"` precedes `"intrinsic"` and `"insn"` in the keyword list, so those reserved words would become identifiers.
 |grammar.pest:196-202 (keyword order verified); red-team scratch pest crate
 |verified (order); stated (crate run)
 

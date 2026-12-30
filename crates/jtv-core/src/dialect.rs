@@ -96,6 +96,8 @@ fn count_control_stmt(s: &ControlStmt) -> usize {
         ControlStmt::ReverseBlock(b) => b.body.iter().map(count_reversible).sum(),
         ControlStmt::ReversibleBlock(b) => b.body.iter().map(count_reversible).sum(),
         ControlStmt::ReverseToken(_) | ControlStmt::AbandonToken(_) => 0,
+        ControlStmt::Host(h) => count_data_expr(&h.value),
+        ControlStmt::Claim(c) => c.exprs().into_iter().map(count_data_expr).sum(),
         ControlStmt::Block(ss) => ss.iter().map(count_control_stmt).sum(),
     }
 }

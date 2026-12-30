@@ -357,7 +357,9 @@ fn control_stmt_echo_in_env(s: &ControlStmt, env: &CarrierEnv) -> Echo {
         ControlStmt::Return(_)
         | ControlStmt::Print(_)
         | ControlStmt::ReverseToken(_)
-        | ControlStmt::AbandonToken(_) => Echo::Safe,
+        | ControlStmt::AbandonToken(_)
+        | ControlStmt::Host(_)
+        | ControlStmt::Claim(_) => Echo::Safe,
     }
 }
 

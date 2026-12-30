@@ -178,6 +178,21 @@ fn parse_param(pair: pest::iterators::Pair<Rule>) -> Result<Param> {
     })
 }
 
+fn next_name(parts: &mut pest::iterators::Pairs<Rule>, what: &str) -> Result<String> {
+    parts
+        .next()
+        .map(|p| p.as_str().to_string())
+        .ok_or_else(|| JtvError::ParseError(format!("Expected {what}")))
+}
+
+fn next_data_expr(parts: &mut pest::iterators::Pairs<Rule>, what: &str) -> Result<DataExpr> {
+    parse_data_expr(
+        parts
+            .next()
+            .ok_or_else(|| JtvError::ParseError(format!("Expected {what}")))?,
+    )
+}
+
 fn parse_control_stmt(pair: pest::iterators::Pair<Rule>) -> Result<ControlStmt> {
     let inner = pair
         .into_inner()
@@ -203,6 +218,34 @@ fn parse_control_stmt(pair: pest::iterators::Pair<Rule>) -> Result<ControlStmt> 
             };
 
             Ok(ControlStmt::Assignment(Assignment { target, value }))
+        }
+        Rule::host_stmt => {
+            let mut parts = inner.into_inner();
+            let target = next_name(&mut parts, "a host variable")?;
+            let value = next_data_expr(&mut parts, "a host value")?;
+            Ok(ControlStmt::Host(HostStmt { target, value }))
+        }
+        Rule::claim_stmt => {
+            let mut parts = inner.into_inner();
+            let target = next_name(&mut parts, "a variable for the claim")?;
+            let offer = next_data_expr(&mut parts, "a value to claim")?;
+            let claim = parts
+                .next()
+                .ok_or_else(|| JtvError::ParseError("Expected `root` or `part`".to_string()))?;
+            let is_root = claim.as_rule() == Rule::root_claim;
+            let mut parts = claim.into_inner();
+            let of = next_data_expr(&mut parts, "a number after `of`")?;
+            let claim = if is_root {
+                Claim::Root { of }
+            } else {
+                let by = next_data_expr(&mut parts, "a number after `by`")?;
+                Claim::Part { of, by }
+            };
+            Ok(ControlStmt::Claim(ClaimStmt {
+                target,
+                offer,
+                claim,
+            }))
         }
         Rule::if_stmt => {
             let mut parts = inner.into_inner();
