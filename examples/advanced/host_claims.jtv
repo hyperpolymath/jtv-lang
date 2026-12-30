@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: MPL-2.0
+// Letting a host's answer in with a claim (ADR-0022, D2, D5 and D6).
+//
+// `host` marks a variable as the host's. JtV may keep it, pass it on and print
+// it, but computes nothing from it. `claim` lets the value in if JtV's own check
+// accepts it, and only one answer passes. Here the "host" is just a number, so
+// that the program runs anywhere. Change 7 to 8 to see a refused claim.
+//
+// Prints 14, then -2.
+
+n = 50
+host guess = 7
+r = claim guess as root of n
+print(r + r)
+
+v = -11
+host cut = -2
+q = claim cut as part of v by 4
+print(q)

@@ -1,5 +1,6 @@
 // Interpreter for JtV
 use crate::ast::*;
+use crate::claim;
 use crate::coproc::CoprocNamespace;
 use crate::error::{JtvError, Result};
 use crate::number::Value;
@@ -396,6 +397,30 @@ impl Interpreter {
             }
             ControlStmt::AbandonToken(tok_name) => {
                 self.eval_abandon_token(tok_name)?;
+                Ok(None)
+            }
+            ControlStmt::Host(h) => {
+                let value = self.eval_data_expr(&h.value)?;
+                self.add_trace("host", &format!("host {} = {}", h.target, value));
+                self.last_result = Some(value.clone());
+                self.set_variable(h.target.clone(), value);
+                Ok(None)
+            }
+            ControlStmt::Claim(c) => {
+                let offer = self.eval_data_expr(&c.offer)?;
+                let value = match &c.claim {
+                    Claim::Root { of } => {
+                        let of = self.eval_data_expr(of)?;
+                        claim::root(&offer, &of)?
+                    }
+                    Claim::Part { of, by } => {
+                        let (of, by) = (self.eval_data_expr(of)?, self.eval_data_expr(by)?);
+                        claim::part(&offer, &of, &by)?
+                    }
+                };
+                self.add_trace("claim", &format!("{} = {}", c.target, value));
+                self.last_result = Some(value.clone());
+                self.set_variable(c.target.clone(), value);
                 Ok(None)
             }
             ControlStmt::Block(stmts) => {

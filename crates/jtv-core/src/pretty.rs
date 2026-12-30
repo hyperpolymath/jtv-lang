@@ -319,6 +319,26 @@ impl PrettyPrinter {
             }
             ControlStmt::ReverseToken(tok) => format!("{}reverse {}", indent, tok),
             ControlStmt::AbandonToken(tok) => format!("{}abandon {}", indent, tok),
+            ControlStmt::Host(h) => {
+                format!(
+                    "{indent}host {} = {}",
+                    h.target,
+                    self.print_data_expr(&h.value)
+                )
+            }
+            ControlStmt::Claim(c) => {
+                let claim = match &c.claim {
+                    Claim::Root { of } => format!("root of {}", self.print_data_expr(of)),
+                    Claim::Part { of, by } => format!(
+                        "part of {} by {}",
+                        self.print_data_expr(of),
+                        self.print_data_expr(by)
+                    ),
+                };
+                let offer = self.print_data_expr(&c.offer);
+                format!("{indent}{} = claim {offer} as {claim}", c.target)
+            }
+
             ControlStmt::Block(stmts) => {
                 let mut out = format!("{}{{\n", indent);
                 for s in stmts {

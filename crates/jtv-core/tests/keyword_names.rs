@@ -25,7 +25,7 @@ fn run(source: &str, name: &str) -> Value {
 
 #[test]
 fn a_name_may_begin_with_a_keyword() {
-    assert_eq!(keywords().len(), 32);
+    assert_eq!(keywords().len(), 34);
     for word in keywords() {
         for name in [format!("{word}x"), format!("{word}_1"), format!("{word}2")] {
             // As a variable, parameter, loop variable, function, block target

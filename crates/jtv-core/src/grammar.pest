@@ -17,6 +17,8 @@ module_path = { identifier ~ ("." ~ identifier)* }
 // ===== CONTROL LANGUAGE =====
 control_stmt = {
     assignment
+    | host_stmt
+    | claim_stmt
     | if_stmt
     | while_stmt
     | for_stmt
@@ -34,6 +36,16 @@ control_stmt = {
 }
 
 assignment = { identifier ~ "=" ~ (data_expr | control_expr) }
+
+// ===== HOST VALUES (ADR-0022 D2, D5, D6) =====
+// `host h = ask()` marks `h` as the host's. `r = claim h as root of n` lets a
+// host value in, if JtV's check accepts it.
+host_stmt = { &keyword ~ "host" ~ identifier ~ "=" ~ data_expr }
+claim_stmt = { identifier ~ "=" ~ &keyword ~ "claim" ~ data_expr ~ &keyword ~ "as" ~ (root_claim | part_claim) }
+root_claim = { &claim_word ~ "root" ~ &claim_word ~ "of" ~ data_expr }
+part_claim = { &claim_word ~ "part" ~ &claim_word ~ "of" ~ data_expr ~ &claim_word ~ "by" ~ data_expr }
+// These are words only inside a claim; elsewhere they are names.
+claim_word = @{ ("root" | "part" | "of" | "by") ~ !(ASCII_ALPHANUMERIC | "_") }
 
 if_stmt = { &keyword ~ "if" ~ control_expr ~ block ~ (&keyword ~ "else" ~ block)? }
 
@@ -202,7 +214,7 @@ identifier = @{ !keyword ~ (ASCII_ALPHA | "_") ~ (ASCII_ALPHANUMERIC | "_")* }
 keyword = @{
     ("module" | "import" | "as" | "fn" | "return" | "if" | "else" | "while" | "for"
     | "print" | "reversible" | "reverse" | "abandon" | "extern" | "coproc"
-    | "intrinsic" | "insn" | "in" | "encoding"
+    | "intrinsic" | "insn" | "in" | "encoding" | "host" | "claim"
     | "Int" | "Float" | "Rational" | "Complex" | "Hex" | "Binary"
     | "Symbolic" | "Bool" | "String" | "List" | "Fn" | "true" | "false")
     ~ !(ASCII_ALPHANUMERIC | "_")

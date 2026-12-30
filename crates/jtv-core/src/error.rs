@@ -35,6 +35,10 @@ pub enum JtvError {
     #[error("Division by zero")]
     DivisionByZero,
 
+    /// A `claim` whose value JtV's check did not accept (ADR-0022 D5, D6).
+    #[error("Claim refused: {0}")]
+    ClaimRefused(String),
+
     #[error("Integer overflow")]
     IntegerOverflow,
 

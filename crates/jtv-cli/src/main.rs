@@ -393,6 +393,19 @@ fn top_level_to_sexpr(tl: &jtv_core::TopLevel, out: &mut String, indent: usize) 
     }
 }
 
+fn reversible_to_sexpr(stmt: &jtv_core::ReversibleStmt, out: &mut String, indent: usize) {
+    let (op, target, value) = match stmt {
+        jtv_core::ReversibleStmt::AddAssign(v, e) => ("+=", v, e),
+        jtv_core::ReversibleStmt::SubAssign(v, e) => ("-=", v, e),
+        jtv_core::ReversibleStmt::If(i) => {
+            return control_to_sexpr(&jtv_core::ControlStmt::If(i.clone()), out, indent);
+        }
+    };
+    out.push_str(&format!("({op} \"{target}\" "));
+    data_to_sexpr(value, out);
+    out.push(')');
+}
+
 fn control_to_sexpr(stmt: &jtv_core::ControlStmt, out: &mut String, indent: usize) {
     match stmt {
         jtv_core::ControlStmt::Assignment(a) => {
@@ -466,21 +479,7 @@ fn control_to_sexpr(stmt: &jtv_core::ControlStmt, out: &mut String, indent: usiz
             for s in &r.body {
                 out.push('\n');
                 out.push_str(&" ".repeat(indent + 2));
-                match s {
-                    jtv_core::ReversibleStmt::AddAssign(v, e) => {
-                        out.push_str(&format!("(+= \"{}\" ", v));
-                        data_to_sexpr(e, out);
-                        out.push(')');
-                    }
-                    jtv_core::ReversibleStmt::SubAssign(v, e) => {
-                        out.push_str(&format!("(-= \"{}\" ", v));
-                        data_to_sexpr(e, out);
-                        out.push(')');
-                    }
-                    jtv_core::ReversibleStmt::If(i) => {
-                        control_to_sexpr(&jtv_core::ControlStmt::If(i.clone()), out, indent + 2);
-                    }
-                }
+                reversible_to_sexpr(s, out, indent + 2);
             }
             out.push(')');
         }
@@ -489,21 +488,7 @@ fn control_to_sexpr(stmt: &jtv_core::ControlStmt, out: &mut String, indent: usiz
             for s in &rb.body {
                 out.push('\n');
                 out.push_str(&" ".repeat(indent + 2));
-                match s {
-                    jtv_core::ReversibleStmt::AddAssign(v, e) => {
-                        out.push_str(&format!("(+= \"{}\" ", v));
-                        data_to_sexpr(e, out);
-                        out.push(')');
-                    }
-                    jtv_core::ReversibleStmt::SubAssign(v, e) => {
-                        out.push_str(&format!("(-= \"{}\" ", v));
-                        data_to_sexpr(e, out);
-                        out.push(')');
-                    }
-                    jtv_core::ReversibleStmt::If(i) => {
-                        control_to_sexpr(&jtv_core::ControlStmt::If(i.clone()), out, indent + 2);
-                    }
-                }
+                reversible_to_sexpr(s, out, indent + 2);
             }
             if let Some(tok) = &rb.token_binding {
                 out.push_str(&format!(" -> \"{}\"", tok));
@@ -515,6 +500,23 @@ fn control_to_sexpr(stmt: &jtv_core::ControlStmt, out: &mut String, indent: usiz
         }
         jtv_core::ControlStmt::AbandonToken(tok) => {
             out.push_str(&format!("(abandon-token \"{}\")", tok));
+        }
+        jtv_core::ControlStmt::Host(h) => {
+            out.push_str(&format!("(host \"{}\" ", h.target));
+            data_to_sexpr(&h.value, out);
+            out.push(')');
+        }
+        jtv_core::ControlStmt::Claim(c) => {
+            let kind = match c.claim {
+                jtv_core::Claim::Root { .. } => "root",
+                jtv_core::Claim::Part { .. } => "part",
+            };
+            out.push_str(&format!("(claim-{kind} \"{}\"", c.target));
+            for e in c.exprs() {
+                out.push(' ');
+                data_to_sexpr(e, out);
+            }
+            out.push(')');
         }
         jtv_core::ControlStmt::Block(stmts) => {
             out.push_str("(block");

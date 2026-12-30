@@ -178,6 +178,12 @@ fn stmt_callees(s: &ControlStmt, out: &mut Vec<String>) {
                 stmt_callees(s, out);
             }
         }
+        ControlStmt::Host(h) => data_callees(&h.value, out),
+        ControlStmt::Claim(c) => {
+            for e in c.exprs() {
+                data_callees(e, out);
+            }
+        }
         ControlStmt::Return(None) | ControlStmt::ReverseToken(_) | ControlStmt::AbandonToken(_) => {
         }
     }
