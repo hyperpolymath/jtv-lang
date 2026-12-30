@@ -186,22 +186,68 @@ impl PrettyPrinter {
             TopLevel::Import(import) => self.print_import(import, depth),
             TopLevel::Function(func) => self.print_function(func, depth),
             TopLevel::Control(stmt) => self.print_control_stmt(stmt, depth),
-            TopLevel::ExternCoproc(block) => {
-                let indent = self.indent(depth);
-                let status = match &block.resolved {
-                    Some(r) if r.live => format!(" /* live, family: {} */", r.family),
-                    Some(_) => " /* dead */".into(),
-                    None => " /* unresolved */".into(),
-                };
-                format!(
-                    "{}extern coproc {}{} {{ /* {} item(s) */ }}\n",
-                    indent,
-                    block.gate_name,
-                    status,
-                    block.items.len()
-                )
-            }
+            TopLevel::ExternCoproc(block) => self.print_extern_coproc(block, depth),
         }
+    }
+
+    /// Render an `extern coproc` block. The gate's status has no syntax of its
+    /// own, so it is shown as a comment beside the gate name.
+    fn print_extern_coproc(&self, block: &ExternCoprocBlock, depth: usize) -> String {
+        let indent = self.indent(depth);
+        let status = match &block.resolved {
+            Some(r) if r.live => format!(" /* live, family: {} */", r.family),
+            Some(_) => " /* dead */".into(),
+            None => " /* unresolved */".into(),
+        };
+        let mut out = format!("{indent}extern coproc {}{status} {{\n", block.gate_name);
+        for item in &block.items {
+            out.push_str(&self.print_coproc_item(item, depth + 1));
+            out.push('\n');
+        }
+        out.push_str(&format!("{indent}}}"));
+        out
+    }
+
+    /// Render one coprocessor declaration. The parser reads an item with no
+    /// marker as `Pure`, so `@pure` is always printed: same AST either way.
+    fn print_coproc_item(&self, item: &CoprocItem, depth: usize) -> String {
+        let (keyword, name, params, return_type, purity, encoding) = match item {
+            CoprocItem::Intrinsic(i) => (
+                "intrinsic",
+                &i.name,
+                &i.params,
+                &i.return_type,
+                &i.purity,
+                None,
+            ),
+            CoprocItem::Insn(i) => (
+                "insn",
+                &i.name,
+                &i.params,
+                &i.return_type,
+                &i.purity,
+                i.encoding.as_ref(),
+            ),
+        };
+
+        let mut out = self.indent(depth);
+        match purity {
+            Purity::Pure => out.push_str("@pure "),
+            Purity::Total => out.push_str("@total "),
+            Purity::Impure => {}
+        }
+        let params: Vec<String> = params.iter().map(|p| self.print_param(p)).collect();
+        out.push_str(&format!(
+            "{keyword} {name}({}): {}",
+            params.join(", "),
+            self.print_type_annotation(return_type)
+        ));
+        if let Some(encoding) = encoding {
+            // The AST keeps escapes as written, so the text goes back verbatim.
+            out.push_str(&format!(" encoding \"{encoding}\""));
+        }
+        out.push(';');
+        out
     }
 
     /// Render a module declaration.

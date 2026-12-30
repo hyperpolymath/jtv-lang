@@ -76,13 +76,77 @@ impl Formatter {
                 self.format_control_stmt(stmt);
                 self.output.push('\n');
             }
-            TopLevel::ExternCoproc(block) => {
-                self.write_indent();
-                self.output.push_str(&format!(
-                    "extern coproc {} {{ /* {} item(s) */ }}\n",
-                    block.gate_name,
-                    block.items.len()
-                ));
+            TopLevel::ExternCoproc(block) => self.format_extern_coproc(block),
+        }
+    }
+
+    fn format_extern_coproc(&mut self, block: &ExternCoprocBlock) {
+        self.write_indent();
+        self.output
+            .push_str(&format!("extern coproc {} {{\n", block.gate_name));
+        self.indent_level += 1;
+
+        for item in &block.items {
+            self.format_coproc_item(item);
+        }
+
+        self.indent_level -= 1;
+        self.write_indent();
+        self.output.push_str("}\n");
+    }
+
+    /// The parser reads an item with no marker as `Pure`, so the AST cannot say
+    /// whether `@pure` was written. It is always printed: same AST either way.
+    fn format_coproc_item(&mut self, item: &CoprocItem) {
+        let (keyword, name, params, return_type, purity, encoding) = match item {
+            CoprocItem::Intrinsic(i) => (
+                "intrinsic",
+                &i.name,
+                &i.params,
+                &i.return_type,
+                &i.purity,
+                None,
+            ),
+            CoprocItem::Insn(i) => (
+                "insn",
+                &i.name,
+                &i.params,
+                &i.return_type,
+                &i.purity,
+                i.encoding.as_ref(),
+            ),
+        };
+
+        self.write_indent();
+        self.format_purity(purity);
+        self.output.push_str(&format!("{keyword} {name}("));
+        self.format_params(params);
+        self.output.push_str("): ");
+        self.format_type_annotation(return_type);
+        if let Some(encoding) = encoding {
+            // The AST keeps escapes as written, so the text goes back verbatim.
+            self.output.push_str(&format!(" encoding \"{encoding}\""));
+        }
+        self.output.push_str(";\n");
+    }
+
+    fn format_purity(&mut self, purity: &Purity) {
+        match purity {
+            Purity::Total => self.output.push_str("@total "),
+            Purity::Pure => self.output.push_str("@pure "),
+            Purity::Impure => {}
+        }
+    }
+
+    fn format_params(&mut self, params: &[Param]) {
+        for (i, param) in params.iter().enumerate() {
+            if i > 0 {
+                self.output.push_str(", ");
+            }
+            self.output.push_str(&param.name);
+            if let Some(ty) = &param.type_annotation {
+                self.output.push_str(": ");
+                self.format_type_annotation(ty);
             }
         }
     }
@@ -117,11 +181,7 @@ impl Formatter {
         self.write_indent();
 
         // Purity annotation
-        match &func.purity {
-            Purity::Total => self.output.push_str("@total "),
-            Purity::Pure => self.output.push_str("@pure "),
-            Purity::Impure => {}
-        }
+        self.format_purity(&func.purity);
 
         // Echo grade annotation
         if let Some(echo) = func.echo_annotation {
@@ -152,18 +212,7 @@ impl Formatter {
         self.output.push_str(&func.name);
         self.output.push('(');
 
-        // Parameters
-        for (i, param) in func.params.iter().enumerate() {
-            if i > 0 {
-                self.output.push_str(", ");
-            }
-            self.output.push_str(&param.name);
-            if let Some(ty) = &param.type_annotation {
-                self.output.push_str(": ");
-                self.format_type_annotation(ty);
-            }
-        }
-
+        self.format_params(&func.params);
         self.output.push(')');
 
         // Return type
