@@ -516,6 +516,23 @@ fn control_to_sexpr(stmt: &jtv_core::ControlStmt, out: &mut String, indent: usiz
         jtv_core::ControlStmt::AbandonToken(tok) => {
             out.push_str(&format!("(abandon-token \"{}\")", tok));
         }
+        jtv_core::ControlStmt::Host(h) => {
+            out.push_str(&format!("(host \"{}\" ", h.target));
+            data_to_sexpr(&h.value, out);
+            out.push(')');
+        }
+        jtv_core::ControlStmt::Claim(c) => {
+            let kind = match c.claim {
+                jtv_core::Claim::Root { .. } => "root",
+                jtv_core::Claim::Part { .. } => "part",
+            };
+            out.push_str(&format!("(claim-{kind} \"{}\"", c.target));
+            for e in c.exprs() {
+                out.push(' ');
+                data_to_sexpr(e, out);
+            }
+            out.push(')');
+        }
         jtv_core::ControlStmt::Block(stmts) => {
             out.push_str("(block");
             for s in stmts {

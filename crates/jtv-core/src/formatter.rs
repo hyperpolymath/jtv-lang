@@ -370,6 +370,26 @@ impl Formatter {
                 self.output.push_str("abandon ");
                 self.output.push_str(tok);
             }
+            ControlStmt::Host(h) => {
+                self.output.push_str(&format!("host {} = ", h.target));
+                self.format_data_expr(&h.value);
+            }
+            ControlStmt::Claim(c) => {
+                self.output.push_str(&format!("{} = claim ", c.target));
+                self.format_data_expr(&c.offer);
+                match &c.claim {
+                    Claim::Root { of } => {
+                        self.output.push_str(" as root of ");
+                        self.format_data_expr(of);
+                    }
+                    Claim::Part { of, by } => {
+                        self.output.push_str(" as part of ");
+                        self.format_data_expr(of);
+                        self.output.push_str(" by ");
+                        self.format_data_expr(by);
+                    }
+                }
+            }
             ControlStmt::Block(stmts) => {
                 self.output.push_str("{\n");
                 self.indent_level += 1;

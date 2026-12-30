@@ -60,7 +60,7 @@ JtV uses Unicode UTF-8 encoding. Source files are interpreted as UTF-8.
 ==== Keywords
 
 ....
-fn, let, if, else, while, for, in, return, print, reverse, @total, @pure, @impure
+fn, let, if, else, while, for, in, return, print, reverse, host, claim, @total, @pure, @impure
 ....
 
 A keyword is a whole word. A name may begin with one: `index` and `format` are
@@ -183,6 +183,31 @@ ReturnStmt ::= "return" Expression
 ----
 PrintStmt ::= "print(" Expression ")"
 ----
+
+===== Host and Claim Statements
+
+....
+host h = ask()
+r = claim h as root of n
+q = claim h as part of v by 4
+....
+
+`host` marks a variable as the host's, everywhere in its function or at top
+level. Only a `host` line may call an `extern` function. A host variable may be
+kept in another host variable, passed to a function on a `host` line, and
+printed; computing or deciding anything else from it is a type error.
+
+`claim` lets a value in if JtV's check accepts it, and otherwise stops the
+program with a message that shows the arithmetic. Only one value passes each
+check:
+
+* `root of n`: the largest whole number whose square is at most `n`. A negative
+  `n` has none.
+* `part of v by d`: `v` cut into `d` parts (`d` at least 1), dropping what is left
+  over on either side of zero, so a part of -11 by 4 is -2.
+
+`root`, `part`, `of` and `by` are words only inside a claim; elsewhere they are
+names. See ADR-0022.
 
 ===== Reverse Block
 

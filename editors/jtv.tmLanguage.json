@@ -64,7 +64,7 @@
         },
         {
           "name": "keyword.control.jtv",
-          "match": "\\b(print|reverse)\\b"
+          "match": "\\b(print|reverse|host|claim)\\b"
         },
         {
           "name": "keyword.declaration.jtv",

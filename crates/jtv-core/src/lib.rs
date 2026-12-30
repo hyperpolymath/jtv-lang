@@ -12,6 +12,7 @@
 #![allow(clippy::only_used_in_recursion)]
 #![forbid(unsafe_code)]
 pub mod ast;
+mod claim;
 pub mod coproc;
 pub mod coproc_lower;
 pub mod dialect;

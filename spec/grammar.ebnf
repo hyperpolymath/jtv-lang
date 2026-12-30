@@ -14,6 +14,8 @@ module_path = identifier { "." identifier } ;
 
 (* ===== CONTROL LANGUAGE (Turing-complete, imperative) ===== *)
 control_stmt = assignment
+             | host_stmt
+             | claim_stmt
              | if_stmt
              | while_stmt
              | for_stmt
@@ -23,6 +25,11 @@ control_stmt = assignment
              | block ;
 
 assignment = identifier "=" ( data_expr | control_expr ) ;
+
+(* Host values: ADR-0022 *)
+host_stmt = "host" identifier "=" data_expr ;
+claim_stmt = identifier "=" "claim" data_expr "as"
+             ( "root" "of" data_expr | "part" "of" data_expr "by" data_expr ) ;
 
 if_stmt = "if" data_expr "{" { control_stmt } "}"
           [ "else" "{" { control_stmt } "}" ] ;

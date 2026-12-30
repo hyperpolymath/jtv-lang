@@ -5,7 +5,7 @@ use crate::ast::*;
 use crate::echo::{self, Echo};
 use crate::effect;
 use crate::error::{JtvError, Result};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// The 7 number systems plus compound types
 #[derive(Debug, Clone, PartialEq)]
@@ -309,6 +309,44 @@ pub struct TypeChecker {
     /// return type it declares (`Unit` when it declares none). `None` at top
     /// level.
     current_fn: Option<(String, Type)>,
+    /// The names marked `host` anywhere in the scope being checked. A variable
+    /// is JtV's or the host's for its whole life (ADR-0022 D2).
+    hosts: HashSet<String>,
+    /// What the expression being checked may do with the host.
+    host_use: HostUse,
+    /// The `extern` functions, which only a `host` line may call.
+    externs: HashMap<String, (Vec<Type>, Type)>,
+}
+
+/// What an expression may do with the host (ADR-0022 D2).
+#[derive(Clone, Copy, PartialEq)]
+enum HostUse {
+    /// Nothing: JtV is computing or deciding something.
+    None,
+    /// Read host variables: the value offered in a claim, or printed.
+    Read,
+    /// Read them and call `extern` functions: a `host` line.
+    Ask,
+}
+
+/// Collect the names marked `host` in `stmts`, at any depth.
+fn host_names(stmts: &[ControlStmt], out: &mut HashSet<String>) {
+    for stmt in stmts {
+        match stmt {
+            ControlStmt::Host(h) => {
+                out.insert(h.target.clone());
+            }
+            ControlStmt::If(i) => {
+                host_names(&i.then_branch, out);
+                host_names(i.else_branch.as_deref().unwrap_or(&[]), out);
+            }
+            ControlStmt::While(w) => host_names(&w.body, out),
+            ControlStmt::For(f) => host_names(&f.body, out),
+            ControlStmt::Block(body) => host_names(body, out),
+            // The `if` branches of a reversible block hold assignments only.
+            _ => {}
+        }
+    }
 }
 
 impl TypeChecker {
@@ -319,6 +357,9 @@ impl TypeChecker {
             returns: vec![],
             loop_heads: HashMap::new(),
             current_fn: None,
+            hosts: HashSet::new(),
+            host_use: HostUse::None,
+            externs: HashMap::new(),
         }
     }
 
@@ -333,6 +374,8 @@ impl TypeChecker {
                 self.register_function(func)?;
             }
         }
+
+        self.register_host(&program.statements)?;
 
         // Second pass: type check everything
         for stmt in &program.statements {
@@ -402,6 +445,62 @@ impl TypeChecker {
             }
         }
         Ok(())
+    }
+
+    /// Collect the `extern` functions and the names marked `host` at top level.
+    fn register_host(&mut self, items: &[TopLevel]) -> Result<()> {
+        let mut names = HashSet::new();
+        for item in items {
+            match item {
+                TopLevel::Module(module) => self.register_host(&module.body)?,
+                TopLevel::Control(stmt) => host_names(std::slice::from_ref(stmt), &mut names),
+                TopLevel::ExternCoproc(block) => {
+                    for item in &block.items {
+                        let (name, params, ret) = match item {
+                            CoprocItem::Intrinsic(i) => (&i.name, &i.params, &i.return_type),
+                            CoprocItem::Insn(i) => (&i.name, &i.params, &i.return_type),
+                        };
+                        let params = params
+                            .iter()
+                            .map(|p| self.annotation_to_type(&p.type_annotation))
+                            .collect();
+                        let ret = self.annotation_to_type(&Some(ret.clone()));
+                        self.externs.insert(name.clone(), (params, ret));
+                    }
+                }
+                TopLevel::Import(_) | TopLevel::Function(_) => {}
+            }
+        }
+        // A checker may be given one program after another.
+        for name in names {
+            if !self.hosts.contains(&name) && self.env.get_var(&name).is_some() {
+                return Err(JtvError::TypeError(format!(
+                    "`{name}` is already JtV's, so it cannot become the host's: use another name"
+                )));
+            }
+            self.hosts.insert(name);
+        }
+        Ok(())
+    }
+
+    /// Refuse to let JtV write to a name that is the host's.
+    fn own_target(&self, name: &str) -> Result<()> {
+        if !self.hosts.contains(name) {
+            return Ok(());
+        }
+        Err(JtvError::TypeError(format!(
+            "`{name}` is the host's, because a `host {name} = ...` line marks it, so it \
+             cannot also hold a value of JtV's: use another name, or write \
+             `host {name} = ...` here too"
+        )))
+    }
+
+    /// Infer the type of an expression that may use the host in the given way.
+    fn infer_with_host(&mut self, expr: &DataExpr, host_use: HostUse) -> Result<Type> {
+        let outer = std::mem::replace(&mut self.host_use, host_use);
+        let ty = self.infer_data_expr(expr);
+        self.host_use = outer;
+        ty
     }
 
     fn register_function(&mut self, func: &FunctionDecl) -> Result<()> {
@@ -493,6 +592,14 @@ impl TypeChecker {
         // name the body does not bind would be read from whichever caller's
         // frame or global holds it, with whatever type that has.
         self.env.vars.clear();
+        let outer_hosts = std::mem::take(&mut self.hosts);
+        host_names(&func.body, &mut self.hosts);
+        if let Some(param) = func.params.iter().find(|p| self.hosts.contains(&p.name)) {
+            let refused = self.own_target(&param.name);
+            self.hosts = outer_hosts;
+            self.env = old_env;
+            return refused;
+        }
         for param in &func.params {
             let ty = self.annotation_to_type(&param.type_annotation);
             self.env.set_var(param.name.clone(), ty);
@@ -525,6 +632,7 @@ impl TypeChecker {
 
         // Restore environment
         self.current_fn = outer_fn;
+        self.hosts = outer_hosts;
         self.env = old_env;
         checked
     }
@@ -678,6 +786,7 @@ impl TypeChecker {
                     .to_string(),
             ));
         };
+        self.own_target(target)?;
         let ty = self.infer_data_expr(value)?;
         // There is no old value to go back to.
         let Some(current) = self.env.get_var(target).cloned() else {
@@ -726,6 +835,7 @@ impl TypeChecker {
     fn check_control_stmt_typed(&mut self, stmt: &ControlStmt) -> Result<()> {
         match stmt {
             ControlStmt::Assignment(assign) => {
+                self.own_target(&assign.target)?;
                 let ty = match &assign.value {
                     Expr::Data(expr) => self.infer_data_expr(expr)?,
                     Expr::Control(expr) => self.infer_control_expr(expr)?,
@@ -755,6 +865,7 @@ impl TypeChecker {
                 self.check_loop(None, &while_stmt.body)
             }
             ControlStmt::For(for_stmt) => {
+                self.own_target(&for_stmt.variable)?;
                 // Range endpoints must be integers
                 let start_ty = self.infer_data_expr(&for_stmt.range.start)?;
                 let end_ty = self.infer_data_expr(&for_stmt.range.end)?;
@@ -799,7 +910,7 @@ impl TypeChecker {
             }
             ControlStmt::Print(exprs) => {
                 for expr in exprs {
-                    self.infer_data_expr(expr)?;
+                    self.infer_with_host(expr, HostUse::Read)?;
                 }
                 Ok(())
             }
@@ -854,6 +965,7 @@ impl TypeChecker {
                 let Some(tok) = &rb.token_binding else {
                     return Ok(());
                 };
+                self.own_target(tok)?;
                 // One entry per variable, however many steps update it: the
                 // type before the whole block, and the type after it.
                 let recorded: Vec<(String, Type, Type)> = block_targets(&rb.body)
@@ -899,6 +1011,37 @@ impl TypeChecker {
                 Ok(())
             }
             ControlStmt::AbandonToken(tok) => self.use_token(tok, "abandon").map(|_| ()),
+            ControlStmt::Host(h) => {
+                let ty = self.infer_with_host(&h.value, HostUse::Ask)?;
+                refuse_token(&ty, "given to the host")?;
+                self.env.set_var(h.target.clone(), ty);
+                Ok(())
+            }
+            ControlStmt::Claim(c) => {
+                self.own_target(&c.target)?;
+                let offer = self.infer_with_host(&c.offer, HostUse::Read)?;
+                let mut types = vec![("the value claimed", offer)];
+                match &c.claim {
+                    Claim::Root { of } => {
+                        types.push(("the number after `of`", self.infer_data_expr(of)?))
+                    }
+                    Claim::Part { of, by } => {
+                        types.push(("the number after `of`", self.infer_data_expr(of)?));
+                        types.push(("the number after `by`", self.infer_data_expr(by)?));
+                    }
+                }
+                // The run time looks at the values as well, since a host may
+                // answer with something other than it declares.
+                for (what, ty) in types {
+                    if !matches!(ty, Type::Int | Type::Any) {
+                        return Err(JtvError::TypeError(format!(
+                            "a claim is about whole numbers, but {what} has type {ty}"
+                        )));
+                    }
+                }
+                self.env.set_var(c.target.clone(), Type::Int);
+                Ok(())
+            }
             ControlStmt::Block(stmts) => self.check_stmts(stmts),
         }
     }
@@ -991,6 +1134,7 @@ impl TypeChecker {
     fn check_reversible_stmt(&mut self, stmt: &ReversibleStmt, token_bound: bool) -> Result<()> {
         match stmt {
             ReversibleStmt::AddAssign(target, expr) | ReversibleStmt::SubAssign(target, expr) => {
+                self.own_target(target)?;
                 let expr_ty = self.infer_data_expr(expr)?;
                 let target_ty = match self.env.get_var(target) {
                     Some(ty) => ty.clone(),
@@ -1043,6 +1187,13 @@ impl TypeChecker {
             DataExpr::Number(num) => Ok(self.number_type(num)),
             DataExpr::StringLit(_) => Ok(Type::String),
             DataExpr::Identifier(name) => {
+                if self.host_use == HostUse::None && self.hosts.contains(name) {
+                    return Err(JtvError::TypeError(format!(
+                        "`{name}` is the host's, and JtV may not compute or decide anything \
+                         from it as it stands. If JtV can check it, let it in with a claim: \
+                         `x = claim {name} as root of n` or `x = claim {name} as part of v by 4`"
+                    )));
+                }
                 self.env
                     .get_var(name)
                     .cloned()
@@ -1121,6 +1272,30 @@ impl TypeChecker {
                     }
 
                     Ok(ret_ty)
+                } else if let Some((params, ret)) = self.externs.get(&call.name) {
+                    if self.host_use != HostUse::Ask {
+                        return Err(JtvError::TypeError(format!(
+                            "`{0}` asks the host. Give the answer a name of the host's first: \
+                             `host h = {0}(...)`",
+                            call.name
+                        )));
+                    }
+                    if call.args.len() != params.len() {
+                        return Err(JtvError::ArityMismatch {
+                            expected: params.len(),
+                            got: call.args.len(),
+                        });
+                    }
+                    for (arg, expected) in call.args.iter().zip(params) {
+                        let ty = self.infer_data_expr(arg)?;
+                        refuse_token(&ty, "passed to the host")?;
+                        if *expected != Type::Any && ty != Type::Any && ty != *expected {
+                            return Err(JtvError::TypeError(format!(
+                                "Expected {expected}, got {ty}"
+                            )));
+                        }
+                    }
+                    Ok(ret.clone())
                 } else {
                     Err(JtvError::UndefinedFunction(qualified))
                 }
