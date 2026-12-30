@@ -132,7 +132,7 @@ receipt_header() {
 ;; Human record: verification/PROOF-STATUS.adoc.
 HDR
 }
-# The prover primitives the six Agda modules rest on, each bound by its
+# The prover primitives the Agda modules rest on, imported ones included, each bound by its
 # BUILTIN pragma: the universe levels, and Char and String (variable names).
 receipt_trusted_base() {
   cat <<'TB'
@@ -146,7 +146,7 @@ TB
 }
 receipt_invocation() {
   case "$1" in
-    agda) printf '%s\n' 'agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check --library-file <tmp> --no-default-libraries <module>.agda for each module (theory/agda/check.sh)' ;;
+    agda) printf '%s\n' 'agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check --library-file <tmp> --no-default-libraries -i src -i _build/imports <module>.agda for each module (theory/agda/check.sh)' ;;
     lean) printf '%s\n' 'lake build in jtv_proofs, then #print axioms for each recorded theorem (jtv-proof-ledger receipt lean)' ;;
     *) receipt_die "no $1 leg" ;;
   esac
@@ -154,18 +154,34 @@ receipt_invocation() {
 # §8.5.1 input sets, from the tree.
 #  agda: the modules of theory/agda/src, the library file that names the
 #        standard-library dependency, negative controls, and check.sh, the gate that holds the
-#        flags and the hole and postulate scans.
+#        flags and the hole and postulate scans; and the list of files imported
+#        from other repositories, with the script that fetches them.
 #  lean: the .lean files of jtv_proofs (the lakefile among them), the
 #        toolchain file and the Lake manifest, which §8.5.1 makes a pinned
 #        input.  The same set as jtv-proof-ledger's Lean receipt.
 receipt_inputs() {
   case "$1" in
     agda) git ls-files -- 'theory/agda/src/*.agda' 'theory/agda/mutants/*.agda'
-          printf '%s\n' theory/agda/jtv-theory.agda-lib theory/agda/check.sh ;;
+          printf '%s\n' theory/agda/jtv-theory.agda-lib theory/agda/check.sh \
+            theory/agda/imports.pin theory/agda/fetch-imports.sh ;;
     lean) git ls-files -- ':(glob)jtv_proofs/*.lean' jtv_proofs/lean-toolchain jtv_proofs/lake-manifest.json ;;
     rocq) : ;;
     *) receipt_die "unknown prover: $1" ;;
   esac
+}
+# The files of other repositories a leg read at home commit C (§8.5.1,
+# Imported repositories): what theory/agda/imports.pin listed at C, and
+# nothing before that file existed.  The generator wants a clone checked out
+# at the pin, which fetch-imports.sh makes.
+receipt_imports() {
+  local prover="$1" pin="$2:theory/agda/imports.pin" repo commit path dir
+  [[ "$prover" == agda ]] || return 0
+  git cat-file -e "$pin" 2>/dev/null || return 0
+  while read -r repo commit path; do
+    [[ -n "$repo" && "$repo" != '#'* ]] || continue
+    dir="$(bash theory/agda/fetch-imports.sh --clone "$repo" "$commit")" || return 1
+    printf '%s|%s|%s|%s\n' "$repo" "$commit" "$dir" "$path"
+  done < <(git show "$pin")
 }
 # The claim ids the derived ledger grades (verification/ledger/PWG.adoc).
 receipt_status_ids() { sed -n 's/^|\*\([A-Za-z0-9_-]*\)\* +$/\1/p' verification/ledger/PWG.adoc; }

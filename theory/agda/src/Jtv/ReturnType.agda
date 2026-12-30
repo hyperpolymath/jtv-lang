@@ -44,8 +44,8 @@
 --     it accepts; that agreement is tested, not proved here.
 --   * The caller's store must agree with the caller's context
 --     (`σ ⊨ Γ`). Inside a function body the rules above establish it. At
---     top level the checker still keeps the last assignment it saw on any
---     path (hole H28), so there it is an assumption.
+--     top level the checker joins paths by the same rules since hole H28
+--     was fixed; that it does is tested, not proved.
 --   * `havoc` stands for a reversible block, or `reverse tok`, in a
 --     function body. The interpreter runs these on the globals and writes
 --     every global into the frame, so the model lets the store become

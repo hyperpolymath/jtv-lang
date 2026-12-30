@@ -106,7 +106,9 @@ fn collect_outputs<'a>(body: &'a [ControlStmt], out: &mut Vec<&'a DataExpr>) {
             | ControlStmt::ReverseBlock(_)
             | ControlStmt::ReversibleBlock(_)
             | ControlStmt::ReverseToken(_)
-            | ControlStmt::AbandonToken(_) => {}
+            | ControlStmt::AbandonToken(_)
+            | ControlStmt::Host(_)
+            | ControlStmt::Claim(_) => {}
         }
     }
 }

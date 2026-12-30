@@ -186,11 +186,12 @@ Two rules with teeth for this repo:
   a Lean-only proof of a theory statement is *target-only evidence*; the Agda row
   stays `open`. JtV now has an Agda layer for **part** of the model
   (`theory/agda/`: `Jtv.Core`, `Jtv.Reversal`, `Jtv.Echo`, `Jtv.Conditional`,
-  `Jtv.Promotion`, `Jtv.ReturnType`, `PWG-3`, derived from `verification/receipts/*.json` into
+  `Jtv.Promotion`, `Jtv.ReturnType`, `Jtv.ReverseEcho`, `Jtv.SquareFibre`,
+  `Jtv.Typestate`, `PWG-3`, derived from `verification/receipts/*.json` into
   `verification/ledger/PWG.adoc`). The *remaining* Lean
   theorems — Control-plane, `JtvExtended`, **all of `JtvTypes` type preservation
   including the `isIntRepr` family**, `JtvSecurity`'s AOLD bundle — are still
-  Lean-only and carry **no grade**. (None of the six Agda modules ports
+  Lean-only and carry **no grade**. (None of the Agda modules ports
   `JtvTypes` or the `isIntRepr` family; `Jtv.ReturnType` proves return-type
   soundness for its own small model of calls and is not that theorem, so the Lean
   type-preservation claim is not part of the graded subset; this sentence said "the *non*-
@@ -209,7 +210,7 @@ detail). Grades are Proof Witness Grades per `hyperpolymath/standards`
 `PWG-1`, always with the `PWG-` prefix, never a percentage. They are derived by
 `cargo run -p jtv-proof-ledger -- render` from the receipts, never written by
 hand; CI runs `jtv-proof-ledger check`. After editing any `.agda` or `.lean`
-file, re-run `jtv-proof-ledger receipt agda|lean` and `render`, or the gate fails.
+file, or `theory/agda/imports.pin` (the files imported from `echo-types`), re-run `jtv-proof-ledger receipt agda|lean` and `render`, or the gate fails.
 
 ## Contact & Contribution
 

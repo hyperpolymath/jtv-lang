@@ -1,0 +1,160 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// Copyright (c) 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+
+= ADR-0023: Receipt Budgets
+Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+:revdate: 2026-12-30
+:revnumber: 0.2
+:toc: left
+:sectnums:
+
+[.lead]
+A reversible block names what it may keep. JtV works out the size, and the whole
+program has one purse that every live receipt is paid from.
+
+== Status
+
+*Draft.* The owner chose D1 to D4 on 2026-12-29 and D5 on 2026-12-30.
+*Nothing here is implemented.* This settles most of what ADR-0022
+D7 left open; section 4 lists the rest.
+
+== Context
+
+ADR-0022 D7 says that `jtv check` refuses a block that could keep more than it
+stated. It left open how a budget is written, what unit it uses and how loops
+are counted.
+
+A reversible block cannot contain a loop, so for plain numbers the most one
+block can keep is fixed before the program runs. What can grow is the number of
+tokens live at once.
+
+== Decisions
+
+=== D1 -- Count what is really stored
+
+`total += v` loses nothing, but JtV stores a copy of `v` in case `v` changes
+before the undo. That copy is charged. Where the checker can show that `v` is
+unchanged, nothing needs storing, so nothing is stored and nothing is charged.
+
+=== D2 -- Blocks name the items, and the purse counts bits
+
+A block names what it may keep, such as the sign of `x`. JtV works out the size
+of each item: 1 bit for a sign, 64 for an Int. The purse is a number of bits, and
+an error lists each item with its size.
+
+Both are needed. Two receipts can have the same size and hold different data, so
+a number alone cannot say whose data is kept.
+
+The syntax is not decided. One possible form:
+
+[source]
+----
+purse 65 bits
+
+reversible keeping v, sign of x {
+  ...
+} -> t
+reverse t
+----
+
+=== D3 -- With no names, a block keeps nothing
+
+A block that names nothing may keep nothing. If it needs a receipt, the error
+says which names to add. Programs that keep something today will have to say so.
+
+=== D4 -- One shared purse
+
+The program has one purse. A block draws from it when it binds a token, and
+`reverse` or `abandon` pays that back. `jtv check` works out the most that can be
+held at once and refuses the program if the purse is smaller:
+
+[cols="1,3",options="header"]
+|===
+| Program part | The most it can hold
+
+| One block after another | the larger of the two, each counted with every token live at that point
+| A branch | the larger side
+| A loop | the most held during one turn
+|===
+
+A loop costs the same for one turn or a million, because ADR-0020 D5 makes each
+turn leave tokens as it found them.
+
+=== D5 -- A token is settled before its name is used again
+
+The purse can be paid back only by `reverse` or `abandon`. So a token
+must be reversed or abandoned before its name is given a new token or any other
+value, and both sides of a branch must leave the same tokens live. A token still
+live when the program ends is allowed: it counts towards the purse to the end.
+
+The checker is looser today, and receipts can pile up. This program passes
+`jtv check`, and every turn leaves its old receipt behind:
+
+[source]
+----
+x = 0
+i = 0
+reversible { x += 0 } -> t
+while i < 200000 {
+  reversible { x += i } -> t
+  i = i + 1
+}
+reverse t
+print(x)
+----
+
+It peaked at 74 MB. With `abandon t` at the start of each turn it peaked at 6 MB
+and printed the same answer.
+
+Assigning a number to `t` also passes today, and drops the token unsettled.
+
+This tightens ADR-0020 D4, which lets a token be used on one side of a branch
+and then stop being usable. Such programs will need an `abandon` on the other
+side.
+
+== Still open
+
+. The syntax in D2.
+. Functions. A function that keeps receipts could state its need in its
+  signature, so that callers can count it. This is not designed or modelled.
+. Text, and any other value with no fixed size. Each would need a stated maximum.
+. How the checker shows that a value is unchanged (D1).
+. A token bound on both sides of a branch with different items. ADR-0020 D4 gives
+  it a choice of types. Charging the larger would fit D4 here, but the model
+  covers only sides that name the same items.
+. Whether the purse should also limit memory. It counts information, not
+  memory: in the program above, a receipt charged at 64 bits took about 340
+  bytes.
+
+== What is proved
+
+`theory/agda/src/Jtv/ReceiptBudget.agda`, for a small language of blocks, undos,
+sequences, branches and loops, with a given size for each item:
+
+[cols="1,3",options="header"]
+|===
+| Name | Statement
+
+| `size-++` | joining two receipts adds their sizes
+| `within` | no run holds more than the checker's figure, however often loops turn, and each token holds only what was named
+| `reached` | some run in the model holds exactly that much, so the figure is not padded
+| `balanced` | a program that settles every token ends holding nothing
+| `leaves-token` | a loop whose body only binds a token is refused, whether or not the name was already live
+|===
+
+A negative control claims that 64 bits are enough for a 64-bit value and a sign,
+and is rejected.
+
+Not proved: that these receipts are enough to undo anything, the rule in D1 that
+unchanged values are free, functions, text, and anything about the Rust checker
+or interpreter. In the model either side of a branch may run, so `reached` may
+pick a side that a real program never takes.
+
+`echo-types` states the same addition rule for any measure
+(`Echo.Measure.Composition`). Making this module an instance of it, as
+`Jtv.Typestate` is of the token discipline, is a possible next step.
+
+== Found on the way
+
+`jtv check` accepts undoing `x += "c"` on text, and `jtv run` then stops with
+"Cannot negate".

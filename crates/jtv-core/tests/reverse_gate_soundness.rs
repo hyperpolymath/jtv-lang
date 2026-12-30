@@ -17,7 +17,7 @@
 //
 // Scope: straight-line programs over one variable, with an `if` only inside
 // the token-bound block. It says nothing about reassignment through other
-// branches or loops (hole H28), nor about which carriers are Safe (H10, H19).
+// branches or loops, which `typestate_tokens.rs` covers, nor about which carriers are Safe (H10, H19).
 
 use jtv_core::{number::Value, parser::parse_program, Interpreter, TypeChecker};
 use std::mem::discriminant;

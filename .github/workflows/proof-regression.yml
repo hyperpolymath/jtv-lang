@@ -162,9 +162,9 @@ jobs:
   idris2-abi:
     name: Idris2 ABI type verification
     runs-on: ubuntu-latest
-    # Generous: when no distro package exists, idris2-pack bootstraps Idris2
-    # from source against a Chez Scheme backend, which is slow.
-    timeout-minutes: 60
+    # Idris2 is built from source at a pinned commit on every run (about eight
+    # minutes on the hosted runner). No package host is involved.
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -180,31 +180,39 @@ jobs:
             echo "No src/abi/Types.idr — skipping Idris2 verification."
           fi
 
+      # Idris2 v0.8.0, built with the Chez bootstrap from its INSTALL.md. The
+      # commit id is the pin: git fetches that object and no other. Only the
+      # compiler, its C support library and the prelude are installed, which is
+      # what `--check` of a module with no imports needs. Chez Scheme and GMP
+      # come from Ubuntu, where the Chez binary is `chezscheme`.
       - name: Install Idris2
         if: steps.detect.outputs.present == 'true'
+        env:
+          IDRIS2_COMMIT: 15a3e4e70843f7a34100f6470c04b791330788df # v0.8.0
         run: |
+          set -euo pipefail
           sudo apt-get update
-          # Prefer the distro package. If unavailable, bootstrap via idris2-pack.
-          if ! sudo apt-get install -y idris2; then
-            # idris2-pack needs a Chez Scheme backend.
-            sudo apt-get install -y chezscheme
-            # Debian/Ubuntu name the Chez binary `chez`; fall back to others.
-            scheme_bin="$(command -v chez || command -v chezscheme || command -v scheme || echo chez)"
-            echo "Using Scheme backend: $scheme_bin"
-            # IMPORTANT: download the installer to a FILE. Running it via
-            # piping the script to bash makes its interactive `read SCHEME` consume the
-            # script's own text as the answer. With a file + the Scheme name on
-            # stdin, the prompt is answered correctly and later reads hit EOF
-            # (taking defaults).
-            curl -sSfL -o /tmp/idris2-pack-install.bash \
-              https://raw.githubusercontent.com/stefan-hoeck/idris2-pack/main/install.bash
-            printf '%s\n' "$scheme_bin" | bash /tmp/idris2-pack-install.bash
-            echo "$HOME/.pack/bin" >> "$GITHUB_PATH"
-          fi
+          sudo apt-get install -y --no-install-recommends chezscheme libgmp-dev
+          src="$RUNNER_TEMP/idris2-src"
+          prefix="$RUNNER_TEMP/idris2"
+          git init -q "$src"
+          git -C "$src" fetch -q --depth 1 https://github.com/idris-lang/Idris2 "$IDRIS2_COMMIT"
+          git -C "$src" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$src" rev-parse HEAD)" = "$IDRIS2_COMMIT"
+          # An empty VERSION_TAG makes the build report the plain release number.
+          make -C "$src" bootstrap SCHEME=chezscheme PREFIX="$prefix" VERSION_TAG=
+          make -C "$src" install-idris2 install-support PREFIX="$prefix"
+          make -C "$src/libs/prelude" install IDRIS2="$src/build/exec/idris2" PREFIX="$prefix"
+          echo "$prefix/bin" >> "$GITHUB_PATH"
 
       - name: Check Idris2 ABI types
         if: steps.detect.outputs.present == 'true'
         run: |
+          test "$(idris2 --version)" = "Idris 2, version 0.8.0" || {
+            echo "::error::expected Idris 2 version 0.8.0, got: $(idris2 --version)"
+            exit 1
+          }
+          idris2 --version
           cd src/abi
           idris2 --check Types.idr || {
             echo "::error::Idris2 ABI type definitions failed to compile"

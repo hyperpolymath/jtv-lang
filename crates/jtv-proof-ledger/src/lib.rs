@@ -187,6 +187,10 @@ pub fn current_inputs(root: &Path, prover: Prover) -> std::io::Result<BTreeMap<S
             }
             files.push(root.join("theory/agda/jtv-theory.agda-lib"));
             files.push(root.join("theory/agda/check.sh"));
+            // The files imported from other repositories, by commit, and the
+            // script that fetches them. The commits stand for their bytes.
+            files.push(root.join("theory/agda/imports.pin"));
+            files.push(root.join("theory/agda/fetch-imports.sh"));
         }
         Prover::Lean => {
             collect(&root.join("jtv_proofs"), "lean", &mut files)?;
@@ -487,7 +491,13 @@ mod tests {
         let dir = root.join("theory/agda");
         std::fs::create_dir_all(dir.join("src")).unwrap();
         std::fs::create_dir_all(dir.join("mutants")).unwrap();
-        for p in ["check.sh", "jtv-theory.agda-lib", "src/P.agda"] {
+        for p in [
+            "check.sh",
+            "jtv-theory.agda-lib",
+            "imports.pin",
+            "fetch-imports.sh",
+            "src/P.agda",
+        ] {
             std::fs::write(dir.join(p), "fixture").unwrap();
         }
         let mutant = dir.join("mutants/M.agda");

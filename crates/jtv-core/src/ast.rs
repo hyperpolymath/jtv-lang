@@ -99,6 +99,10 @@ pub enum ControlStmt {
     /// v2 — `abandon tok`: linearly consumes a reversal token, discarding its
     /// recorded operations without applying inverses. Phase 2: grammar pending.
     AbandonToken(String),
+    /// `host h = ask()`: `h` is the host's, here and everywhere (ADR-0022 D2).
+    Host(HostStmt),
+    /// `r = claim h as root of n`: lets a value in if JtV's check accepts it.
+    Claim(ClaimStmt),
     Block(Vec<ControlStmt>),
 }
 
@@ -106,6 +110,40 @@ pub enum ControlStmt {
 pub struct Assignment {
     pub target: String,
     pub value: Expr,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct HostStmt {
+    pub target: String,
+    pub value: DataExpr,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ClaimStmt {
+    pub target: String,
+    /// The value on offer. Only here and in `host` and `print` lines may a host
+    /// variable be read.
+    pub offer: DataExpr,
+    pub claim: Claim,
+}
+
+/// What a claim says about the value on offer.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum Claim {
+    /// It is the whole-number root of `of`.
+    Root { of: DataExpr },
+    /// It is `of` cut into `by` equal parts, dropping what is left over.
+    Part { of: DataExpr, by: DataExpr },
+}
+
+impl ClaimStmt {
+    /// The three expressions, or two for a root, in the order they are written.
+    pub fn exprs(&self) -> Vec<&DataExpr> {
+        match &self.claim {
+            Claim::Root { of } => vec![&self.offer, of],
+            Claim::Part { of, by } => vec![&self.offer, of, by],
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

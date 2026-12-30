@@ -3,8 +3,8 @@
 
 = JtV theory proofs in Agda
 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
-:revdate: 2026-11-01
-:revnumber: 1.0
+:revdate: 2026-12-28
+:revnumber: 1.1
 :toc: left
 
 [.lead]
@@ -98,8 +98,8 @@ assignable at all.
   call that fails or does not end. The model's semantics is lexical (ADR-0017
   D1–D3) while the interpreter still scopes dynamically; agreement on accepted
   bodies is tested, not proved. The caller's store must agree with the caller's
-  context, which the rules establish inside a function body and which is an
-  assumption at top level (hole H28). Values are abstract; strings, booleans,
+  context, which the rules establish inside a function body and which at top
+  level is tested, not proved (hole H28, fixed 2026-12-29). Values are abstract; strings, booleans,
   lists and reversal tokens are not modelled. Correspondence with
   `crates/jtv-core/src/typechecker.rs` is by inspection and by test
   (`crates/jtv-core/tests/return_types.rs`). This is not the Lean `JtvTypes`
@@ -115,6 +115,52 @@ assignable at all.
   and `v += f o` is undone exactly for any `f` (`shear`). Unbounded integers
   only. JtV has no squaring or root operation today, and nothing is claimed
   about the Rust interpreter.
+| None yet; no Rocq counterpart either
+
+| `Jtv.Typestate`
+| Reversal tokens with a type (ADR-0020, added 2026-12-28), over `Jtv.ReturnType`
+  and as an instance of `EchoResidueTypestate.Discipline` from `echo-types`
+  (§2.1). States rules D1–D5 for blocks, `reverse`, `abandon`, branches and
+  loops, and proves that a typed program never reaches a `reverse` or an
+  `abandon` whose token is absent or used (`no-missing-token`), and that a
+  typed `reverse` gives every recorded variable that is set its type from before
+  the block (`reverse-restores`). A block's log is a list of inverse operations
+  and snapshots, as in `reversible.rs`. The example programs show a promotion
+  undone, and five programs that a run shows to be wrong and the rules refuse.
+  Types only, not values; partial correctness; top level only (D6). The rules
+  are declarative. The Rust checker follows them; no proof relates the two, and
+  agreement is tested (`crates/jtv-core/tests/typestate_tokens.rs`).
+| None yet; no Rocq counterpart either
+
+| `Jtv.ReceiptBudget`
+| One shared purse for every receipt (ADR-0023). Joining receipts adds their
+  sizes (`size-++`); no run holds more than the checker's figure, and each token
+  holds only what was named (`within`); some run holds exactly that much
+  (`reached`); and a program that settles every token ends holding nothing
+  (`balanced`). Sizes are given numbers: values, functions, text and the
+  "unchanged, so free" rule are not modelled, and nothing says that a receipt is
+  enough to undo its block. JtV has no receipt budget today, and nothing is
+  claimed about the Rust checker, the interpreter or its memory use.
+| None yet; no Rocq counterpart either
+
+| `Jtv.HostClaim`
+| The checks of ADR-0022 D5 and D6 accept only the right answer: one root and
+  remainder for each natural number (`root-claim-unique`, `root-claim-exists`),
+  none for a negative one (`root-claim-negative`), and one part `v / d` for each
+  integer and positive `d` (`part-claim-unique`, `part-claim-exists`). Repeated
+  doubling gives the square (`square-by-doubling`). Unbounded integers; the JtV
+  programs are matched to the checks by inspection.
+| None yet; no Rocq counterpart either
+
+| `Jtv.HostCrossing`
+| Host values enter only by a crossing or a checked claim (ADR-0022 D2), in a
+  small language whose host may change its own variables at any time. The JtV
+  values at the start and the receipt decide those at the end (`determined`);
+  with claims only, the start decides them alone (`host-cannot-matter`); and a
+  block of additions reading only JtV values is undone with no copy kept
+  (`undo-block`). One plain read breaks this (`plain-read-leaks`). Finished runs
+  only. JtV has no crossing today, and nothing is claimed about the Rust checker
+  or interpreter.
 | None yet; no Rocq counterpart either
 |===
 
@@ -132,11 +178,35 @@ commit and proof result (§2.1). This is the pin the receipts in
 | Standard library | *2.4* (`standard-library-2.4`, tag `v2.4`)
 
 | Invocation
-| `agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch <module>.agda`
+| `agda --safe --without-K --cubical-compatible --warning=noUnsupportedIndexedMatch --two-level --double-check -i src -i _build/imports <module>.agda`
 
 | Library file
 | `jtv-theory.agda-lib` (name `jtv-theory`, `depend: standard-library-2.4`)
 |===
+
+=== 2.1 Files imported from echo-types
+
+`Jtv.Typestate` imports three modules of `hyperpolymath/echo-types`. `imports.pin`
+lists them with the commit they come from, and `fetch-imports.sh`, which
+`check.sh` runs, copies those files and no others to `_build/imports`. So an
+import that is not pinned does not compile. The files are checked here, by the
+same Agda and with the same flags as this directory's own, and the hole and
+postulate scan covers them. Under PROOF-POLICY §1.1 the dependency is therefore
+_checked, not assumed_:
+
+[cols="1,2",options="header"]
+|===
+| Field | Value
+
+| Root module | `Jtv.Typestate`
+| Library, version, pin | `hyperpolymath/echo-types` at the commit in `imports.pin`
+| Files | `Echo`, `EchoResidueCell`, `EchoResidueTypestate`; the rest of the cone is this directory and the standard library
+| Flags | `--safe --without-K --cubical-compatible`
+| Postulates in the cone | 0 outside the prover's own `BUILTIN` primitives, which are the universe levels
+|===
+
+To move the pin, change the commit in `imports.pin`, run `check.sh`, and write
+the receipts again: the file is an input of both.
 
 [NOTE]
 ====
@@ -284,8 +354,8 @@ Per §2.2 the transport route would be preferable and is open work.
   the same fibre (`Σ x, f x ≡ y`) and the same "Safe ⇒ no branching"
   reading. No statement comparison against the `echo-types` Agda library
   has been recorded, so under §2.2 that row stays `argued` and the
-  cross-project side is `open` here. This directory does **not** import or
-  transport from `echo-types`, and no dependency is introduced.
+  cross-project side is `open` here. `Jtv.Typestate` imports `echo-types` since
+  2026-12-28, but `Jtv.Echo` does not, and this row is unchanged by that.
 
 | `tokenless-conditional-not-identity` (`Jtv.Conditional`), `reversible-if-with-residue`
 | `Jtv.Conditional.tokenless_conditional_not_identity`,
@@ -316,6 +386,12 @@ Per §2.2 the transport route would be preferable and is open work.
 | `unavailable`
 | Both the Lean and Rocq legs are open (`BRIDGE-PENDING`). The route stated above
   for every row does not apply here: there is nothing to compare.
+
+| The fifteen theorems of `Jtv.Typestate` listed in `theorems.json` (added 2026-12-28)
+| None: no Lean development exists
+| `unavailable`
+| Both the Lean and Rocq legs are open (`BRIDGE-PENDING`), as for
+  `Jtv.ReturnType`.
 |===
 
 === 4.1 What is deliberately not modelled
@@ -323,7 +399,9 @@ Per §2.2 the transport route would be preferable and is open work.
 Stated so no reader infers more coverage than exists:
 
 * the multi-operation reversal **log** (`Vec<RecordedOp>`,
-  `apply_inverse_ops`) — the Agda token is one saved value;
+  `apply_inverse_ops`) as a statement about *values*. The token of
+  `Jtv.Reversal` is one saved value. `Jtv.Typestate` does model the log, and proves
+  what undoing it does to *types* only;
 * the **Rust interpreter** (`crates/jtv-core`): parser, `Value`, effect
   order, overflow behaviour. `gap-001` stays open;
 * **conditional reversal at the runtime level** beyond the one
@@ -353,12 +431,13 @@ Stated so no reader infers more coverage than exists:
 == 5. Status
 
 See `verification/PROOF-STATUS.adoc` for the ledger and the grade. In one
-line: the theorems of these six modules are `PWG-3` (Agda, canonical flags,
+line: the theorems of these modules that `theorems.json` records are `PWG-3` (Agda, canonical flags,
 no escape hatches, current receipt `verification/receipts/agda.json`); every one
-except `loss-is-real` and those of `Jtv.ReturnType` has a Lean statement of equal
+except `loss-is-real` and those of the four modules named below has a Lean statement of equal
 strength (Lean's
 `residue_lossy` is a weaker existential), each recorded `BRIDGE-PENDING` until the
 owner reviews the comparison, so `PWG-2i` waits on that review.
-`Jtv.ReturnType` has neither a Lean nor a Rocq leg. `PWG-2ii` needs
+`Jtv.ReturnType`, `Jtv.ReverseEcho`, `Jtv.SquareFibre` and `Jtv.Typestate` have
+neither a Lean nor a Rocq leg. `PWG-2ii` needs
 the Rocq leg as well; Isabelle/HOL would be the tag `+foundation-diverse`, not a
 grade. The grades themselves are derived, in `verification/ledger/PWG.adoc`.

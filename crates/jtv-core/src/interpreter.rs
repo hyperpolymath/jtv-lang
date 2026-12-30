@@ -1,5 +1,6 @@
 // Interpreter for JtV
 use crate::ast::*;
+use crate::claim;
 use crate::coproc::CoprocNamespace;
 use crate::error::{JtvError, Result};
 use crate::number::Value;
@@ -398,6 +399,30 @@ impl Interpreter {
                 self.eval_abandon_token(tok_name)?;
                 Ok(None)
             }
+            ControlStmt::Host(h) => {
+                let value = self.eval_data_expr(&h.value)?;
+                self.add_trace("host", &format!("host {} = {}", h.target, value));
+                self.last_result = Some(value.clone());
+                self.set_variable(h.target.clone(), value);
+                Ok(None)
+            }
+            ControlStmt::Claim(c) => {
+                let offer = self.eval_data_expr(&c.offer)?;
+                let value = match &c.claim {
+                    Claim::Root { of } => {
+                        let of = self.eval_data_expr(of)?;
+                        claim::root(&offer, &of)?
+                    }
+                    Claim::Part { of, by } => {
+                        let (of, by) = (self.eval_data_expr(of)?, self.eval_data_expr(by)?);
+                        claim::part(&offer, &of, &by)?
+                    }
+                };
+                self.add_trace("claim", &format!("{} = {}", c.target, value));
+                self.last_result = Some(value.clone());
+                self.set_variable(c.target.clone(), value);
+                Ok(None)
+            }
             ControlStmt::Block(stmts) => {
                 for stmt in stmts {
                     if let Some(val) = self.eval_control_stmt(stmt)? {
@@ -507,7 +532,7 @@ impl Interpreter {
         })?;
 
         // Remove the token variable (it's been consumed).
-        self.globals.remove(tok_name);
+        self.remove_variable(tok_name);
 
         // Apply inverses: build a ReverseTrace from the recorded ops and replay.
         let mut rev = ReversibleInterpreter::with_state(self.globals.clone());
@@ -541,7 +566,7 @@ impl Interpreter {
         };
 
         self.token_store.remove(&id);
-        self.globals.remove(tok_name);
+        self.remove_variable(tok_name);
 
         if self.trace_enabled {
             self.add_trace("abandon_token", &format!("discarded token #{}", id));
@@ -721,6 +746,15 @@ impl Interpreter {
         } else {
             self.globals.insert(name, value);
         }
+    }
+
+    /// Remove a variable from the scope that `set_variable` writes to. A token
+    /// used in a function must not take an outer token of the same name with it.
+    fn remove_variable(&mut self, name: &str) {
+        match self.call_stack.last_mut() {
+            Some(scope) => scope.remove(name),
+            None => self.globals.remove(name),
+        };
     }
 
     fn check_iteration_limit(&self) -> Result<()> {

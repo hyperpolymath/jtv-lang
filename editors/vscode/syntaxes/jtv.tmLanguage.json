@@ -45,7 +45,7 @@
     "keywords": {
       "patterns": [{
         "name": "keyword.control.jtv",
-        "match": "\\b(if|else|while|for|in|return|print|reverse|module|import|as|fn)\\b"
+        "match": "\\b(if|else|while|for|in|return|print|reverse|host|claim|module|import|as|fn)\\b"
       }]
     },
     "purity-markers": {

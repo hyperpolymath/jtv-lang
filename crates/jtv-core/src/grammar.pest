@@ -9,14 +9,16 @@ block_comment = { "/*" ~ (!"*/" ~ ANY)* ~ "*/" }
 // ===== PROGRAM STRUCTURE =====
 program = { SOI ~ (module_decl | import_stmt | extern_coproc_block | function_decl | control_stmt)* ~ EOI }
 
-module_decl = { "module" ~ identifier ~ "{" ~ (function_decl | control_stmt)* ~ "}" }
+module_decl = { &keyword ~ "module" ~ identifier ~ "{" ~ (function_decl | control_stmt)* ~ "}" }
 
-import_stmt = { "import" ~ module_path ~ ("as" ~ identifier)? }
+import_stmt = { &keyword ~ "import" ~ module_path ~ (&keyword ~ "as" ~ identifier)? }
 module_path = { identifier ~ ("." ~ identifier)* }
 
 // ===== CONTROL LANGUAGE =====
 control_stmt = {
     assignment
+    | host_stmt
+    | claim_stmt
     | if_stmt
     | while_stmt
     | for_stmt
@@ -35,19 +37,29 @@ control_stmt = {
 
 assignment = { identifier ~ "=" ~ (data_expr | control_expr) }
 
-if_stmt = { "if" ~ control_expr ~ block ~ ("else" ~ block)? }
+// ===== HOST VALUES (ADR-0022 D2, D5, D6) =====
+// `host h = ask()` marks `h` as the host's. `r = claim h as root of n` lets a
+// host value in, if JtV's check accepts it.
+host_stmt = { &keyword ~ "host" ~ identifier ~ "=" ~ data_expr }
+claim_stmt = { identifier ~ "=" ~ &keyword ~ "claim" ~ data_expr ~ &keyword ~ "as" ~ (root_claim | part_claim) }
+root_claim = { &claim_word ~ "root" ~ &claim_word ~ "of" ~ data_expr }
+part_claim = { &claim_word ~ "part" ~ &claim_word ~ "of" ~ data_expr ~ &claim_word ~ "by" ~ data_expr }
+// These are words only inside a claim; elsewhere they are names.
+claim_word = @{ ("root" | "part" | "of" | "by") ~ !(ASCII_ALPHANUMERIC | "_") }
 
-while_stmt = { "while" ~ control_expr ~ block }
+if_stmt = { &keyword ~ "if" ~ control_expr ~ block ~ (&keyword ~ "else" ~ block)? }
 
-for_stmt = { "for" ~ identifier ~ "in" ~ (range_expr | data_expr) ~ block }
+while_stmt = { &keyword ~ "while" ~ control_expr ~ block }
 
-return_stmt = { "return" ~ data_expr? }
+for_stmt = { &keyword ~ "for" ~ identifier ~ &keyword ~ "in" ~ (range_expr | data_expr) ~ block }
 
-print_stmt = { "print" ~ "(" ~ data_expr ~ ("," ~ data_expr)* ~ ")" }
+return_stmt = { &keyword ~ "return" ~ data_expr? }
+
+print_stmt = { &keyword ~ "print" ~ "(" ~ data_expr ~ ("," ~ data_expr)* ~ ")" }
 
 block = { "{" ~ control_stmt* ~ "}" }
 
-reverse_block = { "reverse" ~ "{" ~ reversible_stmt* ~ "}" }
+reverse_block = { &keyword ~ "reverse" ~ "{" ~ reversible_stmt* ~ "}" }
 reversible_stmt = { reversible_assignment | if_stmt }
 reversible_assignment = { identifier ~ reversible_op ~ data_expr }
 reversible_op = { "+=" | "-=" }
@@ -56,9 +68,9 @@ reversible_op = { "+=" | "-=" }
 // `reversible { stmts } -> tok` runs the body forward and binds a linear
 // reversal token; `reverse tok` consumes it and applies inverses; `abandon
 // tok` consumes it and discards the log (committing the forward state).
-reversible_block = { "reversible" ~ "{" ~ reversible_stmt* ~ "}" ~ ("->" ~ identifier)? }
-reverse_token = { "reverse" ~ identifier }
-abandon_token = { "abandon" ~ identifier }
+reversible_block = { &keyword ~ "reversible" ~ "{" ~ reversible_stmt* ~ "}" ~ ("->" ~ identifier)? }
+reverse_token = { &keyword ~ "reverse" ~ identifier }
+abandon_token = { &keyword ~ "abandon" ~ identifier }
 
 // ===== DATA LANGUAGE (Total, addition-only) =====
 data_expr = { additive_expr }
@@ -99,30 +111,30 @@ logical_factor = { "!" ~ logical_factor | comparison_expr | data_expr | "(" ~ co
 // gate-name references a gate declared in a companion .pata file;
 // PataCL evaluates the gate at compile time to decide if this block is live.
 extern_coproc_block = {
-    "extern" ~ "coproc" ~ identifier ~ "{" ~ coproc_item* ~ "}"
+    &keyword ~ "extern" ~ &keyword ~ "coproc" ~ identifier ~ "{" ~ coproc_item* ~ "}"
 }
 
 coproc_item = { intrinsic_decl | insn_decl }
 
 // intrinsic: a coprocessor builtin (no encoding literal needed)
 intrinsic_decl = {
-    purity_marker? ~ "intrinsic" ~ identifier
+    purity_marker? ~ &keyword ~ "intrinsic" ~ identifier
     ~ "(" ~ param_list? ~ ")" ~ ":" ~ return_type ~ ";"
 }
 
 // insn: a custom instruction with an optional opaque encoding string
 insn_decl = {
-    purity_marker? ~ "insn" ~ identifier
+    purity_marker? ~ &keyword ~ "insn" ~ identifier
     ~ "(" ~ param_list? ~ ")" ~ ":" ~ return_type
     ~ encoding_clause? ~ ";"
 }
 
 // encoding is an opaque string passed to the assembler (e.g., ".insn r 0x0B, ...")
-encoding_clause = { "encoding" ~ string }
+encoding_clause = { &keyword ~ "encoding" ~ string }
 
 // ===== FUNCTIONS =====
 function_decl = {
-    (purity_marker | echo_marker | epi_marker)* ~ "fn" ~ identifier ~ "(" ~ param_list? ~ ")" ~ (":" ~ return_type)? ~ block
+    (purity_marker | echo_marker | epi_marker)* ~ &keyword ~ "fn" ~ identifier ~ "(" ~ param_list? ~ ")" ~ (":" ~ return_type)? ~ block
 }
 
 purity_marker = { "@pure" | "@total" }
@@ -195,9 +207,15 @@ escape_sequence = @{ "\\" ~ ("n" | "t" | "r" | "\"" | "\\") }
 // ===== IDENTIFIERS =====
 identifier = @{ !keyword ~ (ASCII_ALPHA | "_") ~ (ASCII_ALPHANUMERIC | "_")* }
 
-keyword = {
-    "module" | "import" | "as" | "fn" | "return" | "if" | "else" | "while" | "for" | "in"
-    | "print" | "reversible" | "reverse" | "abandon" | "extern" | "coproc" | "intrinsic" | "insn" | "encoding"
+// A keyword is a whole word: `index` and `iffy` are names, not `in` or `if` with
+// something after it. Rules that read a keyword write `&keyword ~ "if"`, so that
+// `iffy` is not read as `if fy`. A keyword that begins another must come after
+// it, as `in` comes after `intrinsic` and `insn`.
+keyword = @{
+    ("module" | "import" | "as" | "fn" | "return" | "if" | "else" | "while" | "for"
+    | "print" | "reversible" | "reverse" | "abandon" | "extern" | "coproc"
+    | "intrinsic" | "insn" | "in" | "encoding" | "host" | "claim"
     | "Int" | "Float" | "Rational" | "Complex" | "Hex" | "Binary"
-    | "Symbolic" | "Bool" | "String" | "List" | "Fn" | "true" | "false"
+    | "Symbolic" | "Bool" | "String" | "List" | "Fn" | "true" | "false")
+    ~ !(ASCII_ALPHANUMERIC | "_")
 }
