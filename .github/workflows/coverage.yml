@@ -31,6 +31,7 @@ jobs:
 
       - name: Install Rust toolchain
         run: rustup toolchain install
+
       - name: Install cargo-tarpaulin
         run: cargo install cargo-tarpaulin
 

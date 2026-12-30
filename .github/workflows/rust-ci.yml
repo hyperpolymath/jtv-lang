@@ -46,6 +46,7 @@ jobs:
 
       - name: Install Rust toolchain
         run: rustup toolchain install
+
       - name: Cargo check
         run: cargo check --all-targets 2>&1
 
@@ -71,6 +72,7 @@ jobs:
 
       - name: Install Rust toolchain
         run: rustup toolchain install
+
       - name: Run tests
         run: cargo test --all-targets
 
