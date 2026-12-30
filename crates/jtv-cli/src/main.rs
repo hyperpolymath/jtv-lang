@@ -15,9 +15,7 @@ use clap::{Parser, Subcommand};
 use colored::*;
 use jtv_core::coproc::{resolve_coproc_blocks, CoprocEnv};
 use jtv_core::coproc_lower::{lower_namespace, write_lowered};
-use jtv_core::{
-    format_code, formatting_loss, parse_program, Interpreter, PurityChecker, TypeChecker,
-};
+use jtv_core::{format_code, has_comment, parse_program, Interpreter, PurityChecker, TypeChecker};
 use std::fs;
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
@@ -301,17 +299,20 @@ fn check_file(file_path: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Refuse to format a file when that would lose code, or only warn if the
-/// result is just printed.
+/// The formatter cannot keep comments. Refuse when that would lose them for
+/// good, and only warn if the result is just printed.
 fn report_loss(code: &str, refuse: bool) -> Result<(), String> {
-    match formatting_loss(code) {
-        Some(lost) if refuse => Err(format!("Cannot format: this would remove {lost}")),
-        Some(lost) => {
-            eprintln!("{} the output has lost {lost}", "Warning:".yellow().bold());
-            Ok(())
-        }
-        None => Ok(()),
+    if !has_comment(code) {
+        return Ok(());
     }
+    if refuse {
+        return Err("Cannot format: this would remove the comments".into());
+    }
+    eprintln!(
+        "{} the output has lost the comments",
+        "Warning:".yellow().bold()
+    );
+    Ok(())
 }
 
 fn fmt_file(file_path: &str, write: bool, check: bool) -> Result<(), String> {
