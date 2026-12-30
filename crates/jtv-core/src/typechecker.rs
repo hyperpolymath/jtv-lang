@@ -312,6 +312,11 @@ pub struct TypeChecker {
     /// The names marked `host` anywhere in the scope being checked. A variable
     /// is JtV's or the host's for its whole life (ADR-0022 D2).
     hosts: HashSet<String>,
+    /// The names marked `host` at top level, also while a function is checked.
+    global_hosts: HashSet<String>,
+    /// The names a function holds when it runs a reversible block, and so may
+    /// get from a top-level variable (see `refuse_host_copies`).
+    overwritten: HashSet<String>,
     /// What the expression being checked may do with the host.
     host_use: HostUse,
     /// The `extern` functions, which only a `host` line may call.
@@ -327,6 +332,14 @@ enum HostUse {
     Read,
     /// Read them and call `extern` functions: a `host` line.
     Ask,
+}
+
+fn host_copy(name: &str) -> JtvError {
+    JtvError::TypeError(format!(
+        "`{name}` is the host's at top level, and a function that reverses something also \
+         uses the name `{name}`. Reversing inside a function copies the top-level variables \
+         into it, so the host's value would replace the function's own: rename one of them"
+    ))
 }
 
 /// Collect the names marked `host` in `stmts`, at any depth.
@@ -358,6 +371,8 @@ impl TypeChecker {
             loop_heads: HashMap::new(),
             current_fn: None,
             hosts: HashSet::new(),
+            global_hosts: HashSet::new(),
+            overwritten: HashSet::new(),
             host_use: HostUse::None,
             externs: HashMap::new(),
         }
@@ -478,7 +493,26 @@ impl TypeChecker {
                     "`{name}` is already JtV's, so it cannot become the host's: use another name"
                 )));
             }
+            if self.overwritten.contains(&name) {
+                return Err(host_copy(&name));
+            }
+            self.global_hosts.insert(name.clone());
             self.hosts.insert(name);
+        }
+        Ok(())
+    }
+
+    /// Refuse a reversible block, or `reverse tok`, in a function that holds a
+    /// name which is the host's at top level. The interpreter runs these on a
+    /// copy of the top-level variables and writes them all into the function
+    /// (ADR-0017 D3 is not implemented yet), so the function's own value would
+    /// be replaced by the host's.
+    fn refuse_host_copies(&mut self) -> Result<()> {
+        for name in self.env.vars.keys() {
+            if self.global_hosts.contains(name) {
+                return Err(host_copy(name));
+            }
+            self.overwritten.insert(name.clone());
         }
         Ok(())
     }
@@ -684,20 +718,22 @@ impl TypeChecker {
     }
 
     fn check_control_stmt(&mut self, stmt: &ControlStmt) -> Result<()> {
+        let reverses = matches!(
+            stmt,
+            ControlStmt::ReverseBlock(_)
+                | ControlStmt::ReversibleBlock(_)
+                | ControlStmt::ReverseToken(_)
+        );
+        if self.current_fn.is_some() && reverses {
+            self.refuse_host_copies()?;
+        }
         self.check_control_stmt_typed(stmt)?;
         // Inside a function body the interpreter runs a reversible block, and
         // `reverse tok`, on a copy of the globals and then writes every global
         // into the current frame. Afterwards any local may hold a global's
         // value, so no local type is known, and no token of the body is known
         // to be live. The block's own token is bound after that, so it is.
-        if self.current_fn.is_some()
-            && matches!(
-                stmt,
-                ControlStmt::ReverseBlock(_)
-                    | ControlStmt::ReversibleBlock(_)
-                    | ControlStmt::ReverseToken(_)
-            )
-        {
+        if self.current_fn.is_some() && reverses {
             let bound = match stmt {
                 ControlStmt::ReversibleBlock(rb) => rb.token_binding.as_ref(),
                 _ => None,
@@ -881,6 +917,14 @@ impl TypeChecker {
                         "Range end must be Int, got {}",
                         end_ty
                     )));
+                }
+                if let Some(step) = &for_stmt.range.step {
+                    let step_ty = self.infer_data_expr(step)?;
+                    if !step_ty.coercible_to(&Type::Int) {
+                        return Err(JtvError::TypeError(format!(
+                            "Range step must be Int, got {step_ty}"
+                        )));
+                    }
                 }
 
                 // Loop variable is Int

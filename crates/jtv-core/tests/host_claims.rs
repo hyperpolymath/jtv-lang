@@ -152,6 +152,7 @@ fn jtv_may_not_use_a_host_variable_as_it_stands() {
         "while h < 3 { x = 2 }",
         "for i in 0..h { x = i }",
         "for i in h..3 { x = i }",
+        "for i in 0..3..h { x = i }",
         "return h",
         "reverse { x += h }",
         "reversible { x += h } -> t",
@@ -194,6 +195,49 @@ fn a_name_is_jtvs_or_the_hosts_for_good() {
         .unwrap();
     assert!(checker.check_program(&parse("x = h")).is_err());
     assert!(checker.check_program(&parse("host y = ask()")).is_err());
+}
+
+// Inside a function the interpreter reverses on a copy of the top-level
+// variables and writes them all into the function (ADR-0017 D3).
+#[test]
+fn reversing_in_a_function_does_not_bring_in_a_host_value() {
+    for body in [
+        "reverse { }",
+        "reversible { }",
+        "y = 1\n reverse { y += h }",
+        "if h == 0 { reverse { } }",
+        "n = 0\n while n < 2 { n = n + 1\n reverse { } }",
+    ] {
+        let f = format!(
+            "@total fn f(h: Int): Int {{\n {body}\n if h == 1 {{ return 1 }}\n return 2 }}"
+        );
+        let why = refusal(&format!("host h = ask()\n{f}\nx = f(0)"));
+        assert!(why.contains("rename one of them"), "{body}: {why}");
+        // The same when the host variable comes in a later program.
+        let mut checker = TypeChecker::new();
+        if checker.check_program(&parse(&f)).is_ok() {
+            assert!(
+                checker.check_program(&parse("host h = ask()")).is_err(),
+                "{body}"
+            );
+        }
+        // Another name is no trouble.
+        let renamed = check(&format!("host g = ask()\n{f}")).map_err(|e| e.to_string());
+        assert_eq!(renamed, check(&f).map_err(|e| e.to_string()), "{body}");
+    }
+}
+
+// A function of a module must not be checked as JtV's and run as the host's.
+#[test]
+fn a_module_function_does_not_stand_in_for_the_host() {
+    let module = "module M { @total fn ask(): Int { return 5 } }";
+    for call in ["ask()", "M.ask()"] {
+        let source = format!("{module}\nx = {call}");
+        if check(&source).is_ok() {
+            let end = run(&parse(&source), &[Value::Int(9)]).unwrap();
+            assert_eq!(end.get_variable("x").unwrap(), Value::Int(5), "{source}");
+        }
+    }
 }
 
 #[test]
@@ -260,7 +304,7 @@ fn formatting_keeps_the_program() {
 // checker admits it, every run that finishes must end with the same `total`
 // and `x`. There is no `cross` yet, so no program needs a receipt.
 
-const STEPS: [&str; 16] = [
+const STEPS: [&str; 19] = [
     "total = total + h",
     "total = total + x",
     "x = h",
@@ -277,7 +321,16 @@ const STEPS: [&str; 16] = [
     "reversible { total += h } -> t\nreverse t",
     "n = 0\nwhile n < 2 { total = total + x\n n = n + 1 }",
     "if h < 3 { host h = 1 }",
+    "for i in 0..30..h { total = total + 1 }",
+    "x = kept(x)",
+    "x = lost(x)",
 ];
+
+const FUNCTIONS: &str = "@total fn kept(v: Int): Int { return v + 1 }\n";
+
+/// Reverses inside a function whose parameter has the host variable's name.
+const LOST: &str =
+    "@total fn lost(h: Int): Int { reverse { }\n if h < 3 { return 1 }\n return 2 }\n";
 
 /// 25 is the right answer to both claims, until `total` changes.
 const HOSTS: [[i64; 2]; 5] = [[25, 25], [25, 2], [2, 25], [7, 7], [26, 1]];
@@ -288,7 +341,8 @@ fn an_admitted_program_cannot_be_swayed_by_the_host() {
     let n = STEPS.len();
     for i in 0..n * n * n {
         let steps = [STEPS[i / (n * n)], STEPS[i / n % n], STEPS[i % n]].join("\n");
-        let source = format!("total = 100\nx = 1\nhost h = ask()\n{steps}");
+        let lost = if steps.contains("lost(") { LOST } else { "" };
+        let source = format!("{FUNCTIONS}{lost}total = 100\nx = 1\nhost h = ask()\n{steps}");
         let program = parse(&source);
         let mut ends = Vec::new();
         for host in HOSTS {
@@ -311,6 +365,6 @@ fn an_admitted_program_cannot_be_swayed_by_the_host() {
     }
     assert_eq!(
         (n * n * n, swayed, admitted, compared),
-        (4096, 1329, 729, 672)
+        (6859, 2933, 1000, 936)
     );
 }
