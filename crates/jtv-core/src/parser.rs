@@ -209,6 +209,39 @@ fn next_data_expr(parts: &mut pest::iterators::Pairs<Rule>, what: &str) -> Resul
     )
 }
 
+fn parse_reversible_block(pair: pest::iterators::Pair<Rule>) -> Result<ControlStmt> {
+    // `reversible ( keeping items )? { reversible_stmt* } ( -> identifier )?`
+    // Body statements are `reversible_stmt`; a trailing `identifier`
+    // (if present) is the token binding.
+    let mut body = Vec::new();
+    let mut token_binding = None;
+    let mut keeping = Vec::new();
+    for sub in pair.into_inner() {
+        match sub.as_rule() {
+            Rule::keeping_clause => {
+                for item in sub.into_inner() {
+                    if item.as_rule() == Rule::control_expr {
+                        keeping.push(parse_control_expr(item)?);
+                    }
+                }
+            }
+            Rule::reversible_stmt => body.push(parse_reversible_stmt(sub)?),
+            Rule::identifier => token_binding = Some(sub.as_str().to_string()),
+            other => {
+                return Err(JtvError::ParseError(format!(
+                    "Unexpected item in reversible block: {:?}",
+                    other
+                )))
+            }
+        }
+    }
+    Ok(ControlStmt::ReversibleBlock(ReversibleBlockStmt {
+        keeping,
+        body,
+        token_binding,
+    }))
+}
+
 fn parse_control_stmt(pair: pest::iterators::Pair<Rule>) -> Result<ControlStmt> {
     let inner = pair
         .into_inner()
@@ -376,38 +409,7 @@ fn parse_control_stmt(pair: pest::iterators::Pair<Rule>) -> Result<ControlStmt> 
             }
             Ok(ControlStmt::ReverseBlock(ReverseBlock { body }))
         }
-        Rule::reversible_block => {
-            // `reversible { reversible_stmt* } ( -> identifier )?`
-            // Body statements are `reversible_stmt`; a trailing `identifier`
-            // (if present) is the token binding.
-            let mut body = Vec::new();
-            let mut token_binding = None;
-            let mut keeping = Vec::new();
-            for sub in inner.into_inner() {
-                match sub.as_rule() {
-                    Rule::keeping_clause => {
-                        for item in sub.into_inner() {
-                            if item.as_rule() == Rule::control_expr {
-                                keeping.push(parse_control_expr(item)?);
-                            }
-                        }
-                    }
-                    Rule::reversible_stmt => body.push(parse_reversible_stmt(sub)?),
-                    Rule::identifier => token_binding = Some(sub.as_str().to_string()),
-                    other => {
-                        return Err(JtvError::ParseError(format!(
-                            "Unexpected item in reversible block: {:?}",
-                            other
-                        )))
-                    }
-                }
-            }
-            Ok(ControlStmt::ReversibleBlock(ReversibleBlockStmt {
-                keeping,
-                body,
-                token_binding,
-            }))
-        }
+        Rule::reversible_block => parse_reversible_block(inner),
         Rule::reverse_token => {
             let tok = inner
                 .into_inner()
