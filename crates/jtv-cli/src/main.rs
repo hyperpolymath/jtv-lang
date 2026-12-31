@@ -15,7 +15,7 @@ use clap::{Parser, Subcommand};
 use colored::*;
 use jtv_core::coproc::{resolve_coproc_blocks, CoprocEnv};
 use jtv_core::coproc_lower::{lower_namespace, write_lowered};
-use jtv_core::{format_code, parse_program, Interpreter, PurityChecker, TypeChecker};
+use jtv_core::{format_code, has_comment, parse_program, Interpreter, PurityChecker, TypeChecker};
 use std::fs;
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
@@ -266,6 +266,7 @@ fn format_file(file_path: &str, write_back: bool) -> Result<(), String> {
     let code = read_file(file_path)?;
 
     let formatted = format_code(&code)?;
+    report_loss(&code, write_back && file_path != "-")?;
 
     if write_back && file_path != "-" {
         fs::write(file_path, &formatted)
@@ -298,9 +299,26 @@ fn check_file(file_path: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// The formatter cannot keep comments. Refuse when that would lose them for
+/// good, and only warn if the result is just printed.
+fn report_loss(code: &str, refuse: bool) -> Result<(), String> {
+    if !has_comment(code) {
+        return Ok(());
+    }
+    if refuse {
+        return Err("Cannot format: this would remove the comments".into());
+    }
+    eprintln!(
+        "{} the output has lost the comments",
+        "Warning:".yellow().bold()
+    );
+    Ok(())
+}
+
 fn fmt_file(file_path: &str, write: bool, check: bool) -> Result<(), String> {
     let original = read_file(file_path)?;
     let formatted = format_code(&original).map_err(|e| format!("Format error: {}", e))?;
+    report_loss(&original, write || check)?;
 
     if check {
         if formatted == original {

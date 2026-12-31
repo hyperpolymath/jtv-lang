@@ -840,7 +840,8 @@ fn pretty_print_add() {
 fn pretty_print_negate() {
     let printer = PrettyPrinter::new();
     let expr = DataExpr::Negate(Box::new(DataExpr::Number(Number::Int(5))));
-    assert_eq!(printer.print_data_expr(&expr), "-5");
+    // `-5` would read back as the number -5, not a negation.
+    assert_eq!(printer.print_data_expr(&expr), "-(5)");
 }
 
 #[test]
@@ -1362,8 +1363,8 @@ fn pretty_print_complex_number_formats() {
     let printer = PrettyPrinter::new();
     // Complex with real and positive imaginary
     assert_eq!(printer.print_number(&Number::Complex(3.0, 4.0)), "3+4i");
-    // Complex with real and negative imaginary
-    assert_eq!(printer.print_number(&Number::Complex(3.0, -4.0)), "3-4i");
+    // Complex with real and negative imaginary; `3-4i` does not parse.
+    assert_eq!(printer.print_number(&Number::Complex(3.0, -4.0)), "3+-4i");
     // Pure imaginary
     assert_eq!(printer.print_number(&Number::Complex(0.0, 5.0)), "5i");
 }
