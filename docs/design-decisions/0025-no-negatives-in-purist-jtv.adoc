@@ -15,7 +15,8 @@ because the way it got in is a lesson in itself.
 
 == Status
 
-*D1 and D2 decided by the owner, 2026-12-31. D3 is proposed.* The frozen v1
+*D1 and D2 decided by the owner, 2026-12-31. D3a, no clamping, is also decided.
+D3b, the two policies, is proposed.* The frozen v1
 grammar and its checker follow D1. *The Rust parser and interpreter do not yet*:
 see section 4.
 
@@ -35,11 +36,23 @@ one.
 Anyone may relax the rule. That is the adulterated dialect (ADR-0008 D2). It is
 not purist JtV.
 
-=== D3 -- Stepping back below zero is an error (proposed)
+=== D3 -- Stepping back below zero has no answer
 
 `reverse { x += 6 }` asks which number plus 6 gives `x`. When `x` is 4, no whole
-number does, so there is nothing to step back to. The program should stop and say
-so. Today it gives -2.
+number does, so there is nothing to step back to. Today it gives -2.
+
+*D3a (decided by the owner, 2026-12-31): JtV never clamps.* The answer is never
+zero, the nearest allowed value, or any other stand-in. This holds in the grammar
+and in the semantics, in every mode and dialect policy, now and later. Nothing in
+this ADR may be read as allowing it. "Carry on with a warning" does not mean
+"carry on with zero".
+
+*D3b (proposed): one semantics, two policies.*
+
+* _Strict_: the program stops and says so.
+* _Research_: the program may carry on. The result is marked as missing, with the
+  place where it went wrong, and everything worked out from it carries that mark.
+  It is never replaced by a number.
 
 == Subtraction without a minus
 
@@ -128,7 +141,8 @@ different places.
 . *The Rust parser* accepts a minus in every mode, and purist mode is not a mode it
   has. ADR-0008 D5 describes one.
 . *The purity certificate* counts negated names but not negative literals.
-. *D3 in the interpreter*, once decided.
+. *D3a in the interpreter*, with a test that must fail for every stand-in value.
+. *D3b*, once decided.
 . *`Jtv.Reversal` without negation*, over whole numbers. A trial proof exists
   outside this repository.
 . *ADR-0007 D6* says an idempotent system can never be undone, even with a receipt.
