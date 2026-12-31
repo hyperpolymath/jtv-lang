@@ -22,6 +22,16 @@ ok("logical", "x = 1 if x == 1 && x < 2 || x > 5 { print(x) }");
 ok("comment", "// hi\n/* block */ x = 1");
 ok("hex-binary-symbolic", "x = 0xFF y = 0b101 z = #pi");
 
+ok("exponent-sign", "x = 1.5e-3");
+
+// ADR-0025: no minus operator and no negative literal, in any position.
+bad("negative-literal", "x = -2");
+bad("add-negative", "x = 14 + -2");
+bad("negated-name", "y = 2 x = 14 + -y");
+bad("binary-minus", "x = 14 - 2");
+bad("negative-float", "x = -1.5");
+bad("negative-denominator", "x = 3/-4");
+
 bad("keyword-ident", "if = 3");
 bad("impure-call", "fn f(): Int { return 1 } x = f()");
 bad("unknown-call", "x = nosuch(1)");
