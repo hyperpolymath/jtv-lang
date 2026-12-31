@@ -8,7 +8,10 @@
 // C2-4 — reverse after abandon errors (linearity)
 // C2-5 — multiple ops in reversible block: all undone by reverse tok
 
-use jtv_core::{number::Value, parser::parse_program, Interpreter};
+use jtv_core::{number::Value, parser::parse_program, Interpreter, TypeChecker};
+
+#[path = "support/budget.rs"]
+mod budget;
 
 fn get_var(interp: &Interpreter, name: &str) -> Option<Value> {
     interp
@@ -141,7 +144,7 @@ fn token_lossy_carriers_restore_exactly() {
 
 fn check(src: &str) -> jtv_core::error::Result<()> {
     let prog = parse_program(src).expect("should parse");
-    jtv_core::TypeChecker::new().check_program(&prog)
+    TypeChecker::new().check_program(&prog)
 }
 
 fn run(src: &str) -> (Interpreter, jtv_core::error::Result<()>) {
@@ -153,6 +156,8 @@ fn run(src: &str) -> (Interpreter, jtv_core::error::Result<()>) {
 
 #[test]
 fn reverse_token_undoes_branch_assignments() {
+    // The budget (ADR-0023) is not what this is about.
+    use budget::stated;
     for (what, src) in [
         (
             "self-reference in the then branch",
@@ -171,7 +176,7 @@ fn reverse_token_undoes_branch_assignments() {
             "x = 5\ny = 8\nreversible {\n  x += 3\n  if x > 0 {\n    y = x\n    x = y + y\n    y = 0\n  }\n  x -= 4\n} -> tok\nreverse tok\n",
         ),
     ] {
-        check(src).unwrap_or_else(|e| panic!("{what}: does not check: {e}"));
+        TypeChecker::new().check_program(&stated(src)).unwrap_or_else(|e| panic!("{what}: does not check: {e}"));
         let (interp, result) = run(src);
         result.unwrap_or_else(|e| panic!("{what}: does not run: {e}"));
         assert_eq!(get_var(&interp, "x"), Some(Value::Int(5)), "{what}: x");

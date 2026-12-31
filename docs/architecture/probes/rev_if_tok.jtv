@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+purse 65 bits
 x = 0
-reversible {
+reversible keeping x == 0, x {
   if x == 0 {
     x = x + 1
   }

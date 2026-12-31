@@ -3,8 +3,8 @@
 
 = ADR-0020: Typestate Reversal Tokens
 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
-:revdate: 2026-12-30
-:revnumber: 0.6
+:revdate: 2026-12-31
+:revnumber: 0.7
 :toc: left
 :sectnums:
 
@@ -28,10 +28,11 @@ this ADR's *proposal* and await owner review.
 is tested against the interpreter and against the prototype of section 4. It is not
 proved.
 
-*To be tightened, decided by the owner, 2026-12-30*: ADR-0023 D5 requires a token
+*Tightened, 2026-12-31, as the owner decided on 2026-12-30*: ADR-0023 D5 requires a token
 to be reversed or abandoned before its name is used again, and both sides of a
-branch to leave the same tokens live. The checker does not do this yet, and D4
-below still describes what it does.
+branch to leave the same tokens live. The checker now does this. Where D4 below says
+that a token live on one path only is dropped, it is now refused. D4 and D5 keep their
+wording and measurements as the record of the earlier decision.
 
 *Where the proof goes, decided by the owner, 2026-12-25*: the discipline is
 stated once in `echo-types`, and JtV's tokens are to be an instance of it. See
@@ -227,14 +228,16 @@ block in a function body, no local type is known.
 
 Points the rules above leave open, as the checker does them:
 
-* *One scope.* A token and a number share one name space, as at run time. Assigning
-  to a token's name ends the token, and a later `reverse tok` is refused.
+* *One scope.* A token and a number share one name space, as at run time. Since
+  2026-12-31 a live token has to be reversed or abandoned before its name is used
+  for anything else (ADR-0023 D5).
 * *No copies.* `t = tok` moves the token. A token may not be put in a list or a
   tuple, or passed to a function. A reversible block may not move or overwrite one,
   because undoing the block would bring back a token that has been used since.
 * *Known types (D2).* At top level a recorded step over an unknown type is refused.
-  In a function body it is admitted as before, since no local type is known after
-  the block and none is claimed.
+  In a function body too since 2026-12-31, because the size of what is stored has to
+  be known (ADR-0023). `reverse tok` is refused in a function body: the run time
+  undoes the top-level variables there, so the function got a wrong value back.
 * *Branches in a block (D2).* Each assignment has to keep the type of its variable,
   not only the branch as a whole. Any other statement is refused, as at run time.
 * *Top-level `return`.* The interpreter goes on with the next statement after one.

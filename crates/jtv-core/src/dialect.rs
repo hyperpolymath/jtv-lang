@@ -77,7 +77,7 @@ fn count_toplevel(t: &TopLevel) -> usize {
         TopLevel::Module(m) => m.body.iter().map(count_toplevel).sum(),
         TopLevel::Function(f) => f.body.iter().map(count_control_stmt).sum(),
         TopLevel::Control(c) => count_control_stmt(c),
-        TopLevel::Import(_) | TopLevel::ExternCoproc(_) => 0,
+        TopLevel::Purse(_) | TopLevel::Import(_) | TopLevel::ExternCoproc(_) => 0,
     }
 }
 

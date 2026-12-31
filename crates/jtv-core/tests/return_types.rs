@@ -276,9 +276,16 @@ fn a_tokenless_reverse_step_over_an_unknown_type_is_refused() {
     ] {
         assert!(matches!(check(src), Err(JtvError::EchoViolation(_))), "{src}");
     }
-    // With a token the residue is kept, so the step is admitted.
-    check("@pure fn h(x, y: Int) {\n  reversible {\n    x += y\n  } -> t\n}\n")
-        .expect("token-bound step over an untyped parameter");
+    // With a token the old value is kept. Its size has to be known (ADR-0023),
+    // so the parameter needs a type, but the step may change it.
+    let kept = "@keeps(64) @pure fn h(x: Int, y: Float) {\n  \
+                reversible keeping x {\n    x += y\n  } -> t\n  abandon t\n}\n";
+    check(kept).expect("token-bound step that changes the type");
+    let untyped = kept.replace("x: Int", "x");
+    assert!(
+        matches!(check(&untyped), Err(JtvError::Budget(_))),
+        "{untyped}"
+    );
 }
 
 // `sumTy-agrees`: wherever the run time can add two numbers, the checker's
@@ -337,7 +344,7 @@ fn accepted_programs_return_the_declared_type() {
         "  while c == 1 {\n    x = x + 1\n    c = 0\n  }\n",
         "  for i in 0..c {\n    x = 1/2\n  }\n",
         "  for i in 0..2 {\n    x = x + i\n  }\n",
-        "  reversible {\n    x += 1\n  } -> t\n",
+        "  reversible {\n    x += 1\n  } -> t\n  abandon t\n",
         "  reverse {\n    x += 1\n  }\n",
     ];
     let returns = [
@@ -404,5 +411,5 @@ fn accepted_programs_return_the_declared_type() {
     // The comparison is not vacuous: programs are accepted, and they run.
     // The counts are pinned so that a checker that accepts more, or fewer,
     // of these programs is looked at.
-    assert_eq!((accepted, returned), (4_016, 3_952));
+    assert_eq!((accepted, returned), (3_848, 3_816));
 }

@@ -186,7 +186,9 @@ JtV v2 adds reversible computation via `reverse` blocks:
 
 [source,jtv]
 ----
-reversible {
+purse 64 bits     // the most this program may hold for undoing at once
+
+reversible keeping value {
     x += value
 } -> tok          // tok : ReversalToken — use-once, linear
 
@@ -207,6 +209,10 @@ reverse tok       // undoes the block: x -= value
   it. A token may be left unused. The rules are ADR-0020; they are proved for a
   model in Agda, and the checker is tested against the interpreter, not proved. A
   host that runs a program without checking it gets a run-time error instead.
+* A block names every value it stores for undoing, a function says how much it may
+  hold with `@keeps(64)`, and `purse` covers the whole program. `jtv check` refuses a
+  program that could hold more (ADR-0023). Text and symbolic values have no fixed
+  size, so they cannot be kept yet.
 * Cross-agent `Send` inside `reversible { }` is a *specified* static error; the
   `irreversible { }` escape hatch is designed but not yet implemented in the
   grammar.

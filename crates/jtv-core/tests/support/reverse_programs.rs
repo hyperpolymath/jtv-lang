@@ -45,6 +45,13 @@ pub fn programs() -> Vec<(String, String)> {
         // branch does not run, the first token is still the live one.
         "if c == 0 {\n  reversible {\n    x += x\n  } -> tok\n}\n",
         "if c == 1 {\n  reversible {\n    x += x\n  } -> tok\n}\n",
+        // The same with the token settled on both sides, as ADR-0023 D5 asks.
+        "if c == 0 {\n  reverse tok\n} else {\n  abandon tok\n}\n",
+        "if c == 1 {\n  reverse tok\n} else {\n  abandon tok\n}\n",
+        "if c == 0 {\n  abandon tok\n  reversible {\n    x += x\n  } -> tok\n}\n",
+        "if c == 1 {\n  abandon tok\n  reversible {\n    x += x\n  } -> tok\n}\n",
+        "if c == 0 {\n  reverse tok\n  reversible {\n    x += x\n  } -> tok\n}\n",
+        "if c == 1 {\n  reverse tok\n  reversible {\n    x += x\n  } -> tok\n}\n",
     ];
     let unconditional = ["", "reverse tok\n", "abandon tok\n"];
     let finals = ["1", "1/2"];

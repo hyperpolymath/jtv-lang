@@ -6,13 +6,66 @@ use crate::error::{JtvError, Result};
 use crate::number::Value;
 use std::collections::HashMap;
 
+/// The amount a recorded step added or took away.
+#[derive(Debug, Clone)]
+pub enum Amount {
+    /// A copy, because the variables it came from may change before the undo.
+    Stored(Value),
+    /// Written out in the program, so there is nothing to store: the undo works
+    /// it out again (ADR-0023 D1).
+    Written(DataExpr),
+}
+
+impl Amount {
+    fn new(expr: &DataExpr, value: Value) -> Self {
+        if is_constant(expr) {
+            Amount::Written(expr.clone())
+        } else {
+            Amount::Stored(value)
+        }
+    }
+}
+
+/// Whether an expression is made of literals only, so that it has the same value
+/// whenever it is worked out.
+pub(crate) fn is_constant(expr: &DataExpr) -> bool {
+    match expr {
+        DataExpr::Number(_) | DataExpr::StringLit(_) => true,
+        DataExpr::Add(left, right) => is_constant(left) && is_constant(right),
+        DataExpr::Negate(inner) => is_constant(inner),
+        DataExpr::Identifier(_)
+        | DataExpr::FunctionCall(_)
+        | DataExpr::List(_)
+        | DataExpr::Tuple(_) => false,
+    }
+}
+
+/// The bits a receipt holds: every value it stores, and one for the way each
+/// `if` went (ADR-0023 D1, D2).
+pub fn receipt_bits(ops: &[RecordedOp]) -> u64 {
+    ops.iter()
+        .map(|op| match op {
+            RecordedOp::AddAssign { value, .. } | RecordedOp::SubAssign { value, .. } => {
+                match value {
+                    Amount::Stored(value) => value.bits(),
+                    Amount::Written(_) => 0,
+                }
+            }
+            RecordedOp::Snapshot { old_value, .. } => old_value.bits(),
+            RecordedOp::If {
+                then_ops, else_ops, ..
+            } => 1 + receipt_bits(then_ops) + receipt_bits(else_ops),
+        })
+        .sum()
+}
+
 /// A recorded operation that can be reversed
 #[derive(Debug, Clone)]
 pub enum RecordedOp {
     /// x += value (reverse: x -= value)
-    AddAssign { target: String, value: Value },
+    AddAssign { target: String, value: Amount },
     /// x -= value (reverse: x += value)
-    SubAssign { target: String, value: Value },
+    SubAssign { target: String, value: Amount },
     /// Conditional branch (reverse requires same condition)
     If {
         condition_was_true: bool,
@@ -230,7 +283,7 @@ impl ReversibleInterpreter {
                 } else {
                     self.trace.record(RecordedOp::AddAssign {
                         target: target.clone(),
-                        value: value.clone(),
+                        value: Amount::new(expr, value),
                     });
                 }
 
@@ -252,7 +305,7 @@ impl ReversibleInterpreter {
                 } else {
                     self.trace.record(RecordedOp::SubAssign {
                         target: target.clone(),
-                        value: value.clone(),
+                        value: Amount::new(expr, value),
                     });
                 }
 
@@ -323,17 +376,24 @@ impl ReversibleInterpreter {
         }
     }
 
+    fn amount(&self, amount: &Amount) -> Result<Value> {
+        match amount {
+            Amount::Stored(value) => Ok(value.clone()),
+            Amount::Written(expr) => self.eval_data_expr(expr),
+        }
+    }
+
     fn apply_operation(&mut self, op: &RecordedOp) -> Result<()> {
         match op {
             RecordedOp::AddAssign { target, value } => {
                 let current = self.get_variable(target)?;
-                let new_value = current.add(value)?;
+                let new_value = current.add(&self.amount(value)?)?;
                 self.variables.insert(target.clone(), new_value);
                 Ok(())
             }
             RecordedOp::SubAssign { target, value } => {
                 let current = self.get_variable(target)?;
-                let neg_value = value.negate()?;
+                let neg_value = self.amount(value)?.negate()?;
                 let new_value = current.add(&neg_value)?;
                 self.variables.insert(target.clone(), new_value);
                 Ok(())
@@ -516,7 +576,7 @@ fn needs_snapshot(current: &Value, result: &Value) -> bool {
         )
 }
 
-fn expr_contains_var(expr: &DataExpr, var: &str) -> bool {
+pub(crate) fn expr_contains_var(expr: &DataExpr, var: &str) -> bool {
     match expr {
         DataExpr::Number(_) => false,
         DataExpr::StringLit(_) => false,

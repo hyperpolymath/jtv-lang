@@ -17,7 +17,8 @@ it while the program runs. The program is written the same way for both.
 
 *Draft, for discussion.* The owner raised the idea on 2026-12-30, about receipts
 whose size is not fixed (ADR-0023). *Nothing here is decided or implemented in
-JtV.*
+JtV.* The checked-ahead side is ADR-0023, built on 2026-12-31. It refuses every value
+this note would meter.
 
 == The idea
 

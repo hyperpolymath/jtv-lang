@@ -7,7 +7,13 @@ line_comment = { "//" ~ (!"\n" ~ ANY)* }
 block_comment = { "/*" ~ (!"*/" ~ ANY)* ~ "*/" }
 
 // ===== PROGRAM STRUCTURE =====
-program = { SOI ~ (module_decl | import_stmt | extern_coproc_block | function_decl | control_stmt)* ~ EOI }
+program = { SOI ~ (purse_decl | module_decl | import_stmt | extern_coproc_block | function_decl | control_stmt)* ~ EOI }
+
+// ADR-0023 D4: the most that every live receipt may hold at once.
+purse_decl = { &budget_word ~ "purse" ~ bit_count ~ &budget_word ~ ("bits" | "bit") }
+bit_count = @{ ASCII_DIGIT+ ~ !(ASCII_ALPHANUMERIC | "_" | ".") }
+// These are words only in a purse line and after `reversible`; elsewhere they are names.
+budget_word = @{ ("purse" | "bits" | "bit" | "keeping") ~ !(ASCII_ALPHANUMERIC | "_") }
 
 module_decl = { &keyword ~ "module" ~ identifier ~ "{" ~ (function_decl | control_stmt)* ~ "}" }
 
@@ -68,7 +74,9 @@ reversible_op = { "+=" | "-=" }
 // `reversible { stmts } -> tok` runs the body forward and binds a linear
 // reversal token; `reverse tok` consumes it and applies inverses; `abandon
 // tok` consumes it and discards the log (committing the forward state).
-reversible_block = { &keyword ~ "reversible" ~ "{" ~ reversible_stmt* ~ "}" ~ ("->" ~ identifier)? }
+reversible_block = { &keyword ~ "reversible" ~ keeping_clause? ~ "{" ~ reversible_stmt* ~ "}" ~ ("->" ~ identifier)? }
+// ADR-0023 D2: the exact values the block may store so that it can be undone.
+keeping_clause = { &budget_word ~ "keeping" ~ control_expr ~ ("," ~ control_expr)* }
 reverse_token = { &keyword ~ "reverse" ~ identifier }
 abandon_token = { &keyword ~ "abandon" ~ identifier }
 
@@ -134,7 +142,7 @@ encoding_clause = { &keyword ~ "encoding" ~ string }
 
 // ===== FUNCTIONS =====
 function_decl = {
-    (purity_marker | echo_marker | epi_marker)* ~ &keyword ~ "fn" ~ identifier ~ "(" ~ param_list? ~ ")" ~ (":" ~ return_type)? ~ block
+    (purity_marker | echo_marker | epi_marker | keeps_marker)* ~ &keyword ~ "fn" ~ identifier ~ "(" ~ param_list? ~ ")" ~ (":" ~ return_type)? ~ block
 }
 
 purity_marker = { "@pure" | "@total" }
@@ -146,6 +154,9 @@ echo_grade = { "Safe" | "Neutral" | "Breaking" }
 // ADR-0009 D2: an optional Epistemic grade ceiling on the function arrow.
 epi_marker = { "@epi" ~ "(" ~ epi_grade ~ ")" }
 epi_grade = { "Opaque" | "Partial" | "Transparent" }
+
+// ADR-0023 D6: the most bits of receipts the function may hold at once.
+keeps_marker = { "@keeps" ~ "(" ~ bit_count ~ ")" }
 
 param_list = { param ~ ("," ~ param)* }
 param = { identifier ~ (":" ~ type_annotation)? }

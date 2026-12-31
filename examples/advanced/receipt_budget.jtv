@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: MPL-2.0
+// Receipt budgets: what a program keeps so that it can undo things (ADR-0023).
+
+// Everything this program holds for undoing, at any one time, fits in 65 bits.
+purse 65 bits
+
+balance = 100
+deposit = 25
+
+// Undoing this needs to know which way the `if` went (1 bit) and what
+// `deposit` was (64 bits), so the block has to name both.
+reversible keeping balance > 50, deposit {
+    if balance > 50 { }
+    balance += deposit
+} -> t
+print(balance)
+
+reverse t
+print(balance)
+
+// Reversing `t` paid its bits back, so the purse can cover another block.
+// An amount written out in the program is free: there is nothing to store.
+reversible {
+    balance += 10
+} -> t
+print(balance)
+abandon t
+
+// A loop costs one turn, however often it runs, because each turn settles the
+// token it binds.
+for i in 0..1000 {
+    reversible keeping i {
+        balance += i
+    } -> t
+    reverse t
+}
+print(balance)

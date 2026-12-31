@@ -37,6 +37,19 @@ pub enum Value {
 // from `echo::carrier_echo`, so there is a single source of truth.
 
 impl Value {
+    /// The bits of information this value takes to store (ADR-0023 D2). Text and
+    /// lists have no fixed size, so theirs depends on what they hold now.
+    pub fn bits(&self) -> u64 {
+        match self {
+            Value::Int(_) | Value::Hex(_) | Value::Binary(_) | Value::Float(_) => 64,
+            Value::Rational(_) | Value::Complex(_) => 128,
+            Value::Bool(_) => 1,
+            Value::Symbolic(text) | Value::String(text) => 8 * text.len() as u64,
+            Value::List(items) | Value::Tuple(items) => items.iter().map(Value::bits).sum(),
+            Value::ReversalToken(_) | Value::Unit => 0,
+        }
+    }
+
     /// The number system this runtime value belongs to, or `None` for the
     /// non-numeric carriers (bool / string / list / tuple / token / unit) —
     /// which have no additive algebra and so cannot be `+=` targets.

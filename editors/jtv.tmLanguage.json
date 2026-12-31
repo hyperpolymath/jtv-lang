@@ -64,7 +64,7 @@
         },
         {
           "name": "keyword.control.jtv",
-          "match": "\\b(print|reverse|host|claim)\\b"
+          "match": "\\b(print|reversible|reverse|abandon|keeping|purse|host|claim)\\b"
         },
         {
           "name": "keyword.declaration.jtv",

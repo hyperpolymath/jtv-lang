@@ -21,6 +21,10 @@ pub fn parse_program(input: &str) -> Result<Program> {
 
     for pair in program_pair.into_inner() {
         match pair.as_rule() {
+            Rule::purse_decl => {
+                let bits = pair.into_inner().find(|p| p.as_rule() == Rule::bit_count);
+                statements.push(TopLevel::Purse(parse_bits(bits)?));
+            }
             Rule::module_decl => statements.push(parse_module(pair)?),
             Rule::import_stmt => statements.push(parse_import(pair)?),
             Rule::extern_coproc_block => {
@@ -78,11 +82,12 @@ fn parse_function(pair: pest::iterators::Pair<Rule>) -> Result<TopLevel> {
     let mut purity = Purity::Impure;
     let mut echo_annotation: Option<Echo> = None;
     let mut epi_annotation: Option<Epistemic> = None;
+    let mut keeps: Option<u64> = None;
     let mut first = inner
         .next()
         .ok_or_else(|| JtvError::ParseError("Expected function declaration".to_string()))?;
 
-    // Consume any leading markers — `@pure`/`@total`, `@echo(...)`, `@epi(...)` — in any order.
+    // Consume any leading markers — `@pure`/`@total`, `@echo(...)`, `@epi(...)`, `@keeps(...)` — in any order.
     loop {
         match first.as_rule() {
             Rule::purity_marker => {
@@ -97,6 +102,9 @@ fn parse_function(pair: pest::iterators::Pair<Rule>) -> Result<TopLevel> {
             }
             Rule::epi_marker => {
                 epi_annotation = parse_epi_grade(first.clone());
+            }
+            Rule::keeps_marker => {
+                keeps = Some(parse_bits(first.clone().into_inner().next())?);
             }
             _ => break,
         }
@@ -141,8 +149,16 @@ fn parse_function(pair: pest::iterators::Pair<Rule>) -> Result<TopLevel> {
         purity,
         echo_annotation,
         epi_annotation,
+        keeps,
         body,
     }))
+}
+
+/// Read a number of bits (ADR-0023).
+fn parse_bits(pair: Option<pest::iterators::Pair<Rule>>) -> Result<u64> {
+    let text = pair.map_or("", |p| p.as_str());
+    text.parse()
+        .map_err(|_| JtvError::ParseError(format!("`{text}` is not a usable number of bits")))
 }
 
 /// Extract the Echo grade from an `@echo(...)` marker pair (ADR-0009 D1).
@@ -366,8 +382,16 @@ fn parse_control_stmt(pair: pest::iterators::Pair<Rule>) -> Result<ControlStmt> 
             // (if present) is the token binding.
             let mut body = Vec::new();
             let mut token_binding = None;
+            let mut keeping = Vec::new();
             for sub in inner.into_inner() {
                 match sub.as_rule() {
+                    Rule::keeping_clause => {
+                        for item in sub.into_inner() {
+                            if item.as_rule() == Rule::control_expr {
+                                keeping.push(parse_control_expr(item)?);
+                            }
+                        }
+                    }
                     Rule::reversible_stmt => body.push(parse_reversible_stmt(sub)?),
                     Rule::identifier => token_binding = Some(sub.as_str().to_string()),
                     other => {
@@ -379,6 +403,7 @@ fn parse_control_stmt(pair: pest::iterators::Pair<Rule>) -> Result<ControlStmt> 
                 }
             }
             Ok(ControlStmt::ReversibleBlock(ReversibleBlockStmt {
+                keeping,
                 body,
                 token_binding,
             }))

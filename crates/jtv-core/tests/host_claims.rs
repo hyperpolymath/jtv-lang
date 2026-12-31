@@ -317,8 +317,8 @@ const STEPS: [&str; 19] = [
     "x = ask()",
     "if h < 3 { x = 1 }",
     "if x < 3 { total = total + 1 }",
-    "reversible { total += x } -> t\nreverse t",
-    "reversible { total += h } -> t\nreverse t",
+    "reversible keeping x { total += x } -> t\nreverse t",
+    "reversible keeping h { total += h } -> t\nreverse t",
     "n = 0\nwhile n < 2 { total = total + x\n n = n + 1 }",
     "if h < 3 { host h = 1 }",
     "for i in 0..30..h { total = total + 1 }",
@@ -342,7 +342,8 @@ fn an_admitted_program_cannot_be_swayed_by_the_host() {
     for i in 0..n * n * n {
         let steps = [STEPS[i / (n * n)], STEPS[i / n % n], STEPS[i % n]].join("\n");
         let lost = if steps.contains("lost(") { LOST } else { "" };
-        let source = format!("{FUNCTIONS}{lost}total = 100\nx = 1\nhost h = ask()\n{steps}");
+        let source =
+            format!("purse 64 bits\n{FUNCTIONS}{lost}total = 100\nx = 1\nhost h = ask()\n{steps}");
         let program = parse(&source);
         let mut ends = Vec::new();
         for host in HOSTS {

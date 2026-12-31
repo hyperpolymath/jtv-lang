@@ -209,7 +209,9 @@ Reversibility is a first-class language feature in JtV v2, motivated by:
 
 [source,jtv]
 ----
-reversible {
+purse 128 bits
+
+reversible keeping delta, x {
     x += delta
     y += x
 } -> tok           // tok : ReversalToken — linear, use-once

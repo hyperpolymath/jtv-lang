@@ -12,14 +12,17 @@
 // token up. Where two paths meet, a token is live only if both paths leave it
 // live.
 //
-// The first test runs the 18,144 programs of `reverse_gate_soundness.rs` in
-// four variants:
+// The first test runs the 33,696 programs of `reverse_gate_soundness.rs` in
+// five variants:
 //
 //   * affine: a token may be dropped (never reversed, or live on one path only);
 //   * linear: a token must be used exactly once on every path;
 //   * choice: affine, and a token live on both paths with different records
 //     keeps both, as `Tok[r1 | r2]` (the owner's choice for ADR-0020 D4,
-//     2026-12-25, and what the shipped checker does);
+//     2026-12-25);
+//   * settled: choice, and a token is reversed or abandoned before its name is
+//     used again and on both sides of a branch or neither (the owner's choice
+//     for ADR-0023 D5, 2026-12-30, and what the shipped checker does);
 //   * paths: affine, and nothing is merged where paths meet. Measured for
 //     comparison only.
 //
@@ -46,6 +49,8 @@ use jtv_core::{number::Value, parser::parse_program, Interpreter, TypeChecker};
 use std::collections::{BTreeMap, BTreeSet};
 use std::mem::discriminant;
 
+#[path = "support/budget.rs"]
+mod budget;
 #[path = "support/reverse_programs.rs"]
 mod reverse_programs;
 
@@ -91,6 +96,9 @@ enum Mode {
     /// Affine, and a token live on both paths with different records keeps
     /// both: its type is a choice of records.
     Choice,
+    /// Choice, and a token has to be settled before its name is used again:
+    /// paths that disagree about which tokens are live are refused.
+    Settled,
     /// Affine, and nothing is merged where paths meet: the checker carries one
     /// state per path, and a statement must check in every one of them.
     Paths,
@@ -157,6 +165,9 @@ impl Typestate {
         if self.mode == Mode::Linear && a.tokens != b.tokens {
             return Err("paths disagree about a token");
         }
+        if self.mode == Mode::Settled && !a.tokens.keys().eq(b.tokens.keys()) {
+            return Err("a token is live on one path only");
+        }
         let mut tokens = BTreeMap::new();
         for (name, left) in a.tokens {
             let Some(right) = b.tokens.get(&name) else {
@@ -164,7 +175,7 @@ impl Typestate {
             };
             if left == *right {
                 tokens.insert(name, left);
-            } else if self.mode == Mode::Choice {
+            } else if matches!(self.mode, Mode::Choice | Mode::Settled) {
                 let records: BTreeSet<Record> = left.into_iter().chain(right.clone()).collect();
                 tokens.insert(name, records.into_iter().collect());
             }
@@ -332,7 +343,7 @@ impl Typestate {
                         .map(|x| (x.clone(), (before[x], state.vars[x])))
                         .collect();
                     if state.tokens.insert(name.clone(), vec![record]).is_some()
-                        && self.mode == Mode::Linear
+                        && matches!(self.mode, Mode::Linear | Mode::Settled)
                     {
                         return Err("a live token is bound again");
                     }
@@ -396,6 +407,12 @@ impl Typestate {
 
 /// The verdict on a program and, where it is admitted, the most states the
 /// checker carried at once.
+/// The shipped checker's verdict, with the receipt budget the program needs
+/// (ADR-0023). The variants say nothing about sizes.
+fn shipped(program: &Program) -> Result<(), jtv_core::JtvError> {
+    TypeChecker::new().check_program(&budget::fill(program.clone()))
+}
+
 fn typestate(program: &Program, mode: Mode) -> Checked<usize> {
     typestate_with(program, mode, Loops::Equal)
 }
@@ -452,25 +469,32 @@ fn run(prefix: &str, full: &str) -> Run {
     }
 }
 
-#[test]
-fn the_shipped_checker_is_the_choice_variant() {
-    const MODES: [Mode; 4] = [Mode::Affine, Mode::Linear, Mode::Choice, Mode::Paths];
-    let mut admitted = [0; 4];
-    let mut widest = 1;
-    // Admitted by the paths variant and refused by the choice variant, with
-    // the choice variant's reason.
-    let mut paths_only: BTreeMap<&'static str, usize> = BTreeMap::new();
-    let programs = reverse_programs::programs();
+type PathsOnly = BTreeMap<&'static str, usize>;
 
-    for (prefix, full) in &programs {
+/// Checks and runs some of the programs. Gives how many each variant admitted,
+/// the most states carried, and why the choice variant refused what the paths
+/// variant admitted.
+fn compare_variants(programs: &[(String, String)]) -> ([usize; 5], usize, PathsOnly) {
+    const MODES: [Mode; 5] = [
+        Mode::Affine,
+        Mode::Linear,
+        Mode::Choice,
+        Mode::Paths,
+        Mode::Settled,
+    ];
+    let mut admitted = [0; 5];
+    let mut widest = 1;
+    let mut paths_only = PathsOnly::new();
+
+    for (prefix, full) in programs {
         let program = parse_program(full).expect("parses");
         let verdicts = MODES.map(|mode| typestate(&program, mode));
-        let shipped = TypeChecker::new().check_program(&program);
+        let shipped = shipped(&program);
         assert_eq!(
             shipped.is_ok(),
-            verdicts[2].is_ok(),
+            verdicts[4].is_ok(),
             "the checker says {shipped:?}, the prototype {:?}:\n{full}",
-            verdicts[2]
+            verdicts[4]
         );
         for (verdict, admitted) in verdicts.iter().zip(&mut admitted) {
             if let Ok(states) = verdict {
@@ -486,21 +510,50 @@ fn the_shipped_checker_is_the_choice_variant() {
         // it admits (affine, choice, paths), leaving the linear one aside.
         assert!(verdicts[0].is_err() || verdicts[2].is_ok(), "{full}");
         assert!(verdicts[2].is_err() || verdicts[3].is_ok(), "{full}");
+        // The settled variant only refuses more than the choice variant, and
+        // still admits all the linear one does.
+        assert!(verdicts[4].is_err() || verdicts[2].is_ok(), "{full}");
+        assert!(verdicts[1].is_err() || verdicts[4].is_ok(), "{full}");
         if let (Err(reason), Ok(_)) = (verdicts[2], verdicts[3]) {
             *paths_only.entry(reason).or_default() += 1;
         }
     }
+    (admitted, widest, paths_only)
+}
 
-    assert_eq!(programs.len(), 18_144);
-    // Affine, linear, choice, paths.
-    assert_eq!(admitted, [1_396, 204, 1_492, 1_528]);
-    // The 36 programs only the paths variant admits: the records of a choice
-    // disagree about the type before the block, so the choice variant no
-    // longer knows the target's type after `reverse tok`. It never carried
+#[test]
+fn the_shipped_checker_is_the_settled_variant() {
+    let programs = reverse_programs::programs();
+    let parts = std::thread::scope(|scope| {
+        let parts = programs.chunks(programs.len().div_ceil(4));
+        let runs: Vec<_> = parts
+            .map(|part| scope.spawn(|| compare_variants(part)))
+            .collect();
+        let done = runs
+            .into_iter()
+            .map(|run| run.join().expect("no disagreement"));
+        done.collect::<Vec<_>>()
+    });
+    let admitted = [0, 1, 2, 3, 4].map(|i| parts.iter().map(|p| p.0[i]).sum::<usize>());
+    let widest = parts.iter().map(|p| p.1).max().expect("four parts");
+    let mut paths_only = PathsOnly::new();
+    for (reason, n) in parts.into_iter().flat_map(|p| p.2) {
+        *paths_only.entry(reason).or_default() += n;
+    }
+
+    assert_eq!(programs.len(), 33_696);
+    // Affine, linear, choice, paths, settled.
+    assert_eq!(admitted, [2_692, 980, 2_956, 3_076, 1_804]);
+    // The 120 programs only the paths variant admits: the records of a choice may
+    // disagree about the type before the block or after it. The choice variant then no
+    // longer knows the type of the target, or refuses the reversal. It never carried
     // more than two states here.
     assert_eq!(
         paths_only,
-        BTreeMap::from([("the tokenless step is not over a known exact carrier", 36)])
+        BTreeMap::from([
+            ("a target changed type since its block", 24),
+            ("the tokenless step is not over a known exact carrier", 96),
+        ])
     );
     assert_eq!(widest, 2);
 }
@@ -580,6 +633,7 @@ fn the_shipped_checker_has_the_equality_rule_for_loops() {
     let mut refused_good: [BTreeMap<&'static str, usize>; 2] = Default::default();
     let families = loop_programs();
     let total = families.len();
+    let mut settled_families = 0;
 
     for (kind, family) in &families {
         let outcomes: Vec<Run> = family.iter().map(|(p, f)| run(p, f)).collect();
@@ -598,17 +652,17 @@ fn the_shipped_checker_has_the_equality_rule_for_loops() {
             );
             verdicts[0]
         };
-        let shipped = verdict(&|p| {
-            TypeChecker::new()
-                .check_program(p)
-                .map_err(|_| "refused by the shipped checker")
-        });
+        let shipped = verdict(&|p| shipped(p).map_err(|_| "refused by the shipped checker"));
+        let settled = verdict(&|p| typestate_with(p, Mode::Settled, Loops::Equal).map(|_| ()));
         let equal = verdict(&|p| typestate_with(p, Mode::Choice, Loops::Equal).map(|_| ()));
         let meet = verdict(&|p| typestate_with(p, Mode::Choice, Loops::Meet).map(|_| ()));
         // The meet rule admits everything the equality rule admits.
         assert!(equal.is_err() || meet.is_ok(), "{}", family[2].1);
 
-        assert_eq!(shipped.is_ok(), equal.is_ok(), "{}", family[2].1);
+        assert_eq!(shipped.is_ok(), settled.is_ok(), "{}", family[2].1);
+        // Settling tokens only refuses more.
+        assert!(settled.is_err() || equal.is_ok(), "{}", family[2].1);
+        settled_families += usize::from(settled.is_ok());
         // Both rules are sound here: a family either admits is good, that is,
         // it runs for 0, 1 and 2 turns and keeps the gate's promise.
         assert!(good || (equal.is_err() && meet.is_err()), "{}", family[2].1);
@@ -651,6 +705,8 @@ fn the_shipped_checker_has_the_equality_rule_for_loops() {
         [sum(&|t| t.good), sum(&|t| t.equal), sum(&|t| t.meet)],
         [193, 125, 173]
     );
+    // Of the 125, those that also settle their tokens (ADR-0023 D5).
+    assert_eq!(settled_families, 66);
     // What each rule refuses although it is good. Equality refuses 66
     //    families because the body leaves a token behind or binds one of
     //    another type. The meet refuses none for a token reason: all 20 turn on

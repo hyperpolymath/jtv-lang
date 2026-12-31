@@ -14,7 +14,7 @@
 
 use jtv_core::{parser::parse_program, TypeChecker};
 
-const EXAMPLES: [(&str, &str); 5] = [
+const EXAMPLES: [(&str, &str); 6] = [
     (
         "examples/basic/01_hello_addition.jtv",
         include_str!("../../../examples/basic/01_hello_addition.jtv"),
@@ -26,6 +26,10 @@ const EXAMPLES: [(&str, &str); 5] = [
     (
         "examples/basic/03_functions.jtv",
         include_str!("../../../examples/basic/03_functions.jtv"),
+    ),
+    (
+        "examples/advanced/receipt_budget.jtv",
+        include_str!("../../../examples/advanced/receipt_budget.jtv"),
     ),
     (
         "examples/advanced/host_claims.jtv",

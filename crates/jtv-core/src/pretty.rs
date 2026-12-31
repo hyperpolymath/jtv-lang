@@ -182,6 +182,7 @@ impl PrettyPrinter {
     /// Render a top-level item at the given indentation depth.
     pub fn print_top_level(&self, item: &TopLevel, depth: usize) -> String {
         match item {
+            TopLevel::Purse(bits) => format!("{}purse {bits} bits", self.indent(depth)),
             TopLevel::Module(module) => self.print_module(module, depth),
             TopLevel::Import(import) => self.print_import(import, depth),
             TopLevel::Function(func) => self.print_function(func, depth),
@@ -314,6 +315,10 @@ impl PrettyPrinter {
             ));
         }
 
+        if let Some(bits) = func.keeps {
+            out.push_str(&format!("@keeps({bits}) "));
+        }
+
         // Signature
         out.push_str("fn ");
         out.push_str(&func.name);
@@ -403,7 +408,16 @@ impl PrettyPrinter {
                 out
             }
             ControlStmt::ReversibleBlock(rb) => {
-                let mut out = format!("{}reversible {{\n", indent);
+                let names: Vec<_> = rb
+                    .keeping
+                    .iter()
+                    .map(|item| self.print_control_expr(item))
+                    .collect();
+                let mut out = format!("{indent}reversible ");
+                if !names.is_empty() {
+                    out.push_str(&format!("keeping {} ", names.join(", ")));
+                }
+                out.push_str("{\n");
                 for s in &rb.body {
                     out.push_str(&self.print_reversible_stmt(s, depth + 1));
                     out.push('\n');
@@ -883,6 +897,7 @@ mod tests {
             purity: Purity::Impure,
             echo_annotation: None,
             epi_annotation: None,
+            keeps: None,
             body: vec![ControlStmt::Return(Some(DataExpr::Number(Number::Int(0))))],
         };
         let rendered = printer.print_function(&func, 0);

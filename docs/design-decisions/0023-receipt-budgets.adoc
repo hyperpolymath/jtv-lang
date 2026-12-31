@@ -3,8 +3,8 @@
 
 = ADR-0023: Receipt Budgets
 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
-:revdate: 2026-12-30
-:revnumber: 0.3
+:revdate: 2026-12-31
+:revnumber: 0.4
 :toc: left
 :sectnums:
 
@@ -14,9 +14,13 @@ program has one purse that every live receipt is paid from.
 
 == Status
 
-*Draft.* The owner chose D1 to D4 on 2026-12-29 and D5 on 2026-12-30.
-*Nothing here is implemented.* This settles most of what ADR-0022
-D7 left open; section 4 lists the rest. Later on 2026-12-30 the owner also chose
+*Built, for values with a fixed size, on 2026-12-31* at the owner's request. "What the
+implementation settles" lists the points the decisions left open; those are proposals
+until the owner confirms them. Values with no fixed size are refused (ADR-0024).
+
+The owner chose D1 to D4 on 2026-12-29 and D5 on 2026-12-30.
+This settles most of what ADR-0022
+D7 left open; "Still open" lists the rest. Later on 2026-12-30 the owner also chose
 how items are named (D2) and how functions are counted (D6).
 
 == Context
@@ -90,7 +94,7 @@ must be reversed or abandoned before its name is given a new token or any other
 value, and both sides of a branch must leave the same tokens live. A token still
 live when the program ends is allowed: it counts towards the purse to the end.
 
-The checker is looser today, and receipts can pile up. This program passes
+Before this rule receipts could pile up. This program passed
 `jtv check`, and every turn leaves its old receipt behind:
 
 [source]
@@ -109,30 +113,71 @@ print(x)
 It peaked at 74 MB. With `abandon t` at the start of each turn it peaked at 6 MB
 and printed the same answer.
 
-Assigning a number to `t` also passes today, and drops the token unsettled.
+Assigning a number to `t` passed too, and dropped the token unsettled.
 
-This tightens ADR-0020 D4, which lets a token be used on one side of a branch
-and then stop being usable. Such programs will need an `abandon` on the other
+This tightens ADR-0020 D4, which let a token be used on one side of a branch
+and then stop being usable. Such programs now need an `abandon` on the other
 side.
 
 === D6 -- A function states its need in its signature
 
 A function that keeps receipts says how many bits it may hold at once, and the
-checker confirms it, so a caller can count the call without reading the body. One
-possible form is `@keeps(64)` before `fn`. This is not modelled.
+checker confirms it, so a caller can count the call without reading the body:
+`@keeps(64)` before `fn`. A function without it may hold nothing. This is not
+modelled.
+
+== What the implementation settles
+
+* *Words.* `purse 65 bits` stands on a line of its own at top level, once. Without it
+  the program may hold nothing. `purse`, `bits`, `bit` and `keeping` are still usable as
+  names.
+* *Sizes.* Int, Hex, Binary and Float take 64 bits. Rational and Complex take 128. The
+  way an `if` went takes 1, and so does a Bool.
+* *Unchanged values (D1).* Only an amount written out in the program, as in `x += 5`,
+  counts as unchanged. It is not stored: the undo works it out again. A variable that
+  happens not to change is still stored and charged.
+* *Exact names.* A block must name everything it stores and nothing else. A value stored
+  twice is named once and charged twice.
+* *Two sides with different items.* A token bound on both sides of a branch is charged at
+  the larger receipt. The same holds where a loop leaves a larger receipt under the name
+  it found.
+* *`@keeps` and `purse` are limits.* Either may say more than is needed. Callers are
+  charged what the function says.
+* *Functions settle their tokens.* A function may not end with a live token: nothing
+  could ever settle it, and each call would leave another.
+* *Functions cannot undo yet.* The interpreter runs a reversible block in a function on the
+  top-level variables (ADR-0017 D3 is not implemented). An undo there gave the function a
+  wrong value: with `a = 10` at top level, `f(1)` added 5, undid it and got 5. So `reverse
+  tok` is refused in a function, and only `abandon` is left. A block there is also refused
+  if a variable it uses has another type at top level, since the receipt would have
+  another size. If no top-level variable has that name, `jtv check` still accepts
+  the function and `jtv run` stops with "Undefined variable" (hole H15).
+* *Loop conditions.* The condition of a `while` is now checked again with the types the
+  body leaves. Before, a variable the body turned into a Rational could reach a function
+  that takes an Int, and hold twice what its `@keeps` says.
+* *One token at a time in a function.* For the same reason a token must be settled before
+  the next reversible step.
 
 == Still open
 
-. The exact words for the purse and for D6.
 . Text, and any other value with no fixed size. ADR-0024 proposes checking these
   while the program runs, if the user allows it.
-. How the checker shows that a value is unchanged (D1).
-. A token bound on both sides of a branch with different items. ADR-0020 D4 gives
-  it a choice of types. Charging the larger would fit D4 here, but the model
-  covers only sides that name the same items.
+. Whether a variable that can be shown not to change should be free as well (D1).
+. ADR-0017 D3, without which `@keeps` is of little use.
 . Whether the purse should also limit memory. It counts information, not
   memory: in the program above, a receipt charged at 64 bits took about 340
   bytes.
+
+== What is tested
+
+`crates/jtv-core/tests/receipt_budget.rs` pins each rule. It also generates programs and
+compares the checker's figure with the bits the interpreter really holds. Of 12,000
+programs 1,151 were accepted, and each was run with four settings of its conditions. No
+run held more than the checker's figure. Of the 1,150 that hold anything, 620 had a run
+that held exactly that much. The others have costly sides that never both run.
+
+`typestate_tokens_experiment.rs` compares D5 with a separate small checker on 33,696
+programs and 504 families of loops. The two agree on all of them.
 
 == What is proved
 
