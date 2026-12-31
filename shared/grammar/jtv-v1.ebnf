@@ -11,6 +11,7 @@
 (* rational denominator nonzero; duplicate definitions rejected. *)
 (* Narrow claim: no if/loop/block reachable from data_expr. Broad *)
 (* effect-impossibility claim is NOT established by this grammar alone. *)
+(* Amended 31/12/2026, ADR-0025: no minus operator, no negative literal. *)
 
 program = { function_decl | control_stmt | comment } ;
 
@@ -34,7 +35,7 @@ term = factor ;
 factor = number | string | identifier | function_call
        | "(" data_expr ")" | list_literal | tuple_literal
        | unary_op factor ;
-unary_op = "-" | "!" ;
+unary_op = "!" ;
 
 control_expr = logical_expr ;
 logical_expr = comparison_expr { logical_op comparison_expr } ;
@@ -61,8 +62,8 @@ tuple_type = "(" type_annotation { "," type_annotation } ")" ;
 return_type = type_annotation ;
 
 number = complex | rational | float | hex | binary | integer | symbolic ;
-integer = [ "-" ] digit { digit } ;
-float = [ "-" ] digit { digit } "." digit { digit } [ exponent ] ;
+integer = digit { digit } ;
+float = digit { digit } "." digit { digit } [ exponent ] ;
 exponent = ("e" | "E") [ "+" | "-" ] digit { digit } ;
 rational = integer "/" integer ;
 complex = number "+" number "i" | number "i" ;

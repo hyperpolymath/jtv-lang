@@ -43,6 +43,12 @@ Claim strength: narrow claim stands (no `if`/loop/block reachable from
 proof-to-interpreter wiring remain open. Do not state the broad claim as
 established until checker wiring and a frozen-v1 conformance receipt exist.
 
+=== Amendment: no minus (31/12/2026)
+
+The frozen v1 grammar no longer has a minus operator or a negative literal
+(`docs/design-decisions/0025-no-negatives-in-purist-jtv.adoc`). The Rust parser
+still accepts both.
+
 === Why the Separation?
 
 ==== Pedagogical Clarity
