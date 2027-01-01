@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// Copyright (c) 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+
+= ADR-0025: No Minus and No Negative Numbers in Purist JtV
+Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+:revdate: 2026-12-31
+:revnumber: 0.1
+:toc: left
+:sectnums:
+
+[.lead]
+Purist JtV adds, and does nothing else. It has no minus sign and no negative
+numbers. This closes a gap that ADR-0008 left, and records how the minus got in,
+because the way it got in is a lesson in itself.
+
+== Status
+
+*D1 and D2 decided by the owner, 2026-12-31. D3a, no clamping, is also decided.
+D3b, the two policies, is proposed.* The frozen v1
+grammar and its checker follow D1. *The Rust parser and interpreter do not yet*:
+see section 4.
+
+== Decisions
+
+=== D1 -- The ban is complete
+
+Purist JtV has no minus operator and no negative literal. ADR-0008 D1 banned the
+operator, but a number could still begin with a minus, so `14 + -2` was a
+subtraction that the purity certificate stamped `purist-jtv`.
+
+The sign in an exponent stays. `1e-5` is a small positive number, not a negative
+one.
+
+=== D2 -- Relaxing it is allowed, elsewhere
+
+Anyone may relax the rule. That is the adulterated dialect (ADR-0008 D2). It is
+not purist JtV.
+
+=== D3 -- Stepping back below zero has no answer
+
+`reverse { x += 6 }` asks which number plus 6 gives `x`. When `x` is 4, no whole
+number does, so there is nothing to step back to. Today it gives -2.
+
+*D3a (decided by the owner, 2026-12-31): JtV never clamps.* The answer is never
+zero, the nearest allowed value, or any other stand-in. This holds in the grammar
+and in the semantics, in every mode and dialect policy, now and later. Nothing in
+this ADR may be read as allowing it. "Carry on with a warning" does not mean
+"carry on with zero".
+
+*D3b (proposed): one semantics, two policies.*
+
+* _Strict_: the program stops and says so.
+* _Research_: the program may carry on. The result is marked as missing, with the
+  place where it went wrong, and everything worked out from it carries that mark.
+  It is never replaced by a number.
+
+== Subtraction without a minus
+
+Fourteen take away two is the question "what plus 2 makes 14?". The possible
+answers are the fibre of "plus 2" over 14 (`Jtv.Echo.Echo-of`). Addition is
+cancellative, so there is never more than one answer, and none when the number is
+too small.
+
+`Jtv.Reversal` instead defines going backwards with negation. So subtraction was
+explained by reversal, and reversal by a minus. That circle was the inelegance. It
+is not an error in the theorems, which hold for the integers as stated.
+
+Multiplying, dividing and taking a root need no minus either. These programs were
+run on the current interpreter on 2026-12-31:
+
+[source]
+----
+p = 0
+for i in 0..6 { p = p + 7 }                        // p is 42
+
+x = 42
+c = 0
+while x >= 6 { reverse { x += 6 }  c = c + 1 }     // c is 7, x is 0
+
+x = 49
+o = 1
+c = 0
+while x >= o { reverse { x += o }  o = o + 2  c = c + 1 }   // c is 7, x is 0
+----
+
+== How the minus got in
+
+[cols="1,4",options="header"]
+|===
+| When | What happened
+
+| The start
+| The idea was a toy: imagine a world where you can only add. The first notes were
+  lost, and the language was rebuilt from what was left.
+
+| 2025-11-18
+| A grammar shown to an AI assistant already let a whole number begin with a
+  minus. Nobody now knows who wrote that line. The assistant did not object.
+  It suggested keeping the minus or adding an operator for it, then asked how
+  negatives should be read. Forbidding them was one of the choices. A second assistant answered, chose to allow them, and called the
+  alternative painful.
+
+| 2026-03-22
+| The first commit here (`c5dbe74`), written with an AI assistant, permits a minus
+  before a value and defines going backwards with one.
+
+| 2026-06-13, 2026-06-18
+| ADR-0007 notices the tension. ADR-0008 bans the operator from the purist
+  dialect. The grammar does not change.
+
+| 2026-12-24
+| The v1 grammar is frozen with the minus still in it.
+
+| 2026-12-31
+| The owner asks whether subtraction by reversal holds together. The clash comes
+  to light, and the owner rules the ban complete.
+|===
+
+The November conversation is a private record held by the owner. The rest is in
+this repository.
+
+=== The lesson
+
+No single step was careless. Allowing negative numbers is what almost every
+language does, and that is why nobody stopped at it. It is a _strong but wrong_
+error, in James Reason's phrase: a good rule for most cases, applied in the one
+case that was built to be the exception.
+
+* *What makes an idea unusual is what gets lost first.* Each helper that rebuilt or
+  tidied the language put back the common version of it.
+* *A decision that changes no grammar and no test changes nothing.* ADR-0008 was
+  right, and for six months the language went on disagreeing with it.
+* *A leftover can look like a deep problem.* Subtraction seemed to spoil the theory.
+  It was a contradiction between a rule and an older file.
+
+So D1 comes with tests that must fail: the v1 checker now refuses a minus in six
+different places.
+
+== Still to do
+
+. *The Rust parser* accepts a minus in every mode, and purist mode is not a mode it
+  has. ADR-0008 D5 describes one.
+. *The purity certificate* counts negated names but not negative literals.
+. *D3a in the interpreter*, with a test that must fail for every stand-in value.
+. *D3b*, once decided.
+. *`Jtv.Reversal` without negation*, over whole numbers. A trial proof exists
+  outside this repository.
+. *ADR-0007 D6* says an idempotent system can never be undone, even with a receipt.
+  Keeping the old value does undo it. The table needs correcting.
+. *`examples/advanced/reversible_computing.jtv`* says a bare `reverse` block runs
+  forwards to 20. Those lines give -10, and the file does not parse.
