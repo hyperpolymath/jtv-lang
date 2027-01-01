@@ -1,6 +1,7 @@
 ; SPDX-License-Identifier: MPL-2.0
 ; JtV version 1 FROZEN ABNF companion, ruled 24/12/2026.
 ; EBNF: shared/grammar/jtv-v1.ebnf. Precedence: docs/GRAMMAR_EVOLUTION.adoc.
+; Amended 31/12/2026, ADR-0025: no minus operator, no negative literal.
 ; Deferred: module-decl, module-path/import-stmt, function-type, reverse, @pure.
 ; Kept: string-char/escape-sequence frozen set, string wired into factor.
 ; Checker: reserved words not identifiers; Data calls @total only;
@@ -30,7 +31,7 @@ term           = factor
 factor         = function-call / number / string / identifier /
                  "(" S data-expr S ")" / list-literal /
                  tuple-literal / unary-op S factor
-unary-op       = "-" / "!"
+unary-op       = "!"
 
 control-expr   = logical-expr
 logical-expr   = comparison-expr *(S logical-op S comparison-expr)
@@ -54,8 +55,8 @@ tuple-type     = "(" S type-annotation *(S "," S type-annotation) S ")"
 return-type    = type-annotation
 
 number         = complex / rational / float / hex / binary / integer / symbolic
-integer        = ["-"] 1*DIGIT
-float          = ["-"] 1*DIGIT "." 1*DIGIT [exponent]
+integer        = 1*DIGIT
+float          = 1*DIGIT "." 1*DIGIT [exponent]
 exponent       = (%s"e" / %s"E") ["+" / "-"] 1*DIGIT
 rational       = integer "/" integer
 complex        = number "+" number %s"i" / number %s"i"
