@@ -191,6 +191,7 @@ fn a_block_without_a_token_keeps_nothing() {
 fn a_value_without_a_fixed_size_is_refused() {
     for (value, step, ty) in [
         ("\"a\"", "x += y", "String"),
+        ("\"a\"", "x += \"b\"", "String"),
         ("\"a\"", "x += x", "String"),
         ("#a", "x += #b", "Symbolic"),
         ("\"a\"", "if n == 1 { x = \"b\" }", "String"),
@@ -201,6 +202,11 @@ fn a_value_without_a_fixed_size_is_refused() {
             &[&format!("has type {ty}"), "cannot be checked ahead"],
         );
     }
+    // Tokenless reverse over String variables cannot invert via `-` either.
+    assert!(matches!(
+        check("x = \"a\"\ny = \"b\"\nreverse {\n x += y\n}\n"),
+        Err(JtvError::EchoViolation(_))
+    ));
     // Reading one is fine: which side ran still takes one bit.
     needs(
         1,
@@ -425,6 +431,19 @@ fn a_function_is_not_charged_for_the_wrong_variable() {
             &["in function `keep` works on", "rename"],
         );
     }
+
+    // A branch assignment's RHS also reads top-level globals when run inside a
+    // function, so an incompatible global on the RHS could change the target's
+    // runtime type and enlarge subsequent snapshots past `@keeps` / `purse`.
+    let branch_rhs = "@keeps(129) @pure fn branch_rhs(x: Int, y: Int): Int {\n  \
+                      reversible keeping x > 0, x {\n    if x > 0 {\n      x = y\n      x = y\n    }\n  } -> t\n  \
+                      abandon t\n  return 0\n}\n\
+                      x = 1\ny = 1/2\nr = branch_rhs(1, 2)\n";
+    assert_eq!(held(&parse(branch_rhs)), 193, "exceeds 129-bit budget");
+    refused(
+        &format!("purse 129 bits\n{branch_rhs}"),
+        &["in function `branch_rhs` works on `y`", "rename"],
+    );
 }
 
 #[test]

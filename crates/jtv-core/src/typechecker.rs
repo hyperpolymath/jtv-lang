@@ -705,11 +705,7 @@ impl TypeChecker {
     fn step_receipt(&mut self, target: &str, expr: &DataExpr, tys: [&Type; 3]) -> Result<Receipt> {
         let [before, amount, after] = tys;
         let old = ControlExpr::Data(DataExpr::Identifier(target.to_string()));
-        let mut names = vec![target];
-        let mut read = Vec::new();
-        variables(expr, &mut read);
-        names.extend(read.into_iter().map(String::as_str));
-        self.note_block_vars(&names);
+        self.note_step_vars(target, expr);
 
         let mut receipt = Receipt::default();
         // Which of the two is stored depends on both types.
@@ -721,7 +717,10 @@ impl TypeChecker {
         }
         let snapshot = expr_contains_var(expr, target)
             || before != after
-            || matches!(before, Type::Float | Type::Complex | Type::Symbolic);
+            || matches!(
+                before,
+                Type::Float | Type::Complex | Type::Symbolic | Type::String
+            );
         if snapshot {
             let bits = self.stored_bits(&old, before)?;
             receipt.store(old, bits);
@@ -731,6 +730,16 @@ impl TypeChecker {
             receipt.store(item, bits);
         }
         Ok(receipt)
+    }
+
+    /// Remember the target and every variable read by `expr` in a token-bound
+    /// block inside a function (`check_frames`).
+    fn note_step_vars(&mut self, target: &str, expr: &DataExpr) {
+        let mut names = vec![target];
+        let mut read = Vec::new();
+        variables(expr, &mut read);
+        names.extend(read.into_iter().map(String::as_str));
+        self.note_block_vars(&names);
     }
 
     /// Remember the variables a block in a function works on (`check_frames`).
@@ -1259,7 +1268,7 @@ impl TypeChecker {
         }
         let mut receipt = Receipt::default();
         if token_bound {
-            self.note_block_vars(&[target]);
+            self.note_step_vars(target, value);
             let old = ControlExpr::Data(DataExpr::Identifier(target.clone()));
             let bits = self.stored_bits(&old, &current)?;
             receipt.store(old, bits);
@@ -1938,6 +1947,7 @@ fn numeric_carrier(ty: &Type) -> Option<BasicType> {
         Type::Hex => BasicType::Hex,
         Type::Binary => BasicType::Binary,
         Type::Symbolic => BasicType::Symbolic,
+        Type::String => BasicType::String,
         _ => return None,
     })
 }

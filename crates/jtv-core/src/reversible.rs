@@ -566,13 +566,13 @@ fn check_reversible_stmt(stmt: &ReversibleStmt) -> Result<()> {
 ///   * the step changed the value's carrier (`Int` to `Rational` or `Float`,
 ///     `Float` to `Complex`): the inverse stays in the promoted carrier, so it
 ///     never returns the original (`promoted-add-not-restored`);
-///   * the carrier is not an exact group here (`Float`, `Complex`, and the
-///     string-backed `Symbolic`), so the inverse does not cancel.
+///   * the carrier is not an exact group here (`Float`, `Complex`, `String`,
+///     and the string-backed `Symbolic`), so the inverse does not cancel.
 fn needs_snapshot(current: &Value, result: &Value) -> bool {
     std::mem::discriminant(current) != std::mem::discriminant(result)
         || matches!(
             current,
-            Value::Float(_) | Value::Complex(_) | Value::Symbolic(_)
+            Value::Float(_) | Value::Complex(_) | Value::Symbolic(_) | Value::String(_)
         )
 }
 
@@ -726,5 +726,26 @@ mod tests {
         // (the naive `x -= x` inverse would wrongly yield 0).
         interp.execute_reverse().unwrap();
         assert_eq!(interp.get("x"), Some(&Value::Int(5)));
+    }
+
+    #[test]
+    fn test_string_add_assign_recovered_via_snapshot() {
+        // String concatenation is not a group (`String::negate()` fails), so
+        // `x += "b"` must snapshot the original string and restore it on reverse.
+        let mut interp = ReversibleInterpreter::new();
+        interp.set("x".to_string(), Value::String("a".to_string()));
+
+        let block = ReverseBlock {
+            body: vec![ReversibleStmt::AddAssign(
+                "x".to_string(),
+                DataExpr::StringLit("b".to_string()),
+            )],
+        };
+
+        interp.execute_forward(&block).unwrap();
+        assert_eq!(interp.get("x"), Some(&Value::String("ab".to_string())));
+
+        interp.execute_reverse().unwrap();
+        assert_eq!(interp.get("x"), Some(&Value::String("a".to_string())));
     }
 }
