@@ -1295,12 +1295,12 @@ impl TypeChecker {
                 };
                 // A token cannot be copied: assigning it to another name moves
                 // it (ADR-0020 D3).
+                self.settled(&assign.target)?;
                 if let (Type::Token(..), Expr::Data(DataExpr::Identifier(from))) =
                     (&ty, &assign.value)
                 {
                     self.env.vars.remove(from);
                 }
-                self.settled(&assign.target)?;
                 self.env.set_var(assign.target.clone(), ty);
                 Ok(())
             }
