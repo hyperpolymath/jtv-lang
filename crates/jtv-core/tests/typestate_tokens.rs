@@ -16,9 +16,13 @@
 use jtv_core::typechecker::Type;
 use jtv_core::{number::Value, parser::parse_program, Interpreter, JtvError, TypeChecker};
 
+#[path = "support/budget.rs"]
+mod budget;
+
+/// Checks `src` with the receipt budget it needs (ADR-0023), which is not what
+/// these tests are about.
 fn check(src: &str) -> Result<(), JtvError> {
-    let program = parse_program(src).unwrap_or_else(|e| panic!("does not parse: {e}\n{src}"));
-    TypeChecker::new().check_program(&program)
+    TypeChecker::new().check_program(&budget::stated(src))
 }
 
 /// Runs `src` without checking it, and gives the value of `name`.
@@ -51,6 +55,7 @@ fn refused_and_fails(src: &str, because: &str) {
     assert!(run(src, "x").is_err(), "it runs:\n{src}");
 }
 
+const IN_USE: &str = "its name cannot be used again yet";
 const BLOCK: &str = "x = 1\nreversible {\n  x += 1/2\n} -> tok\n";
 
 // D3: `reverse` and `abandon` need a live token and use it up.
@@ -73,11 +78,15 @@ fn a_token_is_used_at_most_once() {
 // D1: a token is a variable, so an assignment to its name ends it.
 #[test]
 fn a_token_shares_its_name_with_a_variable() {
-    refused_and_fails(&format!("{BLOCK}tok = 5\nreverse tok\n"), "it has type Int");
+    // While the token is live its name is taken (ADR-0023 D5).
+    refused_and_fails(&format!("{BLOCK}tok = 5\nreverse tok\n"), IN_USE);
     refused_and_fails(
         &format!("{BLOCK}for tok in 0..2 {{\n  y = 1\n}}\nreverse tok\n"),
-        "a loop body must leave reversal tokens as it found them",
+        IN_USE,
     );
+    for action in ["reverse", "abandon"] {
+        accepted(&format!("{BLOCK}{action} tok\ntok = 5\n"));
+    }
     // The block's own target may not be its token.
     refused_and_fails("x = 1\nreversible {\n  x += 1\n} -> x\nreverse x\n", "`x`");
 }
@@ -102,20 +111,24 @@ fn a_token_is_moved_not_copied() {
     );
 }
 
-// D4: a token is live after an `if` only if both branches leave it live.
+// D4, tightened by ADR-0023 D5: both sides of an `if` leave the same tokens live.
 #[test]
-fn a_token_survives_a_branch_only_on_both_paths() {
+fn both_sides_of_a_branch_leave_the_same_tokens() {
     let some = "live on some paths only";
-    let either = "what it holds is not known";
     for c in ["0", "1"] {
         for (action, because) in [
             ("reverse tok", some),
             ("abandon tok", some),
-            ("tok = 1", either),
+            ("tok = 1", IN_USE),
         ] {
             let src = format!("c = {c}\n{BLOCK}if c == 0 {{\n  {action}\n}}\nreverse tok\n");
             refused(&src, because);
             assert_eq!(run(&src, "x").is_err(), c == "0", "{src}");
+            // Refused where the paths meet, also when the token is not used again.
+            refused(
+                &format!("c = {c}\n{BLOCK}if c == 0 {{\n  {action}\n}}\n"),
+                because,
+            );
         }
         accepted(&format!(
             "c = {c}\n{BLOCK}if c == 0 {{\n  reverse tok\n}} else {{\n  abandon tok\n}}\n"
@@ -130,11 +143,11 @@ fn a_token_survives_a_branch_only_on_both_paths() {
     }
 }
 
-// D4 with choice: a token bound again on one path may be either.
+// D4 with choice: a token bound on both paths may be either.
 #[test]
 fn a_token_bound_on_both_paths_has_a_choice_of_records() {
     let choice = "x = 1/2\nreversible {\n  x += 1/2\n} -> tok\n\
-                  if c == 0 {\n  reversible {\n    x += 1\n  } -> tok\n}\nreverse tok\n";
+                  if c == 0 {\n  abandon tok\n  reversible {\n    x += 1\n  } -> tok\n}\nreverse tok\n";
     for c in ["0", "1"] {
         // Both records say Rational => Rational.
         accepted(&format!("c = {c}\n{choice}reverse {{\n  x += 1/2\n}}\n"));
@@ -232,15 +245,30 @@ fn a_token_does_not_cross_a_function_boundary() {
         "never bound",
     );
     refused(
+        // Nor may one be left behind when the function ends.
+        "@pure fn f(x: Int) {\n  reversible {\n    x += 1\n  } -> tok\n}\n",
+        "can end while its reversal token `tok` is live",
+    );
+    refused(
         "@pure fn f(x: Int) {\n  reversible {\n    x += 1\n  } -> tok\n  return tok\n}\n",
         "declares return type",
     );
     // A second block in a body copies every global into the frame, which may
-    // replace the first token, so only the second is known to be live.
-    let two = "@pure fn f(a) {\n  reversible {\n    a += 1\n  } -> t\n  reversible {\n    a += 1\n  } -> u\n  \
-               reverse NAME\n}\n";
-    check(&two.replace("NAME", "u")).expect("the last token");
-    refused(&two.replace("NAME", "t"), "what it holds is not known");
+    // replace the first token, so the first has to be settled before it.
+    let two = "@pure fn f(a: Int) {\n  reversible {\n    a += 1\n  } -> t\n  FIRST\n  a = 1\n  \
+               reversible {\n    a += 1\n  } -> u\n  abandon u\n}\n";
+    check(&two.replace("FIRST", "abandon t")).expect("one at a time");
+    refused(&two.replace("  FIRST\n", ""), "`t` is still live");
+}
+
+// The undo works on the top-level variables (ADR-0017 D3 is not implemented), so
+// it gives the function a wrong value: 5 here, where 1 came in.
+#[test]
+fn nothing_is_undone_inside_a_function() {
+    let src = "a = 10\n@pure fn f(a: Int): Int {\n  reversible {\n    a += 5\n  } -> t\n  \
+               reverse t\n  if a == 1 {\n    return 1\n  }\n  return a\n}\nx = f(1)\n";
+    refused(src, "cannot undo anything inside a function yet");
+    assert_eq!(run(src, "x").unwrap(), Some(Value::Int(5)));
 }
 
 // A function that uses up its own `tok` left the caller without its `tok`.
@@ -248,10 +276,14 @@ fn a_token_does_not_cross_a_function_boundary() {
 fn a_function_does_not_take_the_token_of_its_caller() {
     for action in ["reverse", "abandon"] {
         let src = format!(
-            "a = 1\n{BLOCK}@pure fn f(a) {{\n  reversible {{\n    a += 1\n  }} -> tok\n  \
+            "a = 1\n{BLOCK}@pure fn f(a: Int) {{\n  reversible {{\n    a += 1\n  }} -> tok\n  \
              {action} tok\n}}\nr = f(1)\nreverse tok\n"
         );
-        accepted(&src);
+        // The checker refuses `reverse` in a function, for another reason.
+        match action {
+            "reverse" => refused(&src, "cannot undo anything inside a function yet"),
+            _ => accepted(&src),
+        }
         assert_eq!(run(&src, "x").unwrap(), Some(Value::Int(1)));
     }
 }
@@ -301,7 +333,13 @@ impl Gen {
         let (var, tok, value) = (self.pick(["x", "y"]), self.pick(["t", "u"]), self.value());
         match self.below(if depth == 0 { 9 } else { 14 }) {
             0 => format!("{var} = {value}\n"),
-            1..=3 => format!("reversible {{\n{}}} -> {tok}\n", self.block()),
+            1 | 2 => format!("reversible {{\n{}}} -> {tok}\n", self.block()),
+            // A token has to be settled before its name is used again, so
+            // most programs that never settle one are refused.
+            3 => {
+                let (block, settle) = (self.block(), self.pick(["reverse", "abandon"]));
+                format!("reversible {{\n{block}}} -> {tok}\n{settle} {tok}\n")
+            }
             4 | 5 => format!("reverse {tok}\n"),
             6 => format!("abandon {tok}\n"),
             7 => match self.below(4) {
@@ -397,7 +435,7 @@ fn accepted_programs_find_their_tokens_and_keep_their_types() {
     // or fewer, of these programs is looked at.
     assert_eq!(
         total,
-        [760, 172, 1_489],
+        [503, 185, 1_002],
         "accepted, reversing, types compared"
     );
 }

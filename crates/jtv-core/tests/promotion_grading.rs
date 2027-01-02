@@ -50,9 +50,13 @@ fn carrier_of_value(v: &Value) -> BasicType {
     }
 }
 
+#[path = "support/budget.rs"]
+mod budget;
+
+/// Checks `src` with the receipt budget it needs (ADR-0023), which is not what
+/// these tests are about.
 fn check(src: &str) -> Result<(), JtvError> {
-    let prog = parse_program(src).expect("should parse");
-    TypeChecker::new().check_program(&prog)
+    TypeChecker::new().check_program(&budget::stated(src))
 }
 
 fn run(src: &str) -> Interpreter {
@@ -268,7 +272,7 @@ fn reverse_tok_is_rejected_after_the_target_changes_type() {
 // known, so `return x` could not keep a declared type; see H29.)
 #[test]
 fn a_token_in_a_function_body_does_not_disturb_an_outer_token() {
-    let src = "x = 1\nreversible {\n  x += 0.5\n} -> tok\nfn f(x: Int) {\n  reversible {\n    x += 1\n  } -> tok\n}\nreverse tok\nreverse {\n  x += 1\n}\n";
+    let src = "x = 1\nreversible {\n  x += 0.5\n} -> tok\nfn f(y: Int) {\n  reversible {\n    y += 1\n  } -> tok\n  abandon tok\n}\nreverse tok\nreverse {\n  x += 1\n}\n";
     check(src).expect("the outer token restores the outer x");
 }
 
@@ -296,21 +300,22 @@ fn a_branch_may_not_change_the_type_of_a_recorded_target() {
 // admitted and a tokenless step on the target is not.
 #[test]
 fn a_conditional_reverse_tok_leaves_a_changed_type_unknown() {
-    let src = "c = 0\nx = 1\nreversible {\n  x += 0.5\n} -> tok\nif c == 1 {\n  reverse tok\n}\n";
-    check(src).expect("the token is used on one path and dropped on the other");
+    let src = "c = 0\nx = 1\nreversible {\n  x += 0.5\n} -> tok\n\
+               if c == 1 {\n  reverse tok\n} else {\n  abandon tok\n}\n";
+    check(src).expect("the token is reversed on one path and abandoned on the other");
     assert!(matches!(
         check(&format!("{src}reverse {{\n  x += 1\n}}\n")),
         Err(JtvError::EchoViolation(_))
     ));
     check(
-        "c = 0\nx = 1\nreversible {\n  x += 1\n} -> tok\nif c == 1 {\n  reverse tok\n}\n\
+        "c = 0\nx = 1\nreversible {\n  x += 1\n} -> tok\nif c == 1 {\n  reverse tok\n} else {\n  abandon tok\n}\n\
          reverse {\n  x += 1\n}\n",
     )
     .expect("no type change, so `x` is an Int on both paths");
 }
 
-// A token used up on one path is not live after the join (ADR-0020 D4). Each of
-// these runs only because of the value `c` has, which the checker does not see.
+// A token used up on one path only is refused (ADR-0023 D5). Each of these
+// runs only because of the value `c` has, which the checker does not see.
 #[test]
 fn a_token_abandoned_on_one_path_is_not_live_afterwards() {
     let src = "c = 0\nx = 1\nreversible {\n  x += 1/2\n} -> tok\n\
@@ -336,7 +341,7 @@ fn a_conditional_block_adds_a_record_to_the_token() {
     // Int += Rational. The two records disagree about the type before (Int and
     // Rational), so `x` has no known type and that step is refused.
     let src = "c = 0\nx = 1\nreversible {\n  x += 1/2\n} -> tok\n\
-               if c == 1 {\n  reversible {\n    x += 1/2\n  } -> tok\n}\n\
+               if c == 1 {\n  abandon tok\n  reversible {\n    x += 1/2\n  } -> tok\n}\n\
                reverse tok\n";
     check(src).expect("either record can be reversed");
     assert!(matches!(
@@ -351,9 +356,9 @@ fn a_conditional_block_adds_a_record_to_the_token() {
          reverse {\n  x += 1\n}\n",
     )
     .expect("no block changes a type");
-    // A block that is sure to run does replace the record.
+    // Once the first token is settled its name can be used again.
     check(
-        "x = 1\nreversible {\n  x += 1/2\n} -> tok\nreversible {\n  x += 1/2\n} -> tok\n\
+        "x = 1\nreversible {\n  x += 1/2\n} -> tok\nabandon tok\nreversible {\n  x += 1/2\n} -> tok\n\
          reverse tok\nreverse {\n  x += 1/2\n}\n",
     )
     .expect("the second block leaves a Rational and its reversal restores a Rational");

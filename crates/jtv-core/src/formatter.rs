@@ -69,6 +69,7 @@ impl Formatter {
 
     fn format_top_level(&mut self, top_level: &TopLevel) {
         match top_level {
+            TopLevel::Purse(bits) => self.output.push_str(&format!("purse {bits} bits\n")),
             TopLevel::Module(module) => self.format_module(module),
             TopLevel::Import(import) => self.format_import(import),
             TopLevel::Function(func) => self.format_function(func),
@@ -205,6 +206,10 @@ impl Formatter {
                     Epistemic::Transparent => "Transparent",
                 }
             ));
+        }
+
+        if let Some(bits) = func.keeps {
+            self.output.push_str(&format!("@keeps({bits}) "));
         }
 
         // Function signature
@@ -400,7 +405,13 @@ impl Formatter {
             }
             ControlStmt::ReversibleBlock(rb) => {
                 // `reversible { ... } -> tok` (the `-> tok` binding is optional).
-                self.output.push_str("reversible {\n");
+                self.output.push_str("reversible ");
+                for (i, item) in rb.keeping.iter().enumerate() {
+                    self.output.push_str(if i == 0 { "keeping " } else { ", " });
+                    self.format_control_expr(item);
+                }
+                self.output
+                    .push_str(if rb.keeping.is_empty() { "{\n" } else { " {\n" });
                 self.indent_level += 1;
                 for s in &rb.body {
                     self.format_reversible_stmt(s);

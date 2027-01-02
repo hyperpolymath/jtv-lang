@@ -131,6 +131,7 @@ mod tests {
             purity: Purity::Pure,
             echo_annotation: None,
             epi_annotation: None,
+            keeps: None,
             body,
         }
     }

@@ -5,7 +5,11 @@
 (* Harvard Architecture: Control (Turing-complete) + Data (Total/provably halting) *)
 
 (* ===== PROGRAM STRUCTURE ===== *)
-program = { module_decl | import_stmt | function_decl | control_stmt | comment } ;
+program = { purse_decl | module_decl | import_stmt | function_decl | control_stmt | comment } ;
+
+(* Receipt budgets: ADR-0023. At most one purse in a program. "purse", "bits",
+   "bit" and "keeping" are ordinary names everywhere else. *)
+purse_decl = "purse" digit { digit } ( "bits" | "bit" ) ;
 
 module_decl = "module" identifier "{" { function_decl | control_stmt } "}" ;
 
@@ -22,6 +26,9 @@ control_stmt = assignment
              | return_stmt
              | print_stmt
              | reverse_block
+             | reversible_block
+             | reverse_token
+             | abandon_token
              | block ;
 
 assignment = identifier "=" ( data_expr | control_expr ) ;
@@ -46,6 +53,10 @@ block = "{" { control_stmt } "}" ;
 
 (* V2: Reversible computing blocks *)
 reverse_block = "reverse" "{" { reversible_stmt } "}" ;
+reversible_block = "reversible" [ "keeping" control_expr { "," control_expr } ]
+                   "{" { reversible_stmt } "}" [ "->" identifier ] ;
+reverse_token = "reverse" identifier ;
+abandon_token = "abandon" identifier ;
 reversible_stmt = reversible_assignment | if_stmt ;
 reversible_assignment = identifier "+" "=" data_expr  (* Addition-only for reversibility *)
                       | identifier "-" "=" data_expr  (* Auto-generated in reverse execution *)
@@ -86,13 +97,21 @@ logical_expr = control_expr logical_op control_expr
 logical_op = "&&" | "||" ;
 
 (* ===== FUNCTIONS ===== *)
-function_decl = "fn" identifier "(" [ param_list ] ")" [ ":" return_type ]
-                [ purity_marker ]
-                "{" { control_stmt } "}" ;
+function_decl = { function_marker } "fn" identifier "(" [ param_list ] ")"
+                [ ":" return_type ] "{" { control_stmt } "}" ;
+
+(* Markers stand before "fn", in any order, as in grammar.pest. *)
+function_marker = purity_marker | echo_marker | epi_marker | keeps_marker ;
 
 purity_marker = "@pure"  (* V2: Marks Pure Data Functions - no loops, no IO *)
               | "@total" (* Guaranteed to terminate *)
               ;
+
+echo_marker = "@echo" "(" ( "Safe" | "Neutral" | "Breaking" ) ")" ;
+epi_marker = "@epi" "(" ( "Opaque" | "Partial" | "Transparent" ) ")" ;
+
+(* ADR-0023 D6: the most bits of receipts the function may hold at once. *)
+keeps_marker = "@keeps" "(" digit { digit } ")" ;
 
 param_list = param { "," param } ;
 param = identifier [ ":" type_annotation ] ;

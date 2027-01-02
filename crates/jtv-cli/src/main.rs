@@ -379,6 +379,7 @@ fn top_level_to_sexpr(tl: &jtv_core::TopLevel, out: &mut String, indent: usize) 
             }
             out.push(')');
         }
+        jtv_core::TopLevel::Purse(bits) => out.push_str(&format!("(purse {bits})")),
         jtv_core::TopLevel::Import(i) => {
             out.push_str(&format!("(import \"{}\"", i.path.join(".")));
             if let Some(alias) = &i.alias {
@@ -388,6 +389,9 @@ fn top_level_to_sexpr(tl: &jtv_core::TopLevel, out: &mut String, indent: usize) 
         }
         jtv_core::TopLevel::Function(f) => {
             out.push_str(&format!("(fn \"{}\" {:?}", f.name, f.purity));
+            if let Some(bits) = f.keeps {
+                out.push_str(&format!(" (keeps {bits})"));
+            }
             out.push('\n');
             out.push_str(&" ".repeat(indent + 2));
             out.push_str("(params");
@@ -421,6 +425,27 @@ fn reversible_to_sexpr(stmt: &jtv_core::ReversibleStmt, out: &mut String, indent
     };
     out.push_str(&format!("({op} \"{target}\" "));
     data_to_sexpr(value, out);
+    out.push(')');
+}
+
+fn reversible_block_to_sexpr(rb: &jtv_core::ReversibleBlockStmt, out: &mut String, indent: usize) {
+    out.push_str("(reversible");
+    if !rb.keeping.is_empty() {
+        out.push_str(" (keeping");
+        for item in &rb.keeping {
+            out.push(' ');
+            cexpr_to_sexpr(item, out);
+        }
+        out.push(')');
+    }
+    for s in &rb.body {
+        out.push('\n');
+        out.push_str(&" ".repeat(indent + 2));
+        reversible_to_sexpr(s, out, indent + 2);
+    }
+    if let Some(tok) = &rb.token_binding {
+        out.push_str(&format!(" -> \"{}\"", tok));
+    }
     out.push(')');
 }
 
@@ -501,18 +526,7 @@ fn control_to_sexpr(stmt: &jtv_core::ControlStmt, out: &mut String, indent: usiz
             }
             out.push(')');
         }
-        jtv_core::ControlStmt::ReversibleBlock(rb) => {
-            out.push_str("(reversible");
-            for s in &rb.body {
-                out.push('\n');
-                out.push_str(&" ".repeat(indent + 2));
-                reversible_to_sexpr(s, out, indent + 2);
-            }
-            if let Some(tok) = &rb.token_binding {
-                out.push_str(&format!(" -> \"{}\"", tok));
-            }
-            out.push(')');
-        }
+        jtv_core::ControlStmt::ReversibleBlock(rb) => reversible_block_to_sexpr(rb, out, indent),
         jtv_core::ControlStmt::ReverseToken(tok) => {
             out.push_str(&format!("(reverse-token \"{}\")", tok));
         }

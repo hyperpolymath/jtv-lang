@@ -4,7 +4,7 @@ use crate::claim;
 use crate::coproc::CoprocNamespace;
 use crate::error::{JtvError, Result};
 use crate::number::Value;
-use crate::reversible::RecordedOp;
+use crate::reversible::{receipt_bits, RecordedOp};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -29,6 +29,10 @@ pub struct Interpreter {
     /// v2 reversal token store: token_id → operation log.
     /// Tokens are linear; each is removed on `reverse tok` or `abandon tok`.
     token_store: HashMap<u64, Vec<RecordedOp>>,
+    /// The bits the live receipts hold now, and the most they have held
+    /// (ADR-0023).
+    held_bits: u64,
+    most_held_bits: u64,
     next_token_id: u64,
     /// Module definitions: module_name -> list of function names
     modules: HashMap<String, Vec<String>>,
@@ -60,6 +64,8 @@ impl Interpreter {
             coproc_ns: CoprocNamespace::default(),
             native_impls: HashMap::new(),
             token_store: HashMap::new(),
+            held_bits: 0,
+            most_held_bits: 0,
             next_token_id: 0,
             modules: HashMap::new(),
             imports: HashMap::new(),
@@ -133,6 +139,8 @@ impl Interpreter {
         self.coproc_ns = CoprocNamespace::default();
         self.native_impls.clear();
         self.token_store.clear();
+        self.held_bits = 0;
+        self.most_held_bits = 0;
         self.next_token_id = 0;
         self.modules.clear();
         self.imports.clear();
@@ -148,6 +156,11 @@ impl Interpreter {
             .iter()
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect()
+    }
+
+    /// The most bits that live receipts have held at once (ADR-0023).
+    pub fn most_held_bits(&self) -> u64 {
+        self.most_held_bits
     }
 
     pub fn get_last_result(&self) -> Option<&Value> {
@@ -257,7 +270,7 @@ impl Interpreter {
             // coproc resolution pass (coproc::resolve_coproc_blocks).
             // Any surviving blocks have already been registered in
             // self.coproc_ns; nothing more to do here at execution time.
-            TopLevel::ExternCoproc(_) => Ok(()),
+            TopLevel::Purse(_) | TopLevel::ExternCoproc(_) => Ok(()),
         }
     }
 
@@ -492,7 +505,10 @@ impl Interpreter {
         let forward = if let Some(tok_name) = &stmt.token_binding {
             let id = self.next_token_id;
             self.next_token_id += 1;
-            self.token_store.insert(id, rev.take_recorded_ops());
+            let ops = rev.take_recorded_ops();
+            self.held_bits = self.held_bits.saturating_add(receipt_bits(&ops));
+            self.most_held_bits = self.most_held_bits.max(self.held_bits);
+            self.token_store.insert(id, ops);
             self.set_variable(tok_name.clone(), Value::ReversalToken(id));
             format!("forward pass; token #{}", id)
         } else {
@@ -530,6 +546,7 @@ impl Interpreter {
                 id
             ))
         })?;
+        self.held_bits = self.held_bits.saturating_sub(receipt_bits(&ops));
 
         // Remove the token variable (it's been consumed).
         self.remove_variable(tok_name);
@@ -565,7 +582,9 @@ impl Interpreter {
             }
         };
 
-        self.token_store.remove(&id);
+        if let Some(ops) = self.token_store.remove(&id) {
+            self.held_bits = self.held_bits.saturating_sub(receipt_bits(&ops));
+        }
         self.remove_variable(tok_name);
 
         if self.trace_enabled {

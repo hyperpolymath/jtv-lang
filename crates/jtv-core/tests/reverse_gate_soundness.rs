@@ -22,8 +22,12 @@
 use jtv_core::{number::Value, parser::parse_program, Interpreter, TypeChecker};
 use std::mem::discriminant;
 
+#[path = "support/budget.rs"]
+mod budget;
+
 fn checks(src: &str) -> bool {
-    let program = parse_program(src).unwrap_or_else(|e| panic!("does not parse: {e}\n{src}"));
+    // The receipt budget (ADR-0023) is not what this is about.
+    let program = budget::stated(src);
     TypeChecker::new().check_program(&program).is_ok()
 }
 

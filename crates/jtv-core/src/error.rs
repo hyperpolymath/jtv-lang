@@ -20,6 +20,10 @@ pub enum JtvError {
     #[error("Echo violation: {0}")]
     EchoViolation(String),
 
+    /// A receipt that is not named, or more than the purse holds (ADR-0023).
+    #[error("Receipt budget: {0}")]
+    Budget(String),
+
     #[error("Totality violation: {0}")]
     TotalityViolation(String),
 

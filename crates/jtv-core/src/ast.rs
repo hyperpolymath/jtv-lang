@@ -8,6 +8,9 @@ pub struct Program {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum TopLevel {
+    /// `purse 64 bits`: the most that all live receipts together may hold
+    /// (ADR-0023 D4).
+    Purse(u64),
     Module(ModuleDecl),
     Import(ImportStmt),
     ExternCoproc(ExternCoprocBlock),
@@ -179,6 +182,9 @@ pub struct ReverseBlock {
 /// log is effectively abandoned (forward state is committed, no token issued).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ReversibleBlockStmt {
+    /// `keeping a + b, x > 0`: the exact values the block may store so that it
+    /// can be undone (ADR-0023 D2). Empty when nothing is named.
+    pub keeping: Vec<ControlExpr>,
     pub body: Vec<ReversibleStmt>,
     pub token_binding: Option<String>,
 }
@@ -277,6 +283,9 @@ pub struct FunctionDecl {
     /// Optional `@epi(...)` epistemic-grade ceiling (ADR-0009 D2), checked the
     /// same way as `echo_annotation`.
     pub epi_annotation: Option<Epistemic>,
+    /// Optional `@keeps(...)`: the most bits of receipts the function may hold
+    /// at once (ADR-0023 D6). A function without it may hold none.
+    pub keeps: Option<u64>,
     pub body: Vec<ControlStmt>,
 }
 

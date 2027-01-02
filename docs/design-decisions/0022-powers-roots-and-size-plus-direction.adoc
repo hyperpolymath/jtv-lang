@@ -152,7 +152,7 @@ reading.
 
 Each reversible block states how much it may keep, and `jtv check` refuses a
 block that could go over. This covers every receipt, not only those as large as
-the original. ADR-0023 has the design.
+the original. ADR-0023 has the design, and the checked-ahead side is built.
 
 == Still open
 
