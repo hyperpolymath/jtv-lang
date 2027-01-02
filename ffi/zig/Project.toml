@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: MPL-2.0
 
 name = "ZigFFI"
-uuid = "12345678-1234-5678-1234-567812345678"
+# ADR-008 profile C, domain julia-package-identity, name
+# github.com/hyperpolymath/jtv-lang/ffi/zig (the placeholder this replaces
+# was never a live identifier).
+uuid = "84aaccfb-484a-8870-b768-0239333e7ad8"
 authors = ["Hyperpolymath <hyperpolymath@users.noreply.github.com>"]
 version = "0.1.0"
 

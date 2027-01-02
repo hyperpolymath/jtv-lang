@@ -97,13 +97,21 @@ logical_expr = control_expr logical_op control_expr
 logical_op = "&&" | "||" ;
 
 (* ===== FUNCTIONS ===== *)
-function_decl = "fn" identifier "(" [ param_list ] ")" [ ":" return_type ]
-                [ purity_marker ]
-                "{" { control_stmt } "}" ;
+function_decl = { function_marker } "fn" identifier "(" [ param_list ] ")"
+                [ ":" return_type ] "{" { control_stmt } "}" ;
+
+(* Markers stand before "fn", in any order, as in grammar.pest. *)
+function_marker = purity_marker | echo_marker | epi_marker | keeps_marker ;
 
 purity_marker = "@pure"  (* V2: Marks Pure Data Functions - no loops, no IO *)
               | "@total" (* Guaranteed to terminate *)
               ;
+
+echo_marker = "@echo" "(" ( "Safe" | "Neutral" | "Breaking" ) ")" ;
+epi_marker = "@epi" "(" ( "Opaque" | "Partial" | "Transparent" ) ")" ;
+
+(* ADR-0023 D6: the most bits of receipts the function may hold at once. *)
+keeps_marker = "@keeps" "(" digit { digit } ")" ;
 
 param_list = param { "," param } ;
 param = identifier [ ":" type_annotation ] ;

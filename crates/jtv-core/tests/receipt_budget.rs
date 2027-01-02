@@ -269,6 +269,7 @@ fn a_token_is_settled_before_its_name_is_used_again() {
         "reverse or abandon `t` first",
     ][..];
     for reuse in [
+        "t = t\n",
         "t = 1\n",
         "reversible {\n x += 1\n} -> t\n",
         "for t in 0..2 { }\n",
